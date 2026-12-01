@@ -35,6 +35,9 @@ import {
     MarkerStatus,
     MultiselectField,
     Page,
+    PullerBody,
+    PullerClose,
+    PullerHeader,
     TabsLine,
     Text,
     Title,
@@ -61,8 +64,6 @@ const chipSortOptions: ISelectFieldOption[] = [
     { id: "list-master-chip-sort-2", label: "По убыванию суммы", value: "desc" },
 ];
 
-const allStatuses: TItemStatus[] = ["draft", "signed", "executed", "rejected"];
-
 const statusOptions: Array<{ id: string; label: string; value: TItemStatus }> = [
     { id: "status-draft", label: "Черновики", value: "draft" },
     { id: "status-signed", label: "На подпись", value: "signed" },
@@ -70,11 +71,20 @@ const statusOptions: Array<{ id: string; label: string; value: TItemStatus }> = 
     { id: "status-rejected", label: "Отклоненные", value: "rejected" },
 ];
 
+const allStatuses: TItemStatus[] = statusOptions.map((opt) => opt.value);
+
 const statusToMarker: Record<TItemStatus, EMarkerStatus> = {
     draft: EMarkerStatus.WAITING,
     signed: EMarkerStatus.SUCCESS,
     executed: EMarkerStatus.SUCCESS,
     rejected: EMarkerStatus.ERROR,
+};
+
+const tabToStatus: Record<Exclude<TTabId, "all">, TItemStatus> = {
+    draft: "draft",
+    sign: "signed",
+    executed: "executed",
+    rejected: "rejected",
 };
 
 const initialAccountOptions: ISuggestFieldOption[] = [
@@ -209,6 +219,69 @@ export const Default = () => {
 
     const [openLightBoxOptions, setOpenLightBoxOptions] = React.useState(false);
 
+    /** Фильтр по статусу применён: выбраны не все статусы. */
+    const statusFilterApplied = multiselectStatusValues.length !== allStatuses.length;
+
+    /** Чекбоксы статусов — общие для шторки и выпадающего блока. */
+    const statusCheckboxes = (
+        <CheckboxYGroup aria-label="Статус">
+            {statusOptions.map((opt) => (
+                <Checkbox
+                    key={opt.id}
+                    checked={multiselectStatusValues.includes(opt.value)}
+                    onChange={(e) => {
+                        const nextChecked = e.target.checked;
+                        setMultiselectStatusValues((prev) =>
+                            nextChecked ? [...prev, opt.value] : prev.filter((v) => v !== opt.value),
+                        );
+                        setSelectedListItemIds([]);
+                    }}
+                >
+                    {opt.label}
+                </Checkbox>
+            ))}
+        </CheckboxYGroup>
+    );
+
+    /** Фильтр по статусу — общий для панели фильтров и LightBox; на мобильной ширине открывается шторкой. */
+    const statusFilter = (
+        <ChipMultiselect
+            clearSelected={() => {
+                setMultiselectStatusValues(allStatuses);
+                setSelectedListItemIds([]);
+            }}
+            selected={statusFilterApplied}
+            label="Статус"
+            displayedValue={`${multiselectStatusValues.length}`}
+            size={EComponentSize.MD}
+        >
+            {({ opened, setOpened, targetRef, dropdownRef }) => (
+                <MultiselectField.Dropdown
+                    opened={opened}
+                    setOpened={setOpened}
+                    targetRef={targetRef}
+                    ref={dropdownRef}
+                    pullerProps={{
+                        children: (
+                            <>
+                                <PullerHeader
+                                    controlButtons={
+                                        <PullerClose aria-label="Закрыть" onClick={() => setOpened(false)} />
+                                    }
+                                >
+                                    <Text size={ETextSize.B1}>Статус</Text>
+                                </PullerHeader>
+                                <PullerBody>{statusCheckboxes}</PullerBody>
+                            </>
+                        ),
+                    }}
+                >
+                    <MultiselectField.Dropdown.Content>{statusCheckboxes}</MultiselectField.Dropdown.Content>
+                </MultiselectField.Dropdown>
+            )}
+        </ChipMultiselect>
+    );
+
     const clearFilters = () => {
         setAccountValue(undefined);
         setCounterpartyValue(undefined);
@@ -221,25 +294,15 @@ export const Default = () => {
     const changedFiltersCount =
         (accountValue ? 1 : 0) +
         (counterpartyValue ? 1 : 0) +
-        (multiselectStatusValues.length !== allStatuses.length ? 1 : 0) +
+        (statusFilterApplied ? 1 : 0) +
         (dateFrom ? 1 : 0) +
         (dateTo ? 1 : 0);
 
     const filteredItems = React.useMemo(() => {
-        let next = [...listItemsData];
+        let next = listItemsData.filter((i) => multiselectStatusValues.includes(i.status));
 
         if (selectedTabLineId !== "all") {
-            const map: Record<Exclude<TTabId, "all">, TItemStatus> = {
-                draft: "draft",
-                sign: "signed",
-                executed: "executed",
-                rejected: "rejected",
-            };
-            next = next.filter((i) => i.status === map[selectedTabLineId as Exclude<TTabId, "all">]);
-        }
-
-        if (multiselectStatusValues.length !== allStatuses.length) {
-            next = next.filter((i) => multiselectStatusValues.includes(i.status));
+            next = next.filter((i) => i.status === tabToStatus[selectedTabLineId]);
         }
 
         if (accountValue) next = next.filter((i) => i.accountId === accountValue.id);
@@ -435,59 +498,7 @@ export const Default = () => {
                             }}
                         />
 
-                        <ChipMultiselect
-                            clearSelected={() => {
-                                setMultiselectStatusValues(allStatuses);
-                                setSelectedListItemIds([]);
-                            }}
-                            selected={multiselectStatusValues.length !== allStatuses.length}
-                            label="Статус"
-                            displayedValue={`${multiselectStatusValues.length}`}
-                            size={EComponentSize.MD}
-                        >
-                            {({ opened, setOpened, targetRef, dropdownRef }) => (
-                                <MultiselectField.Dropdown
-                                    opened={opened}
-                                    setOpened={setOpened}
-                                    targetRef={targetRef}
-                                    ref={dropdownRef}
-                                >
-                                    <MultiselectField.Dropdown.Content>
-                                        <div
-                                            style={{
-                                                display: "flex",
-                                                flexDirection: "column",
-                                                gap: 8,
-                                            }}
-                                        >
-                                            {statusOptions.map((opt) => {
-                                                const checked = multiselectStatusValues.includes(opt.value);
-                                                return (
-                                                    <CheckboxYGroup key={opt.id}>
-                                                        <Checkbox
-                                                            checked={checked}
-                                                            onChange={(e) => {
-                                                                const nextChecked = e.target.checked;
-                                                                setMultiselectStatusValues((prev) => {
-                                                                    if (nextChecked) {
-                                                                        if (prev.includes(opt.value)) return prev;
-                                                                        return [...prev, opt.value];
-                                                                    }
-                                                                    return prev.filter((v) => v !== opt.value);
-                                                                });
-                                                                setSelectedListItemIds([]);
-                                                            }}
-                                                        >
-                                                            {opt.label}
-                                                        </Checkbox>
-                                                    </CheckboxYGroup>
-                                                );
-                                            })}
-                                        </div>
-                                    </MultiselectField.Dropdown.Content>
-                                </MultiselectField.Dropdown>
-                            )}
-                        </ChipMultiselect>
+                        {statusFilter}
 
                         <ChipDatePicker
                             value={dateFrom}
@@ -709,52 +720,7 @@ export const Default = () => {
 
                                 <Gap size={16} />
 
-                                <ChipMultiselect
-                                    clearSelected={() => {
-                                        setMultiselectStatusValues(allStatuses);
-                                        setSelectedListItemIds([]);
-                                    }}
-                                    selected={multiselectStatusValues.length !== allStatuses.length}
-                                    label="Статус"
-                                    displayedValue={`${multiselectStatusValues.length}`}
-                                    size={EComponentSize.MD}
-                                >
-                                    {({ opened, setOpened, targetRef, dropdownRef }) => (
-                                        <MultiselectField.Dropdown
-                                            opened={opened}
-                                            setOpened={setOpened}
-                                            targetRef={targetRef}
-                                            ref={dropdownRef}
-                                        >
-                                            <MultiselectField.Dropdown.Content>
-                                                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                                                    {statusOptions.map((opt) => {
-                                                        const checked = multiselectStatusValues.includes(opt.value);
-                                                        return (
-                                                            <Checkbox
-                                                                key={opt.id}
-                                                                checked={checked}
-                                                                onChange={(e) => {
-                                                                    const nextChecked = e.target.checked;
-                                                                    setMultiselectStatusValues((prev) => {
-                                                                        if (nextChecked) {
-                                                                            if (prev.includes(opt.value)) return prev;
-                                                                            return [...prev, opt.value];
-                                                                        }
-                                                                        return prev.filter((v) => v !== opt.value);
-                                                                    });
-                                                                    setSelectedListItemIds([]);
-                                                                }}
-                                                            >
-                                                                {opt.label}
-                                                            </Checkbox>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </MultiselectField.Dropdown.Content>
-                                        </MultiselectField.Dropdown>
-                                    )}
-                                </ChipMultiselect>
+                                {statusFilter}
 
                                 <Gap size={24} />
 

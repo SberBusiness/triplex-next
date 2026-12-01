@@ -75,7 +75,7 @@
         "@types/react-text-mask": "5.4.14",
         "@types/react-transition-group": "4.4.12",
         "@types/react-window": "1.8.8",
-        "@vitejs/plugin-react": "5.2.0",
+        "@vitejs/plugin-react": "6.1.2",
         "@vitest/coverage-v8": "5.1.1",
         "autoprefixer": "10.6.2",
         "cross-env": "10.1.0",

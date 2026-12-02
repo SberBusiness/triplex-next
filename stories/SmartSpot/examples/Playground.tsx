@@ -8,19 +8,14 @@ export const PLAYGROUND_COLORS = {
     "ColorSystem.90": DesignTokensCore.ColorSystem[90].value,
 };
 
-export type PlaygroundArgs = Pick<
-    ISmartSpotProps,
-    "animation" | "blur" | "comboKeyframes" | "distance" | "duration" | "shape"
-> & {
+export type PlaygroundArgs = Pick<ISmartSpotProps, "animation" | "blur" | "distance" | "duration" | "shape"> & {
     color: keyof typeof PLAYGROUND_COLORS;
 };
 
 export const Playground = ({ color, ...args }: PlaygroundArgs) => (
     <div
         style={{
-            position: "relative",
             width: 200,
-            minHeight: 200,
         }}
     >
         <SmartSpot {...args} style={{ backgroundColor: PLAYGROUND_COLORS[color] }} />

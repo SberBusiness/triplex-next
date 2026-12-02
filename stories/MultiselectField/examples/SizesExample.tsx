@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import clsx from "clsx";
 import {
     Button,
     Checkbox,
@@ -11,6 +12,11 @@ import {
     FormFieldLabel,
     FormFieldPostfix,
     MultiselectField,
+    PullerBody,
+    PullerClose,
+    PullerFooter,
+    PullerHeader,
+    PullerInput,
     Text,
     ETextSize,
     Tag,
@@ -108,6 +114,28 @@ const SizeItem = ({ size }: ISizeItemProps) => {
         </CheckboxYGroup>
     );
 
+    /** Список опций или сообщение о пустом результате фильтра — общий для шторки и десктопного блока. */
+    const renderOptions = (notFoundClassName: string) =>
+        visibleOptions.length ? (
+            renderCheckboxList()
+        ) : (
+            <div className={notFoundClassName}>
+                <Text size={ETextSize.B3}>Nothing was found.</Text>
+            </div>
+        );
+
+    /** Кнопки футера — общие для шторки и десктопного блока. */
+    const renderFooterButtons = (buttonSize: EComponentSize, setOpened: (opened: boolean) => void) => (
+        <>
+            <Button theme={EButtonTheme.SECONDARY} size={buttonSize} onClick={() => setOpened(false)}>
+                Button text
+            </Button>
+            <Button theme={EButtonTheme.LINK} size={buttonSize} onClick={handleClearAll}>
+                Button link text
+            </Button>
+        </>
+    );
+
     /** Рендер тегов выбранных значений в target. */
     const renderTags = () => {
         const handleTagFocus = (event: React.FocusEvent<HTMLSpanElement>) => event.stopPropagation();
@@ -156,6 +184,22 @@ const SizeItem = ({ size }: ISizeItemProps) => {
                     targetRef={dropdownTargetRef}
                     ref={dropdownRef}
                     focusTrapProps={{ focusTrapOptions: { initialFocus: false } }}
+                    pullerProps={{
+                        children: (
+                            <>
+                                <PullerHeader controlButtons={<PullerClose onClick={() => setOpened(false)} />}>
+                                    <PullerInput
+                                        autoFocus={true}
+                                        placeholder="Type to proceed"
+                                        value={filter}
+                                        onChange={(event) => setFilter(event.target.value)}
+                                    />
+                                </PullerHeader>
+                                <PullerBody>{renderOptions("not-found")}</PullerBody>
+                                <PullerFooter>{renderFooterButtons(EComponentSize.MD, setOpened)}</PullerFooter>
+                            </>
+                        ),
+                    }}
                 >
                     <MultiselectField.Dropdown.Header>
                         <FormField size={getButtonSize(size)}>
@@ -167,24 +211,10 @@ const SizeItem = ({ size }: ISizeItemProps) => {
                         </FormField>
                     </MultiselectField.Dropdown.Header>
                     <MultiselectField.Dropdown.Content>
-                        {renderCheckboxList()}
-                        {!!filter.trim().length && !visibleOptions.length && (
-                            <div className={`not-found ${size}`}>
-                                <Text size={ETextSize.B3}>Nothing was found.</Text>
-                            </div>
-                        )}
+                        {renderOptions(clsx("not-found", size))}
                     </MultiselectField.Dropdown.Content>
                     <MultiselectField.Dropdown.Footer>
-                        <Button
-                            theme={EButtonTheme.SECONDARY}
-                            size={getButtonSize(size)}
-                            onClick={() => setOpened(false)}
-                        >
-                            Button text
-                        </Button>
-                        <Button theme={EButtonTheme.LINK} size={getButtonSize(size)} onClick={handleClearAll}>
-                            Button link text
-                        </Button>
+                        {renderFooterButtons(getButtonSize(size), setOpened)}
                     </MultiselectField.Dropdown.Footer>
                 </MultiselectField.Dropdown>
             )}

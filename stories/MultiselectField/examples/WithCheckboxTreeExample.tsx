@@ -10,6 +10,11 @@ import {
     FormFieldLabel,
     FormFieldPostfix,
     MultiselectField,
+    PullerBody,
+    PullerClose,
+    PullerFooter,
+    PullerHeader,
+    PullerInput,
     Tag,
     TagGroup,
     Text,
@@ -75,13 +80,16 @@ export const WithCheckboxTreeExample = () => {
             return prev.filter((id) => !leafSet.has(id));
         });
     };
+    /** Нормализованный фильтр; вычисляется один раз за рендер. */
+    const lowerFilter = filter.trim().toLowerCase();
     /** Проверка, подходит ли нода под фильтр сама или через дочерние элементы. */
     const doesNodeMatchFilter = (node: INode): boolean => {
-        const lowerFilter = filter.trim().toLowerCase();
         if (!lowerFilter.length) return true;
         if (node.label.toLowerCase().includes(lowerFilter)) return true;
         return Boolean(node.children?.some(doesNodeMatchFilter));
     };
+    /** Ни одна нода не подошла под фильтр; при пустом фильтре подходят все ноды. */
+    const nothingFound = !nodes.some(doesNodeMatchFilter);
 
     /** Рекурсивный рендер ноды дерева с вычислением checked/bulk состояния. */
     const renderNode = (node: INode): React.ReactNode => {
@@ -113,6 +121,26 @@ export const WithCheckboxTreeExample = () => {
             </CheckboxTreeExtended.Node>
         );
     };
+
+    /** Дерево или сообщение о пустом результате фильтра — общее для шторки и десктопного блока. */
+    const renderTree = () =>
+        nothingFound ? (
+            <Text size={ETextSize.B3}>Nothing was found.</Text>
+        ) : (
+            <CheckboxTreeExtended size={EComponentSize.MD}>{nodes.map(renderNode)}</CheckboxTreeExtended>
+        );
+
+    /** Кнопки футера — общие для шторки и десктопного блока. */
+    const renderFooterButtons = (buttonSize: EComponentSize, setOpened: (opened: boolean) => void) => (
+        <>
+            <Button theme={EButtonTheme.SECONDARY} size={buttonSize} onClick={() => setOpened(false)}>
+                Button text
+            </Button>
+            <Button theme={EButtonTheme.LINK} size={buttonSize} onClick={() => setSelectedIds([])}>
+                Button link text
+            </Button>
+        </>
+    );
 
     /** Плоский список выбранных leaf-нод для рендера тегов в target. */
     const selectedLeafNodes = nodes
@@ -179,6 +207,22 @@ export const WithCheckboxTreeExample = () => {
                         targetRef={targetRef}
                         ref={dropdownRef}
                         focusTrapProps={{ focusTrapOptions: { initialFocus: false } }}
+                        pullerProps={{
+                            children: (
+                                <>
+                                    <PullerHeader controlButtons={<PullerClose onClick={() => setOpened(false)} />}>
+                                        <PullerInput
+                                            autoFocus={true}
+                                            placeholder="Type to proceed"
+                                            value={filter}
+                                            onChange={(event) => setFilter(event.target.value)}
+                                        />
+                                    </PullerHeader>
+                                    <PullerBody>{renderTree()}</PullerBody>
+                                    <PullerFooter>{renderFooterButtons(EComponentSize.MD, setOpened)}</PullerFooter>
+                                </>
+                            ),
+                        }}
                     >
                         <MultiselectField.Dropdown.Header>
                             <FormField size={EComponentSize.SM}>
@@ -189,30 +233,9 @@ export const WithCheckboxTreeExample = () => {
                                 </FormFieldPostfix>
                             </FormField>
                         </MultiselectField.Dropdown.Header>
-                        <MultiselectField.Dropdown.Content>
-                            <CheckboxTreeExtended size={EComponentSize.MD}>
-                                {nodes.map(renderNode)}
-                            </CheckboxTreeExtended>
-                            {!!filter.length && !nodes.some(doesNodeMatchFilter) && (
-                                <Text size={ETextSize.B3}>Nothing was found.</Text>
-                            )}
-                        </MultiselectField.Dropdown.Content>
-
+                        <MultiselectField.Dropdown.Content>{renderTree()}</MultiselectField.Dropdown.Content>
                         <MultiselectField.Dropdown.Footer>
-                            <Button
-                                theme={EButtonTheme.SECONDARY}
-                                size={EComponentSize.SM}
-                                onClick={() => setOpened(false)}
-                            >
-                                Button text
-                            </Button>
-                            <Button
-                                theme={EButtonTheme.LINK}
-                                size={EComponentSize.SM}
-                                onClick={() => setSelectedIds([])}
-                            >
-                                Button link text
-                            </Button>
+                            {renderFooterButtons(EComponentSize.SM, setOpened)}
                         </MultiselectField.Dropdown.Footer>
                     </MultiselectField.Dropdown>
                 )}

@@ -191,12 +191,13 @@ describe("MultiselectFieldDropdown", () => {
             expect(screen.getByTestId("dropdown-content")).toBeInTheDocument();
         });
 
-        it("Should render the mobile version on mobile width even without pullerProps", () => {
+        // Шторку без pullerProps не включаем: десктопные части в ней прозрачны.
+        it("Should render the desktop version on mobile width without pullerProps", () => {
             mockMobileWidth();
 
             renderDropdown();
 
-            expect(document.querySelector(".puller")).not.toBeNull();
+            expect(document.querySelector(".puller")).toBeNull();
             expect(screen.getByTestId("dropdown-content")).toBeInTheDocument();
         });
 
@@ -207,6 +208,7 @@ describe("MultiselectFieldDropdown", () => {
                 pullerProps: { children: <div data-testid="mobile-content">Mobile content</div> },
             });
 
+            expect(document.querySelector(".puller")).not.toBeNull();
             expect(screen.getByTestId("mobile-content")).toBeInTheDocument();
             expect(screen.queryByTestId("dropdown-content")).not.toBeInTheDocument();
         });

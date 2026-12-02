@@ -21,7 +21,7 @@ const COMPONENT_SIZES = [
 ];
 const VERSIONS = [
     { key: "previous", label: "Текущая версия из main" },
-    { key: "current", label: "Архив SB Sans 18.11" },
+    { key: "current", label: "Версия в ветке PR" },
 ] as const;
 const DISPLAY_WEIGHTS = [
     { weight: EFontWeightTitle.REGULAR, label: "Regular" },
@@ -41,7 +41,7 @@ const renderPair = (key: string, render: (label: string) => React.ReactNode) => 
 );
 
 export const Default = () => {
-    const [sampleText, setSampleText] = useState("Съешь ещё булок. 0123456789 ₽");
+    const [sampleText, setSampleText] = useState("Съешь ещё булок. 0123456789 ₽ ≪ ≫");
     const [recipient, setRecipient] = useState("Иван Петров");
     const [search, setSearch] = useState("");
 

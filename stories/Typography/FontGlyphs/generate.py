@@ -16,7 +16,7 @@ LIBRARY_FONTS = ROOT.parents[2] / "public/assets/fonts"
 DATA = ROOT / "data"
 
 
-def export_face(filename, content, family):
+def export_face(filename, content, family, in_library):
     font = TTFont(BytesIO(content))
     glyph_set = font.getGlyphSet()
     codes = defaultdict(list)
@@ -45,10 +45,9 @@ def export_face(filename, content, family):
 
     style = face_id.split("-")[1].replace("SemiBold", "Semibold")
     style = re.sub(r"(?<!^)([A-Z])", r" \1", style)
-    library_file = LIBRARY_FONTS / filename
     return {
         "id": face_id, "family": family, "style": style,
-        "inLibrary": library_file.exists() and library_file.read_bytes() == content,
+        "inLibrary": in_library,
     }
 
 
@@ -59,9 +58,13 @@ def main(archive):
         for member in fonts.namelist():
             path = Path(member)
             if "WEB" in path.parts and path.suffix == ".woff2" and "__MACOSX" not in path.parts:
-                faces.append(export_face(path.name, fonts.read(member), path.parts[0]))
+                # Use the shipped WOFF2 when a face has been updated since the archive.
+                library_file = LIBRARY_FONTS / path.name
+                in_library = library_file.is_file()
+                content = library_file.read_bytes() if in_library else fonts.read(member)
+                faces.append(export_face(path.name, content, path.parts[0], in_library))
     mono = LIBRARY_FONTS / "SBSansTextMono-Regular.woff2"
-    faces.append(export_face(mono.name, mono.read_bytes(), "SB Sans Text Mono"))
+    faces.append(export_face(mono.name, mono.read_bytes(), "SB Sans Text Mono", in_library=True))
     styles = ["Thin", "Light", "Light Italic", "Regular", "Italic", "Medium",
               "Semibold", "Semibold Italic", "Bold", "Bold Italic", "Heavy", "Extended Semibold"]
     faces.sort(key=lambda face: (face["family"], styles.index(face["style"])))

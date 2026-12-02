@@ -4,8 +4,6 @@ export enum ESmartSpotAnimation {
     DRIFT = "drift",
     /** Пульсация размера фигуры. */
     BREATHING = "breathing",
-    /** Дрейф по эллипсу с одновременной пульсацией размера. */
-    COMBO = "combo",
     /** Без анимации. */
     NONE = "none",
 }

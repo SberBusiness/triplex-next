@@ -1,4 +1,18 @@
+.layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.preview {
+    flex: none;
+}
+
 .container {
+    --smart-spot-example-gradient-start: var(--triplex-next-ColorWarning-50);
+    --smart-spot-example-gradient-end: color-mix(in srgb, var(--triplex-next-ColorError-70) 80%, transparent);
+
     position: relative;
     width: 800px;
     height: 400px;
@@ -6,9 +20,174 @@
     outline: 1px solid var(--triplex-next-Divider-Background);
 }
 
-.figure > div > span {
-    background: radial-gradient(
-        var(--triplex-next-ColorWarning-50),
-        color-mix(in srgb, var(--triplex-next-ColorError-70) 80%, transparent)
-    );
+.controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.controlGroup {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+.frameTable {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    caption {
+        padding-bottom: 8px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    th,
+    td {
+        padding: 4px;
+        border-bottom: 1px solid var(--triplex-next-Divider-Background);
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+.firstSpot,
+.secondSpot,
+.thirdSpot {
+    position: absolute;
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    translate: var(--smart-spot-example-shift-x) var(--smart-spot-example-shift-y);
+    transform: rotate(var(--smart-spot-example-rotation));
+    animation-duration: 6000ms;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+
+    &[data-dragging] {
+        cursor: grabbing;
+        animation-play-state: paused;
+    }
+
+    &:focus-visible {
+        outline: 1px solid var(--triplex-next-Checkbox-BorderColor_Focus);
+    }
+}
+
+.firstSpot {
+    animation-name: moveFirstSmartSpot;
+}
+
+.secondSpot {
+    animation-name: moveSecondSmartSpot;
+}
+
+.thirdSpot {
+    animation-name: moveThirdSmartSpot;
+}
+
+.figure {
+    height: 100%;
+
+    > div {
+        transform: scale(
+            calc(
+                1 + (var(--triplex-next-runtime-SmartSpot-Spot_Scale, 1) - 1) *
+                    var(--smart-spot-example-breathing-scale)
+            )
+        );
+    }
+
+    > div > span {
+        background: radial-gradient(var(--smart-spot-example-gradient-start), var(--smart-spot-example-gradient-end));
+    }
+}
+
+@keyframes moveFirstSmartSpot {
+    from,
+    to {
+        left: 166px;
+        bottom: 127px;
+        width: 385px;
+        height: 338px;
+    }
+
+    33.333333% {
+        left: 385px;
+        bottom: 185px;
+        width: 385px;
+        height: 338px;
+    }
+
+    66.666667% {
+        left: 284px;
+        bottom: 122px;
+        width: 334px;
+        height: 304px;
+    }
+}
+
+@keyframes moveSecondSmartSpot {
+    from,
+    to {
+        left: 61px;
+        bottom: 274px;
+        width: 297px;
+        height: 138px;
+        opacity: 1;
+        rotate: 0deg;
+    }
+
+    33.333333% {
+        left: 121px;
+        bottom: 144px;
+        width: 364px;
+        height: 204px;
+        opacity: 0.29;
+        rotate: 0deg;
+    }
+
+    66.666667% {
+        left: 175px;
+        bottom: 230px;
+        width: 323px;
+        height: 234px;
+        opacity: 1;
+        rotate: -44deg;
+    }
+}
+
+@keyframes moveThirdSmartSpot {
+    from,
+    to {
+        left: 281px;
+        bottom: 265px;
+        width: 522px;
+        height: 316px;
+    }
+
+    33.333333% {
+        left: 44px;
+        bottom: 167px;
+        width: 562px;
+        height: 362px;
+    }
+
+    66.666667% {
+        left: 121px;
+        bottom: 232px;
+        width: 643px;
+        height: 325px;
+    }
 }

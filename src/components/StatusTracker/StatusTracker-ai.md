@@ -77,7 +77,7 @@ version: "1.0"
 | `StatusTracker.Header` | `StatusTrackerHeader` | `div` | — |
 | `StatusTracker.Header.Title` | `StatusTrackerTitle` | `h3` (`Title` size H3, BOLD) | — |
 | `StatusTracker.Header.Sum` | `StatusTrackerSum` | `h1` (`Title` size H1, SEMIBOLD) | `amountProps: IAmountProps` — обязательный, уходит в `Amount` как есть |
-| `StatusTracker.Header.Description` | `StatusTrackerDescription` | `span` (`Text` B3, SECONDARY) | — |
+| `StatusTracker.Header.Description` | `StatusTrackerDescription` | `span` (`Text` B3, `EFontType.COMPLEMENTARY`) | — |
 | `StatusTracker.Body` | `StatusTrackerBody` | `div` | — |
 | `StatusTracker.Body.Status` | `StatusTrackerStatus` | `div` (`MarkerStatus`) | принимает `IMarkerStatusProps` целиком (`status` обязателен) |
 | `StatusTracker.Body.StatusGroup` | `StatusTrackerStatusGroup` | `div` | — колонка из нескольких `Status`, центрируется целиком |
@@ -233,3 +233,4 @@ Story ID участвуют в именах baseline-скриншотов (`stat
 | Дата | Изменение |
 |---|---|
 | 2026-09-25 | Создан документ. AI-рефакторинг: JSDoc на всех публичных props, `forwardRef` у субкомпонентов `Media`, `Title`, `Description`, `Sum`, `Alert`, `Status`, `Button` и `displayName` у них же, кроме `Button` (у него он уже был), исправлен JSDoc `StatusTrackerTitle`. Unit-тесты расширены (`StatusTrackerStatusGroup`, проброс ref, `displayName`). Stories переведены на modern pattern с `examples/` и дополнены `Types`, `Example`, `VisualTests`. |
+| 2026-12-02 | В `StatusTracker.Header.Description` и `StatusTracker.Footer.Description` цвет текста изменён с `EFontType.SECONDARY` на `EFontType.COMPLEMENTARY`. |

@@ -51,7 +51,6 @@ const PLAYGROUND_ARGS: PlaygroundArgs = {
     color: "ColorSuccess.50",
     animation: ESmartSpotAnimation.DRIFT,
     blur: 60,
-    comboKeyframes: [],
     distance: 50,
     duration: 6000,
     shape: ESmartSpotShape.CIRCLE,
@@ -90,17 +89,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
                 defaultValue: { summary: "60" },
             },
         },
-        comboKeyframes: {
-            control: "object",
-            description: "Кадры Combo с полями left, bottom, width и height в px. Цикл замыкается на первом кадре.",
-            table: {
-                category: "Props",
-                type: { summary: "ISmartSpotComboKeyframe[]" },
-            },
-        },
         distance: {
             control: { type: "range", min: 0, max: 150, step: 1 },
-            description: "Горизонтальный радиус эллипса, px. Применяется в Drift и Combo без ключевых кадров.",
+            description: "Горизонтальный радиус эллипса, px. Применяется к анимации Drift.",
             table: {
                 category: "Props",
                 type: { summary: "number" },
@@ -189,7 +180,7 @@ export const Example: StoryObj<typeof SmartSpot> = {
         docs: {
             description: {
                 story:
-                    "Три пятна с анимацией Combo по трём кадрам за 6000 мс и общим ползунком размытия.\n\n" +
+                    "Три пятна пульсируют, а их обёртки меняют положение и размеры за 6000 мс.\n\n" +
                     `Стили примера в \`Example.module.less\`\n\n\`\`\`less\n${ExampleStylesSource}\n\`\`\``,
             },
             source: {

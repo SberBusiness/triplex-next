@@ -13,6 +13,7 @@ import {
     AnimationsSource,
     ExampleRender,
     ExampleSource,
+    ExampleStylesSource,
     type PlaygroundArgs,
 } from "./examples";
 
@@ -26,8 +27,7 @@ const meta = {
                 component:
                     "Отдельная декоративная фигура с настраиваемым цветом, размытием и анимацией. " +
                     "По умолчанию SmartSpot занимает всю ширину родителя, а его автоматическая высота равна ширине. " +
-                    "Размер и положение отдельной фигуры можно задать через CSS. Несколько фигур можно объединить в композицию. " +
-                    "В стори Example размытие задано на общем слое через CSS `filter: blur()`.",
+                    "Размер и положение отдельной фигуры можно задать через CSS. Несколько фигур можно объединить в композицию.",
             },
             page: () => (
                 <>
@@ -51,6 +51,7 @@ const PLAYGROUND_ARGS: PlaygroundArgs = {
     color: "ColorSuccess.50",
     animation: ESmartSpotAnimation.DRIFT,
     blur: 60,
+    comboKeyframes: [],
     distance: 50,
     duration: 6000,
     shape: ESmartSpotShape.CIRCLE,
@@ -89,9 +90,17 @@ export const Playground: StoryObj<PlaygroundArgs> = {
                 defaultValue: { summary: "60" },
             },
         },
+        comboKeyframes: {
+            control: "object",
+            description: "Кадры Combo с полями left, bottom, width и height в px. Цикл замыкается на первом кадре.",
+            table: {
+                category: "Props",
+                type: { summary: "ISmartSpotComboKeyframe[]" },
+            },
+        },
         distance: {
             control: { type: "range", min: 0, max: 150, step: 1 },
-            description: "Дистанция движения фигуры (радиус эллипса по горизонтали), px. Влияет только на Drift.",
+            description: "Горизонтальный радиус эллипса, px. Применяется в Drift и Combo без ключевых кадров.",
             table: {
                 category: "Props",
                 type: { summary: "number" },
@@ -168,7 +177,7 @@ export const Animations: StoryObj<typeof SmartSpot> = {
                 language: "tsx",
             },
         },
-        // Drift и Breathing анимируются бесконечно — см. комментарий выше.
+        // Анимированные пресеты работают бесконечно — см. комментарий выше.
         testRunner: { skip: true },
     },
     render: AnimationsRender,
@@ -178,7 +187,11 @@ export const Example: StoryObj<typeof SmartSpot> = {
     parameters: {
         controls: { disable: true },
         docs: {
-            description: { story: "Композиция из четырёх фигур с анимацией Drift и общим размытием." },
+            description: {
+                story:
+                    "Три пятна с анимацией Combo по трём кадрам за 6000 мс и общим ползунком размытия.\n\n" +
+                    `Стили примера в \`Example.module.less\`\n\n\`\`\`less\n${ExampleStylesSource}\n\`\`\``,
+            },
             source: {
                 code: ExampleSource,
                 language: "tsx",

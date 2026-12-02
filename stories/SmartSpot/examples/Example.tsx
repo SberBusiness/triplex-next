@@ -1,81 +1,65 @@
 import React from "react";
-import { DesignTokensCore, ESmartSpotAnimation, SmartSpot } from "@sberbusiness/triplex-next";
+import { ESmartSpotAnimation, SmartSpot, type ISmartSpotComboKeyframe } from "@sberbusiness/triplex-next";
+import styles from "./Example.module.less";
+
+const FIRST_SPOT_KEYFRAMES: readonly ISmartSpotComboKeyframe[] = [
+    { left: 166, bottom: 127, width: 385, height: 338 },
+    { left: 385, bottom: 185, width: 385, height: 338 },
+    { left: 284, bottom: 122, width: 334, height: 304 },
+];
+
+const SECOND_SPOT_KEYFRAMES: readonly ISmartSpotComboKeyframe[] = [
+    { left: 61, bottom: 274, width: 297, height: 138 },
+    { left: 121, bottom: 144, width: 364, height: 204 },
+    { left: 175, bottom: 230, width: 323, height: 234 },
+];
+
+const THIRD_SPOT_KEYFRAMES: readonly ISmartSpotComboKeyframe[] = [
+    { left: 281, bottom: 265, width: 522, height: 316 },
+    { left: 44, bottom: 167, width: 562, height: 362 },
+    { left: 121, bottom: 232, width: 643, height: 325 },
+];
 
 export const Example = () => {
     const [blur, setBlur] = React.useState(60);
 
     return (
-        <div style={{ display: "grid", gap: 16, width: 520, maxWidth: "100%" }}>
-            <label style={{ display: "grid", gap: 8 }}>
-                Общее размытие · {blur} px
+        <>
+            <label>
+                Размытие · {blur} px
                 <input
                     type="range"
                     min={0}
                     max={300}
                     value={blur}
-                    aria-label="Общее размытие"
+                    aria-label="Размытие"
                     aria-valuetext={`${blur} px`}
                     onChange={(event) => setBlur(event.currentTarget.valueAsNumber)}
                 />
             </label>
-            <div
-                style={{
-                    position: "relative",
-                    height: 300,
-                    overflow: "hidden",
-                    borderRadius: 16,
-                }}
-            >
-                <div style={{ position: "absolute", inset: 0, filter: `blur(${blur}px)` }}>
-                    <SmartSpot
-                        animation={ESmartSpotAnimation.DRIFT}
-                        blur={0}
-                        style={{
-                            backgroundColor: DesignTokensCore.ColorSuccess[80].value,
-                            position: "absolute",
-                            left: "calc(50% - 110px)",
-                            top: -194,
-                            width: 294,
-                            opacity: 0.5,
-                        }}
-                    />
-                    <SmartSpot
-                        animation={ESmartSpotAnimation.DRIFT}
-                        blur={0}
-                        style={{
-                            backgroundColor: DesignTokensCore.ColorSuccess[50].value,
-                            position: "absolute",
-                            left: "calc(50% - 183px)",
-                            top: -60,
-                            width: 281,
-                        }}
-                    />
-                    <SmartSpot
-                        animation={ESmartSpotAnimation.DRIFT}
-                        blur={0}
-                        style={{
-                            backgroundColor: DesignTokensCore.ColorBrand[60].value,
-                            position: "absolute",
-                            left: "calc(50% - 130px)",
-                            top: -47,
-                            width: 200,
-                            opacity: 0.53,
-                        }}
-                    />
-                    <SmartSpot
-                        animation={ESmartSpotAnimation.DRIFT}
-                        blur={0}
-                        style={{
-                            backgroundColor: DesignTokensCore.ColorSuccess[80].value,
-                            position: "absolute",
-                            left: "calc(50% - 130px)",
-                            top: -47,
-                            width: 145,
-                            opacity: 0.53,
-                        }}
-                    />
-                </div>
+            <div className={styles.container}>
+                <SmartSpot
+                    animation={ESmartSpotAnimation.COMBO}
+                    duration={6000}
+                    comboKeyframes={FIRST_SPOT_KEYFRAMES}
+                    blur={blur}
+                    className={styles.figure}
+                />
+                <SmartSpot
+                    animation={ESmartSpotAnimation.COMBO}
+                    duration={6000}
+                    comboKeyframes={SECOND_SPOT_KEYFRAMES}
+                    blur={blur}
+                    className={styles.figure}
+                />
+                <SmartSpot
+                    animation={ESmartSpotAnimation.COMBO}
+                    duration={6000}
+                    comboKeyframes={THIRD_SPOT_KEYFRAMES}
+                    blur={blur}
+                    className={styles.figure}
+                />
             </div>
-        </div>
+        </>
     );
 };

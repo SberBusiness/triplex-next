@@ -131,3 +131,5 @@ version: "1.0"
 | Дата | Изменение |
 |---|---|
 | 2026-07-20 | Создан документ. AI-рефакторинг: decoration-логика вынесена во внутренний хелпер `getTextDecorationClassName` (`utils.ts`), комментарии переведены в JSDoc, unit-тесты расширены (все значения `ECaptionSize`/`EFontWeightCaption`, дефолты). Stories переведены на modern pattern (`examples/Caption/`). |
+| 2026-10-07 | TRI-159: обновлены WOFF2 шрифтов SB Sans Text и SB Sans Display (Regular, Semibold). |
+| 2026-12-02 | TRI-159 — в SB Sans Text Semibold 1.009aW исправлен код знака ≪ (U+226A). |

@@ -3,7 +3,7 @@ import { ESmartSpotAnimation, SmartSpot } from "@sberbusiness/triplex-next";
 import styles from "./Example.module.less";
 
 const SPOTS = [styles.firstSpot, styles.secondSpot, styles.thirdSpot];
-const DEFAULT_DURATION = 6000;
+const DEFAULT_DURATION = 13000;
 const DEFAULT_BREATHING_SCALE = 10;
 
 interface ISpotOffset {
@@ -52,9 +52,11 @@ const readSpotFrames = (spot: Element) => {
 };
 
 export const Example = () => {
-    const [blur, setBlur] = React.useState(60);
+    const [blur, setBlur] = React.useState(0);
     const [durations, setDurations] = React.useState<Partial<Record<string, number>>>({});
-    const [breathingScales, setBreathingScales] = React.useState<Partial<Record<string, number>>>({});
+    const [breathingScales, setBreathingScales] = React.useState<Partial<Record<string, number>>>({
+        [styles.secondSpot]: 5,
+    });
     const [offsets, setOffsets] = React.useState<Partial<Record<string, ISpotOffset>>>({});
     const [draggedSpot, setDraggedSpot] = React.useState<string>();
     const [spotFrames, setSpotFrames] = React.useState<ReturnType<typeof readSpotFrames>[]>([]);

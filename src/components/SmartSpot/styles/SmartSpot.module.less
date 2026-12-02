@@ -4,6 +4,18 @@
     aspect-ratio: 1;
     pointer-events: none;
 
+    &.comboKeyframes {
+        position: absolute;
+        left: var(--triplex-next-runtime-SmartSpot-Figure_Left);
+        bottom: var(--triplex-next-runtime-SmartSpot-Figure_Bottom);
+        width: var(--triplex-next-runtime-SmartSpot-Figure_Width);
+        height: var(--triplex-next-runtime-SmartSpot-Figure_Height);
+
+        .move {
+            transform: none;
+        }
+    }
+
     &.oval .spot {
         inset-block: 20%;
     }

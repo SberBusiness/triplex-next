@@ -4,7 +4,8 @@ import { ESmartSpotAnimation, SmartSpot } from "@sberbusiness/triplex-next";
 import styles from "./Example.module.less";
 
 const SPOTS = [styles.firstSpot, styles.secondSpot, styles.thirdSpot];
-const DEFAULT_DURATION = 13000;
+const DEFAULT_MOVEMENT_DURATION = 13000;
+const DEFAULT_BREATHING_DURATION = 13000;
 const DEFAULT_BREATHING_SCALE = 10;
 
 interface ISpotOffset {
@@ -54,7 +55,11 @@ const readSpotFrames = (spot: Element) => {
 
 export const Example = () => {
     const [blur, setBlur] = React.useState(0);
-    const [durations, setDurations] = React.useState<Partial<Record<string, number>>>({});
+    const [movementDurations, setMovementDurations] = React.useState<Partial<Record<string, number>>>({});
+    const [breathingDurations, setBreathingDurations] = React.useState<Partial<Record<string, number>>>({
+        [styles.firstSpot]: 11000,
+        [styles.thirdSpot]: 16000,
+    });
     const [breathingScales, setBreathingScales] = React.useState<Partial<Record<string, number>>>({
         [styles.secondSpot]: 5,
     });
@@ -75,10 +80,10 @@ export const Example = () => {
     React.useEffect(() => {
         const elements = containerRef.current?.children;
         SPOTS.forEach((spot, index) => {
-            const duration = durations[spot] ?? DEFAULT_DURATION;
-            elements?.[index]?.getAnimations()[0]?.updatePlaybackRate(DEFAULT_DURATION / duration);
+            const duration = movementDurations[spot] ?? DEFAULT_MOVEMENT_DURATION;
+            elements?.[index]?.getAnimations()[0]?.updatePlaybackRate(DEFAULT_MOVEMENT_DURATION / duration);
         });
-    }, [durations]);
+    }, [movementDurations]);
 
     const positionedFrames = spotFrames.flatMap((frames, index) => {
         if (!frames) {
@@ -93,7 +98,8 @@ export const Example = () => {
             rotation: Number((frame.rotation + rotation).toFixed(2)),
         }));
 
-        return [{ number: index + 1, frames: shiftedFrames, duration: durations[SPOTS[index]] ?? DEFAULT_DURATION }];
+        const duration = movementDurations[SPOTS[index]] ?? DEFAULT_MOVEMENT_DURATION;
+        return [{ number: index + 1, frames: shiftedFrames, duration }];
     });
 
     const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>, spot: string) => {
@@ -160,13 +166,23 @@ export const Example = () => {
             change: changeRotation,
         },
         {
-            title: "Длительность цикла",
+            title: "Длительность движения",
             min: 1000,
             max: 20000,
             step: 500,
-            getValue: (spot: string) => durations[spot] ?? DEFAULT_DURATION,
+            getValue: (spot: string) => movementDurations[spot] ?? DEFAULT_MOVEMENT_DURATION,
             format: (value: number) => `${value} мс`,
-            change: (spot: string, value: number) => setDurations((current) => ({ ...current, [spot]: value })),
+            change: (spot: string, value: number) => setMovementDurations((current) => ({ ...current, [spot]: value })),
+        },
+        {
+            title: "Длительность дыхания",
+            min: 1000,
+            max: 20000,
+            step: 500,
+            getValue: (spot: string) => breathingDurations[spot] ?? DEFAULT_BREATHING_DURATION,
+            format: (value: number) => `${value} мс`,
+            change: (spot: string, value: number) =>
+                setBreathingDurations((current) => ({ ...current, [spot]: value })),
         },
         {
             title: "Масштаб дыхания",
@@ -201,7 +217,7 @@ export const Example = () => {
                     <div className={styles.container} ref={containerRef}>
                         {SPOTS.map((spot, index) => {
                             const { x, y, rotation } = offsets[spot] ?? INITIAL_OFFSET;
-                            const duration = durations[spot] ?? DEFAULT_DURATION;
+                            const breathingDuration = breathingDurations[spot] ?? DEFAULT_BREATHING_DURATION;
                             const breathingScale = breathingScales[spot] ?? DEFAULT_BREATHING_SCALE;
                             const style: ISpotStyle = {
                                 "--smart-spot-example-shift-x": `${x}px`,
@@ -229,7 +245,7 @@ export const Example = () => {
                                 >
                                     <SmartSpot
                                         animation={ESmartSpotAnimation.BREATHING}
-                                        duration={duration}
+                                        duration={breathingDuration}
                                         blur={blur}
                                         className={styles.figure}
                                     />

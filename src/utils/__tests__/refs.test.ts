@@ -23,6 +23,26 @@ describe("mergeRefs", () => {
         expect(withoutCleanup.mock.calls).toEqual([[element], [null]]);
     });
 
+    it("detaches the remaining refs before propagating a cleanup error", () => {
+        const element = document.createElement("div");
+        const objectRef = createRef<HTMLDivElement>();
+        const callback = vi.fn();
+        const error = new Error("cleanup failed");
+        const merged = mergeRefs<HTMLDivElement>(
+            () => () => {
+                throw error;
+            },
+            objectRef,
+            callback,
+        );
+
+        const detach = merged(element);
+        expect(objectRef.current).toBe(element);
+        expect(() => detach?.()).toThrow(error);
+        expect(objectRef.current).toBeNull();
+        expect(callback.mock.calls).toEqual([[element], [null]]);
+    });
+
     it("keeps the null detach convention when none of the refs returns cleanup", () => {
         const element = document.createElement("div");
         const callback = vi.fn();

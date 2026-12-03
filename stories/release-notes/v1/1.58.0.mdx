@@ -1,0 +1,44 @@
+import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
+
+<Meta title="release-notes/v1/1.58.0" />
+
+<Title>v1.58.0</Title>
+
+<Heading>Ломающие изменения</Heading>
+
+**LightBox.SideOverlay**
+
+- Тип свойства `size` изменён с `EComponentSize` на `ELightBoxSize`.
+
+<Heading>Изменения</Heading>
+
+**Confirm**
+
+- Для боковой панели XL добавлен `EConfirmParentComponent.SIDE_OVERLAY_XL` с максимальной шириной 992px.
+
+**IslandWidget**
+
+- Для компонента `IslandWidget.Header.Description` в адаптиве размер текста не зависит от размера компонента и всегда равен `ETextSize.B3`; на десктопе для компонента размера `SM` или `MD` размер текста равен `ETextSize.B3`, для компонента размера `LG` - `ETextSize.B2`.
+
+**LightBox.SideOverlay**
+
+- Ширина компонента увеличена с 1100 до 1200px.
+- Добавлен размер `ELightBoxSize.XL` с шириной body 992px.
+- Исправлено положение кнопки закрытия на мобильных экранах.
+
+**ModalWindow**
+
+- Анимация открытия и закрытия использует DOM-ссылку на контейнер. Это устраняет предупреждение о `findDOMNode` в StrictMode и ошибку при открытии на React 19.
+
+**MultiselectField / ChipMultiselect**
+
+- Исправлено: без `pullerProps` у `MultiselectField.Dropdown` на мобильной ширине вместо прозрачной шторки отображается обычный выпадающий блок. Чтобы открывалась шторка, передайте её содержимое (`PullerHeader`, `PullerBody`, `PullerFooter`) в `pullerProps.children`.
+
+**StatusTracker**
+
+- Для компонентов `StatusTracker.Header.Description` и `StatusTracker.Footer.Description` изменен цвет текста с `EFontType.SECONDARY` на `EFontType.COMPLEMENTARY`.
+
+**Совместимость с React**
+
+- Пакет поддерживает React 18 и 19. Для проектов на TypeScript добавлены необязательные peer-зависимости `@types/react` и `@types/react-dom`. Для React 18 минимальная версия обоих пакетов типов — 18.3.4. Декларации для `big.js`, `react-text-mask` и `react-transition-group` устанавливаются вместе с Triplex.
+- На React 19 компоненты, объединяющие внутренний и внешний ref, вызывают возвращённую потребителем функцию очистки при замене ref или размонтировании узла. Это касается в том числе `Suggest`, `ChipSuggest` и `ChipSuggestDropdown`.

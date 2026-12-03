@@ -14,7 +14,7 @@ export const StatusTrackerDescription = React.forwardRef<HTMLElement, IStatusTra
     function StatusTrackerDescription({ children, className, ...rest }, ref) {
         return (
             <Text
-                type={EFontType.SECONDARY}
+                type={EFontType.COMPLEMENTARY}
                 size={ETextSize.B3}
                 className={clsx(styles.statusTrackerDescription, className)}
                 {...rest}

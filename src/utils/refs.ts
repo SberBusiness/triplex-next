@@ -10,13 +10,19 @@ export function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
         // Если React получит cleanup, он уже не вызовет объединённый callback с null.
         if (cleanups.some(Boolean)) {
             return () => {
+                const errors: unknown[] = [];
                 cleanups.forEach((cleanup, index) => {
-                    if (cleanup) {
-                        cleanup();
-                    } else {
-                        setForwardedRef(refs[index], null);
+                    try {
+                        if (cleanup) {
+                            cleanup();
+                        } else {
+                            setForwardedRef(refs[index], null);
+                        }
+                    } catch (error) {
+                        errors.push(error);
                     }
                 });
+                if (errors.length) throw errors[0];
             };
         }
     };

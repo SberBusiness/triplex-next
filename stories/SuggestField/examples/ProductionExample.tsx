@@ -94,10 +94,7 @@ export const ProductionExample = () => {
     };
 
     const handleClear: React.MouseEventHandler<HTMLButtonElement> = () => {
-        // На мобильном фокус открыл бы мобильный дропдаун сразу после очистки.
-        if (!adaptive) {
-            inputRef.current?.focus();
-        }
+        inputRef.current?.focus();
     };
 
     const handleLinkClick: React.MouseEventHandler<HTMLAnchorElement> = (event) => {

@@ -5,6 +5,7 @@ import { MultiselectFieldDropdownHeader } from "./MultiselectFieldDropdownHeader
 import { MultiselectFieldDropdownContent } from "./MultiselectFieldDropdownContent";
 import { MultiselectFieldDropdownFooter } from "./MultiselectFieldDropdownFooter";
 import { MultiselectFieldContext } from "../MultiselectFieldContext";
+import { useMobileView } from "../../MobileView/useMobileView";
 
 /** Свойства компонента MultiselectFieldDropdown. */
 export interface IMultiselectFieldDropdownProps extends IDropdownProps {
@@ -21,8 +22,10 @@ export interface IMultiselectFieldDropdownProps extends IDropdownProps {
  */
 export const MultiselectFieldDropdown = Object.assign(
     React.forwardRef<HTMLDivElement, IMultiselectFieldDropdownProps>(
-        ({ children, focusTrapProps, opened, ...restProps }, ref) => {
+        ({ children, focusTrapProps, opened, pullerProps, ...restProps }, ref) => {
             const { size, mouseUsedRef } = useContext(MultiselectFieldContext);
+            // Условие совпадает с тем, по которому Dropdown рендерит шторку.
+            const pullerRendered = useMobileView() && Boolean(pullerProps);
 
             useEffect(() => {
                 if (!opened) {
@@ -30,16 +33,39 @@ export const MultiselectFieldDropdown = Object.assign(
                 }
             }, [opened, mouseUsedRef]);
 
+            // Шторку включает только потребитель: Dropdown выбирает мобильную версию по truthiness pullerProps.
+            // Ловушка Puller отключена (фокус держит FocusTrap ниже), если её не включили явно (`active: true`).
+            // Исключение — свои children шторки: они вне FocusTrap, поэтому работает ловушка Puller с её настройками.
+            const resolvedPullerProps: IDropdownProps["pullerProps"] =
+                pullerProps && !pullerProps.children
+                    ? {
+                          ...pullerProps,
+                          focusTrapProps: {
+                              ...pullerProps.focusTrapProps,
+                              active: pullerProps.focusTrapProps?.active ?? false,
+                          },
+                      }
+                    : pullerProps;
+
             return (
-                <Dropdown width={EDropdownWidth.MIN_TARGET} opened={opened} size={size} {...restProps} ref={ref}>
+                <Dropdown
+                    width={EDropdownWidth.MIN_TARGET}
+                    pullerProps={resolvedPullerProps}
+                    opened={opened}
+                    size={size}
+                    {...restProps}
+                    ref={ref}
+                >
                     <FocusTrap
                         {...focusTrapProps}
                         focusTrapOptions={{
                             clickOutsideDeactivates: true,
                             preventScroll: true,
-                            // После открытия мышью фокус на поле не возвращается — иначе клик
-                            // вне блока снова подсветил бы поле выбора.
-                            returnFocusOnDeactivate: !mouseUsedRef.current,
+                            // После открытия мышью фокус на поле не возвращается — иначе клик вне блока
+                            // снова подсветил бы поле выбора. В шторке это правило не действует ни на одну
+                            // из ловушек: тап, в том числе двойной тап скринридера, тоже присылает mousedown.
+                            // Опция читается при монтировании, когда mouseUsedRef уже выставлен.
+                            returnFocusOnDeactivate: pullerRendered || !mouseUsedRef.current,
                             ...focusTrapProps?.focusTrapOptions,
                         }}
                     >

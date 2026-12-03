@@ -5,6 +5,8 @@ import { MultiselectField } from "../MultiselectField";
 import { MultiselectFieldDropdown } from "../components/MultiselectFieldDropdown";
 import { SelectExtendedFieldTarget } from "../../SelectExtendedField";
 import { EComponentSize } from "../../../enums/EComponentSize";
+import { PullerClose, PullerHeader } from "../../Puller";
+import { expectPullerReturnsFocusToTappedField, mockMobilePuller } from "../../../../test-utils/puller";
 
 describe("MultiselectField", () => {
     const mockRenderTarget = vi.fn();
@@ -132,5 +134,40 @@ describe("MultiselectField", () => {
 
     it("Should have displayName", () => {
         expect(MultiselectField.displayName).toBe("MultiselectField");
+    });
+
+    describe("mobile puller", () => {
+        beforeEach(() => {
+            mockMobilePuller();
+        });
+
+        it("returns focus to the tapped field when the Puller renders the dropdown children", async () => {
+            render(
+                <MultiselectField
+                    renderTarget={({ opened, setOpened }) => (
+                        <MultiselectField.Target
+                            fieldLabel="Label"
+                            label="Value"
+                            opened={opened}
+                            setOpened={setOpened}
+                        />
+                    )}
+                >
+                    {({ opened, setOpened, targetRef, dropdownRef }) => (
+                        <MultiselectField.Dropdown
+                            opened={opened}
+                            setOpened={setOpened}
+                            targetRef={targetRef}
+                            ref={dropdownRef}
+                            pullerProps={{}}
+                        >
+                            <PullerHeader controlButtons={<PullerClose onClick={() => setOpened(false)} />} />
+                        </MultiselectField.Dropdown>
+                    )}
+                </MultiselectField>,
+            );
+
+            await expectPullerReturnsFocusToTappedField(screen.getByText("Value"));
+        });
     });
 });

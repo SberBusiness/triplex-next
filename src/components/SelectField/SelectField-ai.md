@@ -112,8 +112,7 @@ version: "1.0"
 - **Имена `SelectField`, `ISelectFieldProps`, `ISelectFieldOption`** и `displayName` — публичный API:
   экспортируются из barrel `src/components/SelectField/index.ts` и из `src/components/index.ts`.
   От `ISelectFieldProps` строятся `IChipSelectProps` (`Chip.Select`) и `IPaginationSelectProps`
-  (`Pagination`), `ISelectFieldOption` используется в тестах и stories `Chip` — переименование
-  ломает их.
+  (`Pagination`) — переименование ломает и их.
 - **`ISelectFieldOption` — пустой `extends ISelectExtendedFieldDefaultOption`.** Это осознанный
   публичный алиас: потребитель не должен импортировать тип из чужой папки. Не схлопывать в
   `type ... = ...` и не удалять.
@@ -197,9 +196,6 @@ version: "1.0"
 | `Example` | `Example.tsx` | Production-like композиция: зависимые списки «Организация» → «Счёт списания» |
 | `VisualTestsOpenedLG` | `VisualTests.tsx` | Открытый список MD у поля LG; раскрывается через `play` |
 | `VisualTests` | `VisualTests.tsx` | Скриншот-регрессия: раскрытый список с подсвеченной опцией (через `play`), длинное значение, загрузка в размере SM, пустое заблокированное поле |
-
-`Playground` исключён из скриншот-тестов, `WithDescription` — тоже: поле в нём повторяет
-состояния из `Default` и `Statuses`.
 
 ---
 

@@ -1,31 +1,16 @@
 import React, { useContext } from "react";
 import moment from "moment";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { DatePickerExtended, IDatePickerExtendedProps } from "../DatePickerExtended";
 import { DatePickerExtendedContext } from "../DatePickerExtendedContext";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
+import { getPullerCloseButton, mockMobilePuller } from "../../../../test-utils/puller";
 import { ECalendarPickType } from "../../Calendar/enums";
 import { dateFormatYYYYMMDD } from "../../../consts/DateConst";
 import calendarStyles from "../../Calendar/styles/Calendar.module.less";
 
 const PICKED_DATE = "19700115";
-
-/** Подменяет matchMedia, чтобы MobileView отрендерил мобильную или десктопную ветку. */
-const setMobileView = (matches: boolean) => {
-    vi.spyOn(window, "matchMedia").mockImplementation(
-        (query: string) =>
-            ({
-                matches,
-                media: query,
-                onchange: null,
-                addEventListener: () => {},
-                removeEventListener: () => {},
-                addListener: () => {},
-                removeListener: () => {},
-                dispatchEvent: () => false,
-            }) as unknown as MediaQueryList,
-    );
-};
 
 /** Целевой элемент: открывает и закрывает календарь через контекст — так же, как DateField и ChipDatePicker. */
 const Target = () => {
@@ -59,7 +44,6 @@ const getCalendar = () => document.querySelector(`.${calendarStyles.calendar}`);
 
 describe("DatePickerExtended", () => {
     beforeEach(() => {
-        setMobileView(false);
         // Футер календаря зависит от текущей даты — фиксируем её, чтобы прогон не мигал на границе суток.
         vi.useFakeTimers({ shouldAdvanceTime: true });
         vi.setSystemTime(new Date(1970, 0, 20));
@@ -278,7 +262,7 @@ describe("DatePickerExtended", () => {
     });
 
     it("renders the calendar in adaptive mode in mobile view", () => {
-        setMobileView(true);
+        mockMobileWidth();
         renderDatePicker();
 
         openDropdown();
@@ -287,12 +271,44 @@ describe("DatePickerExtended", () => {
     });
 
     it("renders the mobile dropdown header target in mobile view", () => {
-        setMobileView(true);
+        mockMobileWidth();
         renderDatePicker();
 
         openDropdown();
 
         expect(screen.getByTestId("dropdown-header-target")).toBeInTheDocument();
+    });
+
+    describe("focus trap of the mobile Puller", () => {
+        /** Контейнер шторки Puller — на него ловушка ставит фокус при открытии. */
+        const getPuller = () => screen.getByRole("dialog");
+
+        beforeEach(() => {
+            // Помимо мобильной ширины мокается layout: в jsdom его нет, tabbable-элементов тоже, и контейнер получил бы
+            // фокус через fallbackFocus при любом initialFocus. Мок делает кнопку закрытия tabbable — тесты проверяют
+            // initialFocus шторки.
+            mockMobilePuller();
+        });
+
+        // С мышью — тоже: двойной тап скринридера присылает mousedown, без возврата его курсор ушёл бы на страницу.
+        it.each([false, true])(
+            "focuses the Puller container and returns focus to the target (opened by mouse: %s)",
+            async (mouse) => {
+                renderDatePicker();
+                act(() => getTarget().focus());
+
+                if (mouse) {
+                    fireEvent.mouseDown(screen.getByTestId("date-picker"));
+                }
+
+                openDropdown();
+                await waitFor(() => expect(getPuller()).toHaveFocus());
+
+                fireEvent.click(getPullerCloseButton());
+
+                await waitFor(() => expect(getTarget()).toHaveFocus());
+            },
+        );
     });
 
     it("passes className and spreads rest props to the root element", () => {

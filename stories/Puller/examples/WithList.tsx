@@ -39,7 +39,7 @@ export const WithList = () => {
             >
                 Open
             </Button>
-            <Puller opened={opened} setOpened={setOpened} role="dialog" aria-labelledby="puller-with-list-title">
+            <Puller opened={opened} setOpened={setOpened} aria-labelledby="puller-with-list-title">
                 <PullerHeader controlButtons={<PullerClose aria-label="Close" onClick={() => setOpened(false)} />}>
                     <Text id="puller-with-list-title" size={ETextSize.B1}>
                         Select a value

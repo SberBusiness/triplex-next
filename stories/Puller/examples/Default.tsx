@@ -26,7 +26,7 @@ export const Default = () => {
             >
                 Open
             </Button>
-            <Puller opened={opened} setOpened={setOpened} role="dialog" aria-labelledby="puller-default-title">
+            <Puller opened={opened} setOpened={setOpened} aria-labelledby="puller-default-title">
                 <PullerHeader controlButtons={<PullerClose aria-label="Close" onClick={() => setOpened(false)} />}>
                     <Text id="puller-default-title" size={ETextSize.B1}>
                         Title

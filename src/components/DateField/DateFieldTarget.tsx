@@ -33,7 +33,7 @@ const SIZE_TO_CALENDAR_ICON_MAP = {
  * потеря фокуса при закрытом календаре фиксирует введённое значение.
  */
 export const DateFieldTarget = React.forwardRef<HTMLDivElement, IDateFieldTargetProps>(
-    ({ className, size = EComponentSize.MD, postfix, maskedInputProps, onClear, ...restProps }, ref) => {
+    ({ className, size = EComponentSize.MD, postfix, maskedInputProps, onClear, active, ...restProps }, ref) => {
         const { dropdownOpen, setDropdownOpen } = useContext(DatePickerExtendedContext);
         const { inputFocusedRef, triggerChangeFromInput } = useContext(DateFieldContext);
         const { status } = restProps;
@@ -42,7 +42,7 @@ export const DateFieldTarget = React.forwardRef<HTMLDivElement, IDateFieldTarget
             onFocus: onInputFocus,
             onBlur: onInputBlur,
             onKeyDown: onInputKeyDown,
-            onMouseDown: onInputMouseDown,
+            onClick: onInputClick,
             ...restInputProps
         } = maskedInputProps;
         const adaptive = useMobileView();
@@ -63,16 +63,11 @@ export const DateFieldTarget = React.forwardRef<HTMLDivElement, IDateFieldTarget
             onInputBlur?.(event);
         };
 
-        const handleMouseDown: React.MouseEventHandler<HTMLInputElement> = (event) => {
-            if (!dropdownOpen) {
-                if (adaptive) {
-                    event.preventDefault();
-                }
-                // setTimeout для корректной работы label
-                setTimeout(() => setDropdownOpen(true));
-            }
-
-            onInputMouseDown?.(event);
+        // Открытие по click, а не по mousedown: к click поле уже в фокусе, и ловушка шторки вернёт его туда.
+        // Клик только открывает календарь: поле редактируемое, и клик для установки курсора не должен его закрывать.
+        const handleInputClick: React.MouseEventHandler<HTMLInputElement> = (event) => {
+            setDropdownOpen(true);
+            onInputClick?.(event);
         };
 
         const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => {
@@ -105,13 +100,19 @@ export const DateFieldTarget = React.forwardRef<HTMLDivElement, IDateFieldTarget
                 maskedInputProps={{
                     ...restInputProps,
                     className: clsx(SIZE_TO_INPUT_CLASS_NAME_MAP[size], inputClassName),
+                    // На мобильных дату вводят в поле шторки, а это поле только открывает её:
+                    // без readOnly тап по нему поднимал бы экранную клавиатуру.
+                    ...(adaptive && { readOnly: true }),
                     onFocus: handleInputFocus,
                     onBlur: handleInputBlur,
-                    onMouseDown: handleMouseDown,
+                    onClick: handleInputClick,
                     onKeyDown: handleInputKeyDown,
                 }}
                 postfix={renderPostfixContent()}
                 {...restProps}
+                // Поле активно, пока открыт календарь: фокус в это время может быть в календаре или в шторке,
+                // и без этого лейбл опускался бы.
+                active={active || dropdownOpen}
                 ref={ref}
             />
         );

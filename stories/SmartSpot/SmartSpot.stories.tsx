@@ -180,7 +180,7 @@ export const Example: StoryObj<typeof SmartSpot> = {
         docs: {
             description: {
                 story:
-                    "Три пятна пульсируют, а их обёртки меняют положение и размеры за 13 000 мс.\n\n" +
+                    "Три пятна пульсируют, а их обёртки меняют положение и размеры. Длительность движения и дыхания можно настроить отдельно для каждого пятна.\n\n" +
                     `Стили примера в \`Example.module.less\`\n\n\`\`\`less\n${ExampleStylesSource}\n\`\`\``,
             },
             source: {

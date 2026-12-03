@@ -71,7 +71,7 @@ html-атрибуты корневого `<div>` — приходит из `Sele
 | `width` | `EDropdownWidth` | `EDropdownWidth.MIN_TARGET` | Умолчание задаёт компонент; потребитель может переопределить |
 | `size` | `EComponentSize` | из контекста | Умолчание — `size` мульти-списка; явный prop имеет приоритет |
 | `opened`, `setOpened`, `targetRef` | — | — | Обязательные, приходят из рендер-функции `children` |
-| `pullerProps` | `Omit<IPullerProps, "opened" \| "setOpened">` | — | Содержимое мобильной версии. Мобильная версия включена **всегда** — см. «Инварианты» |
+| `pullerProps` | `Omit<IPullerProps, "opened" \| "setOpened">` | — | Мобильная версия — шторка `Puller`, содержимое — в `pullerProps.children`. Без prop'а на мобильной ширине — десктопный блок без ограничения высоты по viewport: `Footer` на низком экране может уйти за край (см. «Инварианты») |
 
 Умолчания `focusTrapOptions`: `clickOutsideDeactivates: true`,
 `preventScroll: true`, `returnFocusOnDeactivate` — по признаку «блок открыт мышью».
@@ -118,7 +118,7 @@ MultiselectField.Divider_Color
 - Barrel `src/components/MultiselectField/index.ts` экспортирует только `MultiselectField` и `IMultiselectFieldProps`. Части выпадающего блока публичны **через статические свойства** (`MultiselectField.Dropdown.Header` и т.д.), а не через barrel. Их типы (`IMultiselectFieldDropdownProps`, `IMultiselectFieldDropdownContentProps`, ...) в публичный API не входят — выносить их туда без отдельного решения не нужно.
 - Статические свойства `MultiselectField.Target`, `MultiselectField.Dropdown` и `MultiselectFieldDropdown.Header` / `.Content` / `.Footer` — часть публичного API.
 - `MultiselectField.Target` — это `SelectExtendedFieldTarget` по ссылке (`MultiselectField.Target === SelectExtendedFieldTarget`). Правки в нём затрагивают также `SelectField` и `ChipSelect`.
-- **Мобильная версия выпадающего блока включена всегда.** `MultiselectFieldDropdown` передаёт в `Dropdown` объект `pullerProps` даже когда потребитель ничего не передал — для этого есть константа-заглушка `ALWAYS_PULLER_PROPS`: `Dropdown` выбирает мобильную версию по truthiness этого prop'а. Убрать объект — значит на мобильной ширине отрендерить десктопный блок вместо шторки `Puller`. Наблюдаемое поведение, покрыто unit-тестом «Should render the mobile version on mobile width even without pullerProps». Visual-стори этот инвариант не держат: `PlaygroundExample` передаёт `pullerProps` сам, поэтому скриншоты не упадут, даже если убрать объект из компонента.
+- **Мобильная версия включается только через `pullerProps`.** `MultiselectFieldDropdown` передаёт prop в `Dropdown` как есть, а тот включает шторку по его truthiness. Не подставлять заглушку вместо отсутствующего prop'а: без `pullerProps.children` в шторку попадают десктопные `Header` / `Content` / `Footer`, а они там прозрачны — у контейнера шторки нет фона. Содержимое шторки потребитель собирает из `PullerHeader` / `PullerBody` / `PullerFooter`. Обе ветки покрыты unit-тестами в `MultiselectFieldDropdown.test.tsx`.
 - Признак «открыт мышью» живёт в `mouseUsedRef` в контексте: `MultiselectField` ставит его в `true` на `mousedown`, `MultiselectFieldDropdown` сбрасывает в `false`, когда блок закрылся. Он не state — переключение не должно вызывать перерисовку.
 - `size` из props раздаётся **только через контекст** и до поля выбора не доходит. Потребитель передаёт размер в `MultiselectField.Target` сам. Не «чинить» это без согласования: у поля и у выпадающего блока размеры могут различаться намеренно (в примерах фильтр внутри `Header` — размера SM при MD-поле).
 - `Header` / `Content` / `Footer` объявлены как `React.FC` и `ref` **не пробрасывают** — в отличие от `MultiselectField` и `MultiselectField.Dropdown`. Перевод их на `forwardRef` обратно совместим по props, но меняет тип компонента, поэтому делается отдельной задачей, а не попутно.
@@ -198,8 +198,8 @@ MultiselectField.Divider_Color
 | Дата | Изменение |
 |---|---|
 | 2026-09-03 | Создан документ AI-ready для `MultiselectField` (TRI-61). |
-| 2026-09-03 | AI-рефакторинг (TRI-61): JSDoc на props, контексте и всех частях выпадающего блока; значение контекста обёрнуто в `useMemo`, обработчик `onMouseDown` — в `useCallback` (выигрыша в текущей связке нет: части приходят из рендер-функции `children` и пересоздаются каждый рендер независимо от контекста, — это страховка на случай `React.memo` у потребителя); объект-заглушка `mobileViewProps` вынесен в константу, чтобы инвариант «мобильная версия включена всегда» читался из самого выражения; unit-тесты разбиты по субкомпонентам и расширены с 1 до 45 кейсов. Публичный API и наблюдаемое поведение не изменены. |
+| 2026-09-03 | AI-рефакторинг (TRI-61), API и поведение не изменены. |
 | 2026-10-21 | **Breaking** (TRIPLEX-961): prop `mobileViewProps`, унаследованный от `Dropdown`, переименован в `pullerProps`. |
 | 2026-10-29 | TRIPLEX-1028: клик и Enter / Space на кнопках тегов и других фокусируемых элементах внутри `MultiselectField.Target` больше не переключают выпадающий блок, `stopPropagation` в `onKeyDown` тегов для этого не нужен. Клавиши открытия — см. «Accessibility». `onClear` у `MultiselectField.Target` получает событие клика. |
 | 2026-11-05 | TRIPLEX-1039: `MultiselectField.Target` выставляет `aria-activedescendant` из `DropdownListContext`, а клавиши поля передаются `DropdownList` в блоке, если он там есть (через `SelectExtendedField`). |
-| 2026-11-20 | TRIPLEX-1023: в Storybook-примерах чекбоксы в dropdown поля LG используют MD; в примерах с CheckboxTreeExtended явно задан MD. |
+| 2026-11-29 | TRIPLEX-1064: без `pullerProps` на мобильной ширине рендерится десктопный блок вместо прозрачной шторки. |

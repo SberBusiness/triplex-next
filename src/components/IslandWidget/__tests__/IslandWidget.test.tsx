@@ -131,32 +131,26 @@ describe("IslandWidget", () => {
         expect(screen.getByText("Footer content")).toBeVisible();
     });
 
-    it.each(Object.values(EComponentSize))("Should render description with B4 size on desktop in %s", (size) => {
+    it.each([
+        [EComponentSize.SM, "b3"],
+        [EComponentSize.MD, "b3"],
+        [EComponentSize.LG, "b2"],
+    ])("Should render description on desktop in %s with %s and regular weight", (size, textSizeClass) => {
         render(<IslandWidget size={size} renderBody={defaultRenderBody} renderHeader={defaultRenderHeader} />);
 
-        expect(screen.getByText("Header description")).toHaveClass("b4");
+        expect(screen.getByText("Header description")).toHaveClass(textSizeClass, "regular");
     });
 
-    it.each([EComponentSize.MD, EComponentSize.LG])(
-        "Should render description with B3 size in adaptive in %s",
+    it.each(Object.values(EComponentSize))(
+        "Should render description in adaptive in %s with B3 and regular weight",
         (size) => {
             mockedUseMatchMedia.mockReturnValue(true);
 
             render(<IslandWidget size={size} renderBody={defaultRenderBody} renderHeader={defaultRenderHeader} />);
 
-            expect(screen.getByText("Header description")).toHaveClass("b3");
+            expect(screen.getByText("Header description")).toHaveClass("b3", "regular");
         },
     );
-
-    it("Should keep description B4 size in adaptive for sm", () => {
-        mockedUseMatchMedia.mockReturnValue(true);
-
-        render(
-            <IslandWidget size={EComponentSize.SM} renderBody={defaultRenderBody} renderHeader={defaultRenderHeader} />,
-        );
-
-        expect(screen.getByText("Header description")).toHaveClass("b4");
-    });
 
     it("Should toggle content on header click in adaptive", async () => {
         const user = userEvent.setup();

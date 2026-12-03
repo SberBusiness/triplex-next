@@ -59,7 +59,7 @@ const PlaygroundContent = ({ opened: initialOpened, title, listLoading, withFoot
             >
                 Open
             </Button>
-            <Puller opened={opened} setOpened={handleSetOpened} role="dialog" aria-labelledby="puller-playground-title">
+            <Puller opened={opened} setOpened={handleSetOpened} aria-labelledby="puller-playground-title">
                 <PullerHeader
                     controlButtons={<PullerClose aria-label="Close" onClick={() => handleSetOpened(false)} />}
                 >

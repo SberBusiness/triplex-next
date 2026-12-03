@@ -1,11 +1,13 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { SuggestFieldMobile } from "../mobile/SuggestFieldMobile";
 import { SuggestFieldMobileDropdown } from "../mobile/SuggestFieldMobileDropdown";
 import { ISuggestFieldMobileProps } from "../mobile/types";
 import { ISuggestFieldOption } from "../types";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
+import { finishPullerClosing, getPullerCloseButton } from "../../../../test-utils/puller";
 
 const OPTIONS: ISuggestFieldOption[] = [
     { id: "a", label: "First option" },
@@ -35,23 +37,6 @@ const mockScrollIntoView = () => {
     };
 };
 
-/** Подменяет matchMedia так, чтобы MobileView считал экран мобильным (или десктопным при mobile = false). */
-const mockScreen = (mobile = true) => {
-    vi.stubGlobal(
-        "matchMedia",
-        vi.fn().mockImplementation((query: string) => ({
-            matches: mobile,
-            media: query,
-            onchange: null,
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-            addListener: vi.fn(),
-            removeListener: vi.fn(),
-            dispatchEvent: vi.fn(),
-        })),
-    );
-};
-
 /** Перехватывает console.error: React сообщает через него о неизвестных DOM-атрибутах и обработчиках. */
 const spyConsoleError = () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -63,31 +48,32 @@ const spyConsoleError = () => {
 
 let restoreScrollIntoView: () => void;
 
-// Мобильная среда нужна всем тестам файла, поэтому настраивается один раз.
 beforeAll(() => {
-    mockScreen();
     restoreScrollIntoView = mockScrollIntoView();
 });
 
 afterAll(() => {
     restoreScrollIntoView();
-    vi.unstubAllGlobals();
 });
 
-type TRenderProps = Partial<ISuggestFieldMobileProps> & Pick<ISuggestFieldMobileProps, "onSelect" | "onFilter">;
+// Мобильная ширина экрана нужна всем тестам файла.
+beforeEach(() => {
+    mockMobileWidth();
+});
 
-const renderField = (props: TRenderProps) =>
-    render(
-        <SuggestFieldMobile
-            value={undefined}
-            options={OPTIONS}
-            label="Label"
-            tooltipHint="Hint"
-            tooltipOpen={false}
-            inputProps={{}}
-            {...props}
-        />,
-    );
+const getFieldProps = (): ISuggestFieldMobileProps => ({
+    value: undefined,
+    options: OPTIONS,
+    label: "Label",
+    tooltipHint: "Hint",
+    tooltipOpen: false,
+    inputProps: {},
+    onSelect: vi.fn(),
+    onFilter: vi.fn(),
+});
+
+const renderField = (props: Partial<ISuggestFieldMobileProps> = {}) =>
+    render(<SuggestFieldMobile {...getFieldProps()} {...props} />);
 
 /** Поле ввода самого SuggestField — единственный combobox на странице. */
 const getTarget = () => screen.getByRole("combobox");
@@ -95,44 +81,52 @@ const getTarget = () => screen.getByRole("combobox");
 /** Поле ввода внутри открытого мобильного дропдауна. */
 const getDropdownInput = () => screen.getByRole("textbox");
 
-/** Открывает мобильный дропдаун так же, как это делает пользователь: фокусом на поле. */
-const openDropdown = () => fireEvent.focus(getTarget());
+/** Открывает мобильный дропдаун так же, как это делает пользователь: тапом по полю. */
+const openDropdown = () => fireEvent.click(getTarget());
+
+const closeByEscape = () => fireEvent.keyDown(getDropdownInput(), { key: "Escape" });
 
 /**
- * Кнопка закрытия в шапке мобильного дропдауна. У PullerClose нет доступного имени,
- * поэтому отбирается по пустому name — если подпись когда-нибудь появится, чинить здесь.
+ * Открывает дропдаун тапом, закрывает (по умолчанию кнопкой) и дожидается возврата фокуса в поле.
+ * userEvent, а не fireEvent: тап должен поставить фокус в поле, туда ловушка его и вернёт.
+ * Закрывать можно только после асинхронной активации ловушки — её признак: фокус в поле ввода дропдауна.
  */
-const getDropdownCloseButton = () => screen.getByRole("button", { name: "" });
+const openAndClose = async (close = () => fireEvent.click(getPullerCloseButton())) => {
+    await userEvent.click(getTarget());
+    await waitFor(() => expect(getDropdownInput()).toHaveFocus());
+    close();
+    await waitFor(() => expect(getTarget()).toHaveFocus());
+};
 
 describe("SuggestFieldMobile", () => {
     describe("trigger input", () => {
         it("is read-only: the value is picked in the dropdown", () => {
-            renderField({ onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField();
 
             expect(getTarget()).toHaveAttribute("readonly");
         });
 
         it("passes label and placeholder to the input", () => {
-            renderField({ placeholder: "Placeholder", onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ placeholder: "Placeholder" });
 
             expect(screen.getByLabelText("Label")).toBe(getTarget());
             expect(getTarget()).toHaveAttribute("placeholder", "Placeholder");
         });
 
         it("shows the label of the selected option", () => {
-            renderField({ value: OPTIONS[1], onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ value: OPTIONS[1] });
 
             expect(getTarget()).toHaveValue(OPTIONS[1].label);
         });
 
         it("is empty without a selected value", () => {
-            renderField({ onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField();
 
             expect(getTarget()).toHaveValue("");
         });
 
         it("aria-expanded reflects the dropdown state", () => {
-            renderField({ onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField();
 
             expect(getTarget()).toHaveAttribute("aria-expanded", "false");
 
@@ -140,13 +134,119 @@ describe("SuggestFieldMobile", () => {
 
             expect(getTarget()).toHaveAttribute("aria-expanded", "true");
 
-            fireEvent.click(getDropdownCloseButton());
+            fireEvent.click(getPullerCloseButton());
 
             expect(getTarget()).toHaveAttribute("aria-expanded", "false");
         });
 
+        it("does not open the dropdown on focus and calls inputProps.onFocus", () => {
+            const onFocus = vi.fn();
+            renderField({ inputProps: { onFocus } });
+
+            act(() => getTarget().focus());
+
+            expect(onFocus).toHaveBeenCalledTimes(1);
+            expect(getTarget()).toHaveAttribute("aria-expanded", "false");
+        });
+
+        it("returns focus to the trigger on close", async () => {
+            renderField();
+
+            await openAndClose();
+
+            expect(getTarget()).toHaveAttribute("aria-expanded", "false");
+        });
+
+        it("opens the dropdown again on a tap of the field that kept the returned focus", async () => {
+            const onClick = vi.fn();
+            renderField({ inputProps: { onClick } });
+
+            await openAndClose();
+
+            fireEvent.click(getTarget());
+
+            expect(getTarget()).toHaveAttribute("aria-expanded", "true");
+            expect(onClick).toHaveBeenCalledTimes(2);
+        });
+
+        it.each([
+            { key: "ArrowDown", outcome: "opens" },
+            { key: "ArrowUp", outcome: "opens" },
+            { key: "Enter", outcome: "does not open" },
+        ])("$outcome the dropdown on $key in the focused field", ({ key, outcome }) => {
+            const opens = outcome === "opens";
+            const onKeyDown = vi.fn();
+            renderField({ inputProps: { onKeyDown } });
+
+            act(() => getTarget().focus());
+            // fireEvent возвращает false после preventDefault: открывающие клавиши
+            // отменяют действие по умолчанию, чтобы стрелки не прокручивали страницу.
+            const defaultPrevented = !fireEvent.keyDown(getTarget(), { key });
+
+            expect(getTarget()).toHaveAttribute("aria-expanded", String(opens));
+            expect(defaultPrevented).toBe(opens);
+            expect(onKeyDown).toHaveBeenCalledTimes(1);
+        });
+
+        it("opens the dropdown again on ArrowDown after closing it with Escape", async () => {
+            renderField();
+
+            await openAndClose(closeByEscape);
+
+            fireEvent.keyDown(getTarget(), { key: "ArrowDown" });
+
+            expect(getTarget()).toHaveAttribute("aria-expanded", "true");
+        });
+
+        it("lets pullerProps.focusTrapProps override the focus return target", async () => {
+            render(<button type="button">Outside</button>);
+            const outside = screen.getByRole("button", { name: "Outside" });
+            renderField({
+                dropdownProps: {
+                    pullerProps: { focusTrapProps: { focusTrapOptions: { setReturnFocus: () => outside } } },
+                },
+            });
+
+            openDropdown();
+            await waitFor(() => expect(getDropdownInput()).toHaveFocus());
+            fireEvent.click(getPullerCloseButton());
+
+            await waitFor(() => expect(outside).toHaveFocus());
+        });
+
+        describe("active state", () => {
+            /** Корневой FormField: на нём класс active, от которого зависят лейбл и рамка. */
+            const getFormField = () => document.querySelector('[data-test-id="suggest"]');
+
+            it("is active while the dropdown opened by a tap is open", () => {
+                renderField({ "data-test-id": "suggest" });
+
+                expect(getFormField()).not.toHaveClass("active");
+
+                openDropdown();
+
+                expect(getFormField()).toHaveClass("active");
+            });
+
+            it("stays active when the trap moves focus into the dropdown opened by ArrowDown", async () => {
+                renderField({ "data-test-id": "suggest" });
+
+                act(() => getTarget().focus());
+                fireEvent.keyDown(getTarget(), { key: "ArrowDown" });
+                await waitFor(() => expect(getDropdownInput()).toHaveFocus());
+
+                expect(getFormField()).toHaveClass("active");
+            });
+
+            it("keeps the active prop while the dropdown is closed", () => {
+                renderField({ "data-test-id": "suggest", active: true });
+
+                expect(getFormField()).toHaveClass("active");
+            });
+        });
+
         it("shows a loader in the field when loading", () => {
-            renderField({ loading: true, onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ loading: true });
 
             expect(screen.getByLabelText("loading")).toBeInTheDocument();
         });
@@ -154,81 +254,57 @@ describe("SuggestFieldMobile", () => {
         it("scrolls the input to the center of the screen after the dropdown closes", () => {
             // В iOS открытие мобильного дропдауна уводит страницу вверх.
             const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
-            renderField({ onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField();
 
             openDropdown();
             scrollIntoView.mockClear();
-            fireEvent.click(getDropdownCloseButton());
+            fireEvent.click(getPullerCloseButton());
 
             expect(scrollIntoView).toHaveBeenCalledWith({ block: "center" });
         });
 
-        it("calls inputProps.onFocus along with opening the dropdown", () => {
-            const onFocus = vi.fn();
-            renderField({ inputProps: { onFocus }, onSelect: vi.fn(), onFilter: vi.fn() });
-
-            openDropdown();
-
-            expect(onFocus).toHaveBeenCalledTimes(1);
-            expect(getTarget()).toHaveAttribute("aria-expanded", "true");
-        });
-
-        it("clear button resets the value and the filter and calls onClear", async () => {
+        it.each([
+            {
+                scenario: "resets the value and the filter",
+                value: OPTIONS[0],
+                selectCalls: [[undefined]],
+                filterCalls: [[""]],
+            },
+            {
+                scenario: "with an empty label resets the value but not the filter",
+                value: { id: "empty", label: "" },
+                selectCalls: [[undefined]],
+                filterCalls: [],
+            },
+            {
+                scenario: "without a value resets nothing",
+                value: undefined,
+                selectCalls: [],
+                filterCalls: [],
+            },
+        ])("clear button $scenario and calls onClear", async ({ value, selectCalls, filterCalls }) => {
             const user = userEvent.setup();
             const onSelect = vi.fn();
             const onFilter = vi.fn();
             const onClear = vi.fn();
-            renderField({ value: OPTIONS[0], onClear, onSelect, onFilter });
+            renderField({ value, onClear, onSelect, onFilter });
 
             await user.click(screen.getByRole("button"));
 
-            expect(onSelect).toHaveBeenCalledWith(undefined);
-            expect(onFilter).toHaveBeenCalledWith("");
-            expect(onClear).toHaveBeenCalledTimes(1);
-        });
-
-        it("clear button with an empty label resets the value but not the filter", async () => {
-            const user = userEvent.setup();
-            const onSelect = vi.fn();
-            const onFilter = vi.fn();
-            const onClear = vi.fn();
-            renderField({ value: { id: "empty", label: "" }, onClear, onSelect, onFilter });
-
-            await user.click(screen.getByRole("button"));
-
-            expect(onSelect).toHaveBeenCalledWith(undefined);
-            expect(onFilter).not.toHaveBeenCalled();
-            expect(onClear).toHaveBeenCalledTimes(1);
-        });
-
-        it("clear button without a value calls only onClear", async () => {
-            const user = userEvent.setup();
-            const onSelect = vi.fn();
-            const onFilter = vi.fn();
-            const onClear = vi.fn();
-            renderField({ onClear, onSelect, onFilter });
-
-            await user.click(screen.getByRole("button"));
-
-            expect(onSelect).not.toHaveBeenCalled();
-            expect(onFilter).not.toHaveBeenCalled();
+            expect(onSelect.mock.calls).toEqual(selectCalls);
+            expect(onFilter.mock.calls).toEqual(filterCalls);
             expect(onClear).toHaveBeenCalledTimes(1);
         });
 
         it("does not render the clear button without onClear", () => {
-            renderField({ value: OPTIONS[0], onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ value: OPTIONS[0] });
 
             expect(screen.queryByRole("button")).not.toBeInTheDocument();
         });
 
         it("applies className, data-test-id and the input data-test-id suffix", () => {
             // Суффикс захардкожен, а не взят из DataTestId: на него опираются e2e.
-            const { container } = renderField({
-                className: "custom-class",
-                "data-test-id": "suggest",
-                onSelect: vi.fn(),
-                onFilter: vi.fn(),
-            });
+            const { container } = renderField({ className: "custom-class", "data-test-id": "suggest" });
 
             expect(container.querySelector(".custom-class")).not.toBeNull();
             expect(container.querySelector('[data-test-id="suggest"]')).not.toBeNull();
@@ -237,14 +313,14 @@ describe("SuggestFieldMobile", () => {
     });
 
     describe("dropdown", () => {
-        it("does not render the dropdown content before focus", () => {
-            renderField({ onSelect: vi.fn(), onFilter: vi.fn() });
+        it("does not render the dropdown content before a tap", () => {
+            renderField();
 
             expect(screen.queryByRole("option")).not.toBeInTheDocument();
         });
 
-        it("renders all options after focus", () => {
-            renderField({ onSelect: vi.fn(), onFilter: vi.fn() });
+        it("renders all options after a tap", () => {
+            renderField();
 
             openDropdown();
 
@@ -254,7 +330,7 @@ describe("SuggestFieldMobile", () => {
         });
 
         it("marks the selected option", () => {
-            renderField({ value: OPTIONS[1], onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ value: OPTIONS[1] });
 
             openDropdown();
 
@@ -265,7 +341,7 @@ describe("SuggestFieldMobile", () => {
 
         it("typing in the dropdown calls onFilter", () => {
             const onFilter = vi.fn();
-            renderField({ onSelect: vi.fn(), onFilter });
+            renderField({ onFilter });
 
             openDropdown();
             fireEvent.change(getDropdownInput(), { target: { value: "fir" } });
@@ -275,7 +351,7 @@ describe("SuggestFieldMobile", () => {
 
         it("selecting an option calls onSelect and closes the dropdown", () => {
             const onSelect = vi.fn();
-            renderField({ onSelect, onFilter: vi.fn() });
+            renderField({ onSelect });
 
             openDropdown();
             fireEvent.click(screen.getByText(OPTIONS[1].label));
@@ -299,11 +375,11 @@ describe("SuggestFieldMobile", () => {
             },
         ])("closing after $scenario keeps the value", ({ props, editInput }) => {
             const onSelect = vi.fn();
-            renderField({ value: OPTIONS[0], onSelect, onFilter: vi.fn(), ...props });
+            renderField({ value: OPTIONS[0], onSelect, ...props });
 
             openDropdown();
             editInput();
-            fireEvent.click(getDropdownCloseButton());
+            fireEvent.click(getPullerCloseButton());
 
             expect(onSelect).not.toHaveBeenCalled();
             expect(getTarget()).toHaveValue(OPTIONS[0].label);
@@ -311,11 +387,11 @@ describe("SuggestFieldMobile", () => {
 
         it("reopening during the close animation does not bring back the erased input", () => {
             // Содержимое ещё смонтировано, автофокус не срабатывает — поле сбрасывается на закрытии.
-            renderField({ value: OPTIONS[0], onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ value: OPTIONS[0] });
 
             openDropdown();
             fireEvent.change(getDropdownInput(), { target: { value: "" } });
-            fireEvent.click(getDropdownCloseButton());
+            fireEvent.click(getPullerCloseButton());
             openDropdown();
 
             expect(getDropdownInput()).toHaveValue(OPTIONS[0].label);
@@ -323,20 +399,11 @@ describe("SuggestFieldMobile", () => {
 
         it("shows the label of the newly selected option in the dropdown input, not the previous one", () => {
             // Сброс поля на закрытии не должен перетереть label только что выбранной опции.
+            const fieldProps = getFieldProps();
             const ControlledField = () => {
                 const [value, setValue] = React.useState<ISuggestFieldOption | undefined>(OPTIONS[0]);
 
-                return (
-                    <SuggestFieldMobile
-                        value={value}
-                        options={OPTIONS}
-                        tooltipHint="Hint"
-                        tooltipOpen={false}
-                        inputProps={{}}
-                        onSelect={setValue}
-                        onFilter={vi.fn()}
-                    />
-                );
+                return <SuggestFieldMobile {...fieldProps} value={value} onSelect={setValue} />;
             };
             render(<ControlledField />);
 
@@ -348,12 +415,14 @@ describe("SuggestFieldMobile", () => {
         });
 
         it("reopening after the close animation does not bring back the erased input", () => {
-            renderField({ value: OPTIONS[0], onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ value: OPTIONS[0] });
 
             openDropdown();
             fireEvent.change(getDropdownInput(), { target: { value: "" } });
-            fireEvent.click(getDropdownCloseButton());
-            finishCloseAnimation();
+            fireEvent.click(getPullerCloseButton());
+            // Без этого при повторном открытии осталось бы прежнее поле ввода, и автофокус,
+            // который переинициализирует его значение, не сработал бы.
+            finishPullerClosing();
             openDropdown();
 
             expect(getDropdownInput()).toHaveValue(OPTIONS[0].label);
@@ -361,7 +430,7 @@ describe("SuggestFieldMobile", () => {
 
         it("clearInputOnFocus clears the dropdown input that is autofocused on open and resets the filter", () => {
             const onFilter = vi.fn();
-            renderField({ value: OPTIONS[0], clearInputOnFocus: true, onSelect: vi.fn(), onFilter });
+            renderField({ value: OPTIONS[0], clearInputOnFocus: true, onFilter });
 
             openDropdown();
 
@@ -370,7 +439,7 @@ describe("SuggestFieldMobile", () => {
         });
 
         it("keeps the selected label in the dropdown input without clearInputOnFocus", () => {
-            renderField({ value: OPTIONS[0], onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ value: OPTIONS[0] });
 
             openDropdown();
             fireEvent.focus(getDropdownInput());
@@ -381,7 +450,7 @@ describe("SuggestFieldMobile", () => {
         // Поле ввода и отфильтрованный список не должны расходиться после возврата фокуса.
         it("refocusing the dropdown input keeps the typed query without clearInputOnFocus", () => {
             const onFilter = vi.fn();
-            renderField({ value: OPTIONS[0], onSelect: vi.fn(), onFilter });
+            renderField({ value: OPTIONS[0], onFilter });
 
             openDropdown();
             fireEvent.change(getDropdownInput(), { target: { value: "sec" } });
@@ -394,7 +463,7 @@ describe("SuggestFieldMobile", () => {
 
         it("refocusing the dropdown input with clearInputOnFocus clears the typed query and the filter", () => {
             const onFilter = vi.fn();
-            renderField({ value: OPTIONS[0], clearInputOnFocus: true, onSelect: vi.fn(), onFilter });
+            renderField({ value: OPTIONS[0], clearInputOnFocus: true, onFilter });
 
             openDropdown();
             fireEvent.change(getDropdownInput(), { target: { value: "sec" } });
@@ -407,7 +476,7 @@ describe("SuggestFieldMobile", () => {
 
         it("clearInputOnFocus does not call onFilter when the dropdown input is already empty", () => {
             const onFilter = vi.fn();
-            renderField({ onSelect: vi.fn(), onFilter, clearInputOnFocus: true });
+            renderField({ onFilter, clearInputOnFocus: true });
 
             openDropdown();
 
@@ -415,7 +484,7 @@ describe("SuggestFieldMobile", () => {
         });
 
         it("tooltipOpen shows the hint instead of the list", () => {
-            renderField({ tooltipOpen: true, onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ tooltipOpen: true });
 
             openDropdown();
 
@@ -425,7 +494,7 @@ describe("SuggestFieldMobile", () => {
 
         it("calls onScrollEnd when the list is scrolled to the end", () => {
             const onScrollEnd = vi.fn();
-            renderField({ onScrollEnd, onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ onScrollEnd });
 
             openDropdown();
             scrollBodyToEnd();
@@ -435,7 +504,7 @@ describe("SuggestFieldMobile", () => {
 
         it("does not call onScrollEnd while the list is loading", () => {
             const onScrollEnd = vi.fn();
-            renderField({ onScrollEnd, dropdownListLoading: true, onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ onScrollEnd, dropdownListLoading: true });
 
             openDropdown();
             scrollBodyToEnd();
@@ -444,11 +513,7 @@ describe("SuggestFieldMobile", () => {
         });
 
         it("dropdownProps.pullerProps are passed to the puller without replacing its content", () => {
-            renderField({
-                dropdownProps: { pullerProps: { className: "custom-puller" } },
-                onSelect: vi.fn(),
-                onFilter: vi.fn(),
-            });
+            renderField({ dropdownProps: { pullerProps: { className: "custom-puller" } } });
 
             openDropdown();
 
@@ -458,11 +523,7 @@ describe("SuggestFieldMobile", () => {
 
         it("ignores desktop dropdownProps and does not pass them to the DOM", () => {
             const consoleError = spyConsoleError();
-            renderField({
-                dropdownProps: { className: "custom-dropdown" },
-                onSelect: vi.fn(),
-                onFilter: vi.fn(),
-            });
+            renderField({ dropdownProps: { className: "custom-dropdown" } });
 
             openDropdown();
 
@@ -474,7 +535,7 @@ describe("SuggestFieldMobile", () => {
         it("dropdownProps.onOpen and onClose are called when the puller opens and closes", () => {
             const onOpen = vi.fn();
             const onClose = vi.fn();
-            renderField({ dropdownProps: { onOpen, onClose }, onSelect: vi.fn(), onFilter: vi.fn() });
+            renderField({ dropdownProps: { onOpen, onClose } });
 
             expect(onOpen).not.toHaveBeenCalled();
 
@@ -483,16 +544,16 @@ describe("SuggestFieldMobile", () => {
             expect(onOpen).toHaveBeenCalledTimes(1);
             expect(onClose).not.toHaveBeenCalled();
 
-            fireEvent.click(getDropdownCloseButton());
+            fireEvent.click(getPullerCloseButton());
 
             expect(onOpen).toHaveBeenCalledTimes(1);
             expect(onClose).toHaveBeenCalledTimes(1);
         });
 
         it("opens the puller with options regardless of the screen width", () => {
-            mockScreen(false);
-            onTestFinished(() => mockScreen());
-            renderField({ onSelect: vi.fn(), onFilter: vi.fn() });
+            // Возвращает десктопную ширину экрана из полифила vitest.setup.ts.
+            vi.mocked(window.matchMedia).mockRestore();
+            renderField();
 
             openDropdown();
 
@@ -546,21 +607,6 @@ describe("SuggestFieldMobileDropdown", () => {
         expect(getDropdownInput()).toHaveValue("Renamed");
     });
 });
-
-/**
- * Завершает анимацию закрытия: PullerInner снимает содержимое только по transitionend на
- * подложке, а jsdom переходов не проигрывает. Без этого при повторном открытии осталось бы прежнее
- * поле ввода, и автофокус, который переинициализирует его значение, не сработал бы.
- */
-function finishCloseAnimation() {
-    const backdrop = document.querySelector(".pullerBackdrop");
-
-    if (backdrop === null) {
-        throw new Error("Mobile dropdown backdrop not found");
-    }
-
-    fireEvent.transitionEnd(backdrop);
-}
 
 /** Прокручивает PullerBody (родителя listbox) до конца: jsdom не считает размеры сам. */
 function scrollBodyToEnd() {

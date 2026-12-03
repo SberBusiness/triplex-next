@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MultiselectField } from "../MultiselectField";
 import { MultiselectFieldDropdown } from "../components/MultiselectFieldDropdown";
 import { MultiselectFieldDropdownHeader } from "../components/MultiselectFieldDropdownHeader";
@@ -8,6 +8,7 @@ import { MultiselectFieldDropdownContent } from "../components/MultiselectFieldD
 import { MultiselectFieldDropdownFooter } from "../components/MultiselectFieldDropdownFooter";
 import { MultiselectFieldContext, IMultiselectFieldContext } from "../MultiselectFieldContext";
 import { EComponentSize } from "../../../enums/EComponentSize";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 /**
  * Минимальный контракт FocusTrap, нужный тесту. Тип объявляется локально, а не берётся из
@@ -33,9 +34,9 @@ vi.mock("focus-trap-react", () => {
     return { FocusTrap, default: FocusTrap };
 });
 
-/** Опции focus-trap, с которыми отрендерился выпадающий блок. */
-const getFocusTrapOptions = (): Record<string, unknown> =>
-    JSON.parse(screen.getByTestId("focus-trap").getAttribute("data-focus-trap-options") || "{}");
+/** Опции focus-trap, с которыми отрендерился выпадающий блок. Если ловушек несколько, нужную передают явно. */
+const getFocusTrapOptions = (trap: Element | null = screen.getByTestId("focus-trap")): Record<string, unknown> =>
+    JSON.parse(trap?.getAttribute("data-focus-trap-options") || "{}");
 
 describe("MultiselectFieldDropdown", () => {
     const mockSetOpened = vi.fn();
@@ -160,57 +161,97 @@ describe("MultiselectFieldDropdown", () => {
     });
 
     describe("mobile version", () => {
-        const originalMatchMedia = window.matchMedia;
-
-        /** Заставляет MobileView считать, что ширина экрана мобильная. */
-        const mockMobileWidth = () => {
-            window.matchMedia = ((query: string) =>
-                ({
-                    matches: true,
-                    media: query,
-                    onchange: null,
-                    addEventListener: () => {},
-                    removeEventListener: () => {},
-                    addListener: () => {},
-                    removeListener: () => {},
-                    dispatchEvent: () => false,
-                }) as unknown as MediaQueryList) as typeof window.matchMedia;
-        };
-
-        afterEach(() => {
-            window.matchMedia = originalMatchMedia;
-        });
-
-        // Мобильную версию приходится искать по классу чужого компонента: у Puller
-        // нет ни role, ни aria-атрибутов, ни data-testid. Переименование класса
-        // puller в Puller/styles/Puller.module.less уронит эти тесты.
+        // Мобильную версию узнаём по role="dialog": её ставит контент Puller, у десктопного блока такой роли нет.
         it("Should render the desktop version on desktop width", () => {
             renderDropdown();
 
-            expect(document.querySelector(".puller")).toBeNull();
+            expect(screen.queryByRole("dialog")).toBeNull();
             expect(screen.getByTestId("dropdown-content")).toBeInTheDocument();
         });
 
-        // Шторку без pullerProps не включаем: десктопные части в ней прозрачны.
-        it("Should render the desktop version on mobile width without pullerProps", () => {
-            mockMobileWidth();
+        it("Should not return focus on desktop width with pullerProps when opened by mouse", () => {
+            renderDropdown({ pullerProps: {} }, { size: EComponentSize.MD, mouseUsedRef: { current: true } });
 
-            renderDropdown();
-
-            expect(document.querySelector(".puller")).toBeNull();
-            expect(screen.getByTestId("dropdown-content")).toBeInTheDocument();
+            expect(getFocusTrapOptions()).toMatchObject({ returnFocusOnDeactivate: false });
         });
 
-        it("Should render pullerProps children instead of dropdown children on mobile width", () => {
-            mockMobileWidth();
-
-            renderDropdown({
-                pullerProps: { children: <div data-testid="mobile-content">Mobile content</div> },
+        describe("on mobile width", () => {
+            beforeEach(() => {
+                mockMobileWidth();
             });
 
-            expect(document.querySelector(".puller")).not.toBeNull();
-            expect(screen.getByTestId("mobile-content")).toBeInTheDocument();
-            expect(screen.queryByTestId("dropdown-content")).not.toBeInTheDocument();
+            // Шторку без pullerProps не включаем: десктопные части в ней прозрачны.
+            it("Should render the desktop version without pullerProps", () => {
+                renderDropdown();
+
+                expect(screen.queryByRole("dialog")).toBeNull();
+                expect(screen.getByTestId("dropdown-content")).toBeInTheDocument();
+            });
+
+            it("Should render pullerProps children instead of dropdown children", () => {
+                renderDropdown({
+                    pullerProps: { children: <div data-testid="mobile-content">Mobile content</div> },
+                });
+
+                expect(screen.getByRole("dialog")).toBeInTheDocument();
+                expect(screen.getByTestId("mobile-content")).toBeInTheDocument();
+                expect(screen.queryByTestId("dropdown-content")).not.toBeInTheDocument();
+            });
+
+            // У Puller по умолчанию tabindex="-1" ставится только при активной ловушке фокуса.
+            it.each([
+                { scenario: "without pullerProps.focusTrapProps", pullerProps: {} },
+                {
+                    scenario: "when pullerProps.focusTrapProps has no active",
+                    pullerProps: { focusTrapProps: { focusTrapOptions: { preventScroll: false } } },
+                },
+                {
+                    scenario: "when pullerProps.focusTrapProps.active is undefined",
+                    pullerProps: { focusTrapProps: { active: undefined } },
+                },
+            ])("Should disable the Puller focus trap for the dropdown children $scenario", ({ pullerProps }) => {
+                renderDropdown({ pullerProps });
+
+                expect(screen.getByRole("dialog")).not.toHaveAttribute("tabindex");
+            });
+
+            it("Should keep the Puller focus trap for custom pullerProps children", () => {
+                renderDropdown({ pullerProps: { children: <div>Mobile content</div> } });
+
+                expect(screen.getByRole("dialog")).toHaveAttribute("tabindex", "-1");
+            });
+
+            // С pullerProps.children в DOM только ловушка Puller: getFocusTrapOptions читает её опции.
+            // Правило про мышь ей не передаётся: двойной тап скринридера тоже присылает mousedown.
+            it("Should not disable focus return of the Puller focus trap after opening by mouse", () => {
+                renderDropdown(
+                    { pullerProps: { children: <div>Mobile content</div> } },
+                    { size: EComponentSize.MD, mouseUsedRef: { current: true } },
+                );
+
+                // По умолчанию focus-trap возвращает фокус: опция либо не задана, либо true.
+                expect(getFocusTrapOptions().returnFocusOnDeactivate).not.toBe(false);
+            });
+
+            // Без своих children шторки в DOM две ловушки: Puller и вложенная в неё ловушка дропдауна.
+            it("Should return focus of the dropdown focus trap in the Puller after opening by mouse", () => {
+                renderDropdown({ pullerProps: {} }, { size: EComponentSize.MD, mouseUsedRef: { current: true } });
+
+                const dropdownTrap = screen.getByTestId("dropdown-content").closest('[data-testid="focus-trap"]');
+
+                expect(getFocusTrapOptions(dropdownTrap)).toMatchObject({ returnFocusOnDeactivate: true });
+            });
+
+            it("Should pass pullerProps.focusTrapProps to the Puller focus trap", () => {
+                renderDropdown({
+                    pullerProps: {
+                        children: <div>Mobile content</div>,
+                        focusTrapProps: { focusTrapOptions: { returnFocusOnDeactivate: false } },
+                    },
+                });
+
+                expect(getFocusTrapOptions()).toMatchObject({ returnFocusOnDeactivate: false });
+            });
         });
     });
 

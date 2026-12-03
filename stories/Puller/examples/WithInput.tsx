@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
     Button,
     EButtonTheme,
@@ -22,6 +22,21 @@ const OPTIONS = [
 export const WithInput = () => {
     const [opened, setOpened] = useState(false);
     const [inputValue, setInputValue] = useState("Mo");
+    const inputRef = useRef<HTMLInputElement>(null);
+    // Фокус на поле при каждом открытии, в том числе повторном во время анимации закрытия: autoFocus сработал бы
+    // только при монтировании. Поле фокусируется здесь же, до ловушки: уже сфокусированный узел она не трогает
+    // и не выделяет его текст.
+    const focusTrapProps = {
+        focusTrapOptions: {
+            initialFocus: () => {
+                const input = inputRef.current;
+
+                input?.focus({ preventScroll: true });
+
+                return input ?? undefined;
+            },
+        },
+    };
 
     const handleSelect = (label: string) => {
         setInputValue(label);
@@ -39,7 +54,7 @@ export const WithInput = () => {
             >
                 Open
             </Button>
-            <Puller opened={opened} setOpened={setOpened} role="dialog" aria-label="City search">
+            <Puller opened={opened} setOpened={setOpened} focusTrapProps={focusTrapProps} aria-label="City search">
                 <PullerHeader
                     controlButtons={
                         <>
@@ -50,6 +65,7 @@ export const WithInput = () => {
                     }
                 >
                     <PullerInput
+                        ref={inputRef}
                         value={inputValue}
                         placeholder="Enter a city"
                         aria-label="City"

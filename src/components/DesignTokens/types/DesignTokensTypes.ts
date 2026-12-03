@@ -131,6 +131,22 @@ export const designTokensCoreGroupColorInfoKeys = [
     "10",
     "0",
 ] as const;
+// Название токенов группы ColorInfographic.
+export const designTokensCoreGroupColorInfographicKeys = [
+    "100",
+    "95",
+    "90",
+    "80",
+    "70",
+    "60",
+    "50",
+    "40",
+    "30",
+    "20",
+    "10",
+    "5",
+    "0",
+] as const;
 // Название токенов группы ColorNeutralAlpha.
 export const designTokensCoreGroupColorNeutralAlphaKeys = [
     "100",
@@ -218,6 +234,8 @@ export type TDesignTokensCoreGroupColorDarkNeutralKeys = (typeof designTokensCor
 export type TDesignTokensCoreGroupColorErrorKeys = (typeof designTokensCoreGroupColorErrorKeys)[number];
 // Тип, содержащий названия токенов группы ColorInfo.
 export type TDesignTokensCoreGroupColorInfoKeys = (typeof designTokensCoreGroupColorInfoKeys)[number];
+// Тип, содержащий названия токенов группы ColorInfographic.
+export type TDesignTokensCoreGroupColorInfographicKeys = (typeof designTokensCoreGroupColorInfographicKeys)[number];
 // Тип, содержащий названия токенов группы ColorNeutralAlpha.
 export type TDesignTokensCoreGroupColorNeutralAlphaKeys = (typeof designTokensCoreGroupColorNeutralAlphaKeys)[number];
 // Тип, содержащий названия токенов группы ColorNeutral.
@@ -249,6 +267,11 @@ export type TDesignTokensCoreGroupColorDarkNeutralValue = Record<
 export type TDesignTokensCoreGroupColorErrorValue = Record<TDesignTokensCoreGroupColorErrorKeys, TDesignTokenValue>;
 // Тип, содержащий названия токенов группы ColorInfo и их значения.
 export type TDesignTokensCoreGroupColorInfoValue = Record<TDesignTokensCoreGroupColorInfoKeys, TDesignTokenValue>;
+// Тип, содержащий названия токенов группы ColorInfographic и их значения.
+export type TDesignTokensCoreGroupColorInfographicValue = Record<
+    TDesignTokensCoreGroupColorInfographicKeys,
+    TDesignTokenValue
+>;
 // Тип, содержащий названия токенов группы ColorNeutralAlpha и их значения.
 export type TDesignTokensCoreGroupColorNeutralAlphaValue = Record<
     TDesignTokensCoreGroupColorNeutralAlphaKeys,
@@ -279,6 +302,18 @@ export type TDesignTokensCoreGroupColorDarkNeutral = { ColorDarkNeutral: TDesign
 export type TDesignTokensCoreGroupColorError = { ColorError: TDesignTokensCoreGroupColorErrorValue };
 // Тип токенов группы Info.
 export type TDesignTokensCoreGroupColorInfo = { ColorInfo: TDesignTokensCoreGroupColorInfoValue };
+// Тип групп токенов палитры инфографики.
+export type TDesignTokensCoreGroupColorInfographic = {
+    ColorInfographicAloe: TDesignTokensCoreGroupColorInfographicValue;
+    ColorInfographicAster: TDesignTokensCoreGroupColorInfographicValue;
+    ColorInfographicGerbera: TDesignTokensCoreGroupColorInfographicValue;
+    ColorInfographicIris: TDesignTokensCoreGroupColorInfographicValue;
+    ColorInfographicLavender: TDesignTokensCoreGroupColorInfographicValue;
+    ColorInfographicLilac: TDesignTokensCoreGroupColorInfographicValue;
+    ColorInfographicMimosa: TDesignTokensCoreGroupColorInfographicValue;
+    ColorInfographicSage: TDesignTokensCoreGroupColorInfographicValue;
+    ColorInfographicRose: TDesignTokensCoreGroupColorInfographicValue;
+};
 // Тип токенов группы NeutralAlpha.
 export type TDesignTokensCoreGroupColorNeutralAlpha = {
     ColorNeutralAlpha: TDesignTokensCoreGroupColorNeutralAlphaValue;
@@ -302,6 +337,7 @@ export type TDesignTokensCore = TDesignTokensCoreGroupColorBrand &
     TDesignTokensCoreGroupColorDarkNeutral &
     TDesignTokensCoreGroupColorError &
     TDesignTokensCoreGroupColorInfo &
+    TDesignTokensCoreGroupColorInfographic &
     TDesignTokensCoreGroupColorNeutralAlpha &
     TDesignTokensCoreGroupColorNeutral &
     TDesignTokensCoreGroupColorSuccess &

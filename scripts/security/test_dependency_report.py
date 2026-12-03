@@ -41,3 +41,33 @@ class DependencyReportTests(unittest.TestCase):
         base = ({}, {path: {'version': '1', 'integrity': 'old'}})
         self.assertIn('integrity', report(base, ({}, {path: {'version': '1', 'integrity': 'new'}})))
         self.assertIn('→ —', report(base, ({}, {})))
+
+    def test_registry_tarball_matches_package_name_and_version(self):
+        registry = 'https://registry.npmjs.org/'
+        cases = [
+            ('node_modules/helper', {}, 'helper/-/helper-1.0.0.tgz'),
+            ('node_modules/app/node_modules/@team/helper', {}, '@team/helper/-/helper-1.0.0.tgz'),
+            ('node_modules/alias', {'name': '@team/helper'}, '@team%2Fhelper/-/helper-1.0.0.tgz'),
+        ]
+        for path, metadata, tarball in cases:
+            old = dict(metadata, version='1.0.0', resolved=registry + tarball, integrity='old')
+            with self.subTest(path=path):
+                self.assertNotIn('Требуется обоснование', report(({}, {}), ({}, {path: old})))
+            for other in ['other/-/other-1.0.0.tgz', tarball.replace('1.0.0', '2.0.0')]:
+                with self.subTest(path=path, other=other):
+                    new = dict(old, resolved=registry + other, integrity='new')
+                    text = report(({}, {path: old}), ({}, {path: new}))
+                    review = text.split('**Изменения в package.json')[0]
+                    self.assertIn(f'{path}: URL архива', review)
+
+    def test_existing_integrity_requires_review_at_same_version_and_source(self):
+        path = 'node_modules/helper'
+        package = {'version': '1.0.0', 'resolved': 'https://registry.npmjs.org/helper/-/helper-1.0.0.tgz'}
+        old = dict(package, integrity='old')
+        for new in [dict(package, integrity='new'), package]:
+            with self.subTest(new=new):
+                text = report(({}, {path: old}), ({}, {path: new}))
+                self.assertIn(f'{path}: изменилось поле integrity', text.split('**Изменения в package.json')[0])
+        updated = dict(package, version='2.0.0', resolved=package['resolved'].replace('1.0.0', '2.0.0'),
+                       integrity='new')
+        self.assertNotIn('Требуется обоснование', report(({}, {path: old}), ({}, {path: updated})))

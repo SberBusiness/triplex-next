@@ -3,6 +3,7 @@ import html
 import json
 import subprocess
 import sys
+from urllib.parse import unquote, urlsplit
 
 
 SCOPES = {
@@ -11,6 +12,7 @@ SCOPES = {
     'peerDependencies': 'peer',
     'optionalDependencies': 'optional',
 }
+NPM_REGISTRY = 'https://registry.npmjs.org/'
 
 
 def read_tree(ref):
@@ -76,10 +78,18 @@ def report(base, head, npmrc_changed=False):
         previous = describe_package(path, old, old_manifest)
         current = describe_package(path, new, manifest)
         if new:
-            source = new.get('resolved', '')
-            if (source and not source.startswith('https://registry.npmjs.org/')
-                    and (not old or old.get('resolved') != source)):
+            source = new.get('resolved') or ''
+            if source.startswith(NPM_REGISTRY):
+                name = new.get('name') or path.rsplit('node_modules/', 1)[-1]
+                basename = name.rsplit('/', 1)[-1]
+                expected = f'/{name}/-/{basename}-{new.get("version", "")}.tgz'
+                if unquote(urlsplit(source).path) != expected:
+                    review.append(f'{path}: URL архива {source} не соответствует ожидаемому пути {expected}')
+            elif source and (not old or old.get('resolved') != source):
                 review.append(f'{path}: сторонний источник {source}')
+            if (old and old.get('integrity') and old['integrity'] != new.get('integrity')
+                    and old.get('version') == new.get('version') and old.get('resolved') == new.get('resolved')):
+                review.append(f'{path}: изменилось поле integrity при прежних версии и источнике')
             if new.get('hasInstallScript') and (not old or not old.get('hasInstallScript')
                                                 or old.get('version') != new.get('version')):
                 review.append(f'{path}: проверьте install-скрипт версии {new.get("version", "—")}')

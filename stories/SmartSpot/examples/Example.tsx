@@ -1,4 +1,5 @@
 import React from "react";
+import { ErrorStsIcon84 } from "@sberbusiness/icons-next";
 import { ESmartSpotAnimation, SmartSpot } from "@sberbusiness/triplex-next";
 import styles from "./Example.module.less";
 
@@ -65,7 +66,8 @@ export const Example = () => {
 
     React.useEffect(() => {
         const frame = requestAnimationFrame(() => {
-            setSpotFrames(Array.from(containerRef.current?.children ?? [], readSpotFrames));
+            const spots = Array.from(containerRef.current?.children ?? []).slice(0, SPOTS.length);
+            setSpotFrames(spots.map(readSpotFrames));
         });
         return () => cancelAnimationFrame(frame);
     }, []);
@@ -234,6 +236,7 @@ export const Example = () => {
                                 </div>
                             );
                         })}
+                        <ErrorStsIcon84 className={styles.statusIcon} />
                     </div>
                     <div className={styles.controls}>
                         {controls.map(({ title, min, max, step, getValue, format, change }) => (

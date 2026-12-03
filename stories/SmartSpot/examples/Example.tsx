@@ -5,7 +5,7 @@ import styles from "./Example.module.less";
 
 const SPOTS = [styles.firstSpot, styles.secondSpot, styles.thirdSpot];
 const DEFAULT_MOVEMENT_DURATION = 13000;
-const DEFAULT_BREATHING_DURATION = 13000;
+const DEFAULT_BREATHING_DURATION = 10000;
 const DEFAULT_BREATHING_SCALE = 10;
 
 interface ISpotOffset {
@@ -54,14 +54,13 @@ const readSpotFrames = (spot: Element) => {
 };
 
 export const Example = () => {
-    const [blur, setBlur] = React.useState(0);
-    const [movementDurations, setMovementDurations] = React.useState<Partial<Record<string, number>>>({});
-    const [breathingDurations, setBreathingDurations] = React.useState<Partial<Record<string, number>>>({
-        [styles.firstSpot]: 11000,
-        [styles.thirdSpot]: 16000,
+    const [blur, setBlur] = React.useState(60);
+    const [movementDurations, setMovementDurations] = React.useState<Partial<Record<string, number>>>({
+        [styles.firstSpot]: 10000,
     });
+    const [breathingDurations, setBreathingDurations] = React.useState<Partial<Record<string, number>>>({});
     const [breathingScales, setBreathingScales] = React.useState<Partial<Record<string, number>>>({
-        [styles.secondSpot]: 5,
+        [styles.secondSpot]: 1,
     });
     const [offsets, setOffsets] = React.useState<Partial<Record<string, ISpotOffset>>>({});
     const [draggedSpot, setDraggedSpot] = React.useState<string>();

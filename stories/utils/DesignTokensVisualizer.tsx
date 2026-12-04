@@ -6,36 +6,44 @@ import styles from "./DesignTokensVisualizer.module.css";
 type DesignTokensGroupName = keyof TDesignTokensCore;
 type TokenGroup = Record<string, { value: string }>;
 
-// Цветовые группы палитры. Тени показывает ShadowTokensVisualizer.
 const colorGroupNames = Object.keys(DesignTokensCore).filter((groupName) =>
     groupName.startsWith("Color"),
 ) as DesignTokensGroupName[];
+const INFOGRAPHIC_PREFIX = "ColorInfographic";
+const GROUPS_BY_PALETTE = {
+    Color: colorGroupNames.filter((groupName) => !groupName.startsWith(INFOGRAPHIC_PREFIX)),
+    [INFOGRAPHIC_PREFIX]: colorGroupNames.filter((groupName) => groupName.startsWith(INFOGRAPHIC_PREFIX)),
+};
 
-export const DesignTokensVisualizer: React.FC = () => {
-    const [activeTab, setActiveTab] = useState<DesignTokensGroupName>(colorGroupNames[0]);
+interface IDesignTokensVisualizerProps {
+    palette?: keyof typeof GROUPS_BY_PALETTE;
+}
+
+export const DesignTokensVisualizer = ({ palette = "Color" }: IDesignTokensVisualizerProps) => {
+    const groupNames = GROUPS_BY_PALETTE[palette];
+    const [selectedGroup, setSelectedGroup] = useState<DesignTokensGroupName>();
+    const activeTab = selectedGroup && groupNames.includes(selectedGroup) ? selectedGroup : groupNames[0];
 
     return (
         <div className={styles.container}>
             <div className={styles.tabs}>
-                {colorGroupNames.map((groupName) => (
+                {groupNames.map((groupName) => (
                     <button
                         type="button"
                         key={groupName}
-                        onClick={() => setActiveTab(groupName as DesignTokensGroupName)}
+                        onClick={() => setSelectedGroup(groupName)}
                         className={styles.tab}
                         style={{
                             borderBottom: activeTab === groupName ? "3px solid #005e7f" : "4px solid transparent",
                         }}
-                        aria-selected={activeTab === groupName}
-                        role="tab"
-                        tabIndex={activeTab === groupName ? 0 : -1}
+                        aria-pressed={activeTab === groupName}
                     >
-                        {groupName.slice(5)}
+                        {groupName.slice(palette.length)}
                     </button>
                 ))}
             </div>
 
-            <div role="tabpanel" aria-labelledby={activeTab}>
+            <div>
                 {activeTab && (
                     <div className={styles.tokenList}>
                         {Object.entries(DesignTokensCore[activeTab] as TokenGroup).map(([tokenName, token]) => {

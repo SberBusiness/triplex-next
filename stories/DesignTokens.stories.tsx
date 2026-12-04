@@ -32,6 +32,14 @@ export const Color: StoryObj<typeof DesignTokensVisualizer> = {
     },
 };
 
+export const ColorInfographic: StoryObj<typeof DesignTokensVisualizer> = {
+    name: "ColorInfographic",
+    render: () => <DesignTokensVisualizer palette="ColorInfographic" />,
+    parameters: {
+        controls: { disable: true },
+    },
+};
+
 export const Shadow: StoryObj<typeof ShadowTokensVisualizer> = {
     name: "Shadow",
     render: () => <ShadowTokensVisualizer />,

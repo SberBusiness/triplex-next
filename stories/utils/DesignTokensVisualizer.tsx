@@ -36,16 +36,14 @@ export const DesignTokensVisualizer = ({ palette = "Color" }: IDesignTokensVisua
                         style={{
                             borderBottom: activeTab === groupName ? "3px solid #005e7f" : "4px solid transparent",
                         }}
-                        aria-selected={activeTab === groupName}
-                        role="tab"
-                        tabIndex={activeTab === groupName ? 0 : -1}
+                        aria-pressed={activeTab === groupName}
                     >
                         {groupName.slice(palette.length)}
                     </button>
                 ))}
             </div>
 
-            <div role="tabpanel" aria-labelledby={activeTab}>
+            <div>
                 {activeTab && (
                     <div className={styles.tokenList}>
                         {Object.entries(DesignTokensCore[activeTab] as TokenGroup).map(([tokenName, token]) => {

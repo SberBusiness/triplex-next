@@ -13,21 +13,15 @@ export interface IMultiselectFieldDropdownProps extends IDropdownProps {
 }
 
 /**
- * Заглушка на случай, когда потребитель не передал pullerProps: Dropdown включает
- * мобильную версию по truthiness этого prop'а, поэтому непустой объект нужен всегда —
- * без него на мобильной ширине отрендерился бы десктопный выпадающий блок.
- */
-const ALWAYS_PULLER_PROPS: NonNullable<IDropdownProps["pullerProps"]> = {};
-
-/**
  * Компонент выпадающего блока мульти-списка.
  *
- * Оборачивает Dropdown в FocusTrap, поэтому фокус не уходит за пределы блока,
- * пока он открыт. Размер берёт из MultiselectFieldContext.
+ * Оборачивает содержимое Dropdown в FocusTrap, поэтому фокус не уходит за пределы блока,
+ * пока он открыт. Мобильная версия (шторка Puller) включается через pullerProps.
+ * Размер берёт из MultiselectFieldContext.
  */
 export const MultiselectFieldDropdown = Object.assign(
     React.forwardRef<HTMLDivElement, IMultiselectFieldDropdownProps>(
-        ({ children, focusTrapProps, opened, targetRef, pullerProps, ...rest }, ref) => {
+        ({ children, focusTrapProps, opened, ...restProps }, ref) => {
             const { size, mouseUsedRef } = useContext(MultiselectFieldContext);
 
             useEffect(() => {
@@ -37,15 +31,7 @@ export const MultiselectFieldDropdown = Object.assign(
             }, [opened, mouseUsedRef]);
 
             return (
-                <Dropdown
-                    width={EDropdownWidth.MIN_TARGET}
-                    pullerProps={pullerProps ?? ALWAYS_PULLER_PROPS}
-                    targetRef={targetRef}
-                    opened={opened}
-                    size={size}
-                    {...rest}
-                    ref={ref}
-                >
+                <Dropdown width={EDropdownWidth.MIN_TARGET} opened={opened} size={size} {...restProps} ref={ref}>
                     <FocusTrap
                         {...focusTrapProps}
                         focusTrapOptions={{

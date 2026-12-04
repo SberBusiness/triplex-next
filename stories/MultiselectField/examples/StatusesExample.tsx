@@ -12,6 +12,11 @@ import {
     FormFieldLabel,
     FormFieldPostfix,
     MultiselectField,
+    PullerBody,
+    PullerClose,
+    PullerFooter,
+    PullerHeader,
+    PullerInput,
     Text,
     ETextSize,
     Tag,
@@ -115,6 +120,28 @@ const StatusItem = ({ idPrefix, status }: IStatusItemProps) => {
         </CheckboxYGroup>
     );
 
+    /** Список опций или сообщение о пустом результате фильтра — общий для шторки и десктопного блока. */
+    const renderOptions = (notFoundClassName: string) =>
+        visibleOptions.length ? (
+            renderCheckboxList()
+        ) : (
+            <div className={notFoundClassName}>
+                <Text size={ETextSize.B3}>Nothing was found.</Text>
+            </div>
+        );
+
+    /** Кнопки футера — общие для шторки и десктопного блока. */
+    const renderFooterButtons = (buttonSize: EComponentSize, setOpened: (opened: boolean) => void) => (
+        <>
+            <Button theme={EButtonTheme.SECONDARY} size={buttonSize} onClick={() => setOpened(false)}>
+                Button text
+            </Button>
+            <Button theme={EButtonTheme.LINK} size={buttonSize} onClick={handleClearAll}>
+                Button link text
+            </Button>
+        </>
+    );
+
     /** Рендер тегов выбранных значений в target. */
     const renderTags = () => {
         const handleTagFocus = (event: React.FocusEvent<HTMLSpanElement>) => event.stopPropagation();
@@ -168,6 +195,22 @@ const StatusItem = ({ idPrefix, status }: IStatusItemProps) => {
                     targetRef={dropdownTargetRef}
                     ref={dropdownRef}
                     focusTrapProps={{ focusTrapOptions: { initialFocus: false } }}
+                    pullerProps={{
+                        children: (
+                            <>
+                                <PullerHeader controlButtons={<PullerClose onClick={() => setOpened(false)} />}>
+                                    <PullerInput
+                                        autoFocus={true}
+                                        placeholder="Type to proceed"
+                                        value={filter}
+                                        onChange={(event) => setFilter(event.target.value)}
+                                    />
+                                </PullerHeader>
+                                <PullerBody>{renderOptions("not-found")}</PullerBody>
+                                <PullerFooter>{renderFooterButtons(EComponentSize.MD, setOpened)}</PullerFooter>
+                            </>
+                        ),
+                    }}
                 >
                     <MultiselectField.Dropdown.Header>
                         <FormField size={EComponentSize.SM}>
@@ -179,24 +222,10 @@ const StatusItem = ({ idPrefix, status }: IStatusItemProps) => {
                         </FormField>
                     </MultiselectField.Dropdown.Header>
                     <MultiselectField.Dropdown.Content>
-                        {renderCheckboxList()}
-                        {!!filter.trim().length && !visibleOptions.length && (
-                            <div className="not-found md">
-                                <Text size={ETextSize.B3}>Nothing was found.</Text>
-                            </div>
-                        )}
+                        {renderOptions("not-found md")}
                     </MultiselectField.Dropdown.Content>
                     <MultiselectField.Dropdown.Footer>
-                        <Button
-                            theme={EButtonTheme.SECONDARY}
-                            size={EComponentSize.SM}
-                            onClick={() => setOpened(false)}
-                        >
-                            Button text
-                        </Button>
-                        <Button theme={EButtonTheme.LINK} size={EComponentSize.SM} onClick={handleClearAll}>
-                            Button link text
-                        </Button>
+                        {renderFooterButtons(EComponentSize.SM, setOpened)}
                     </MultiselectField.Dropdown.Footer>
                 </MultiselectField.Dropdown>
             )}

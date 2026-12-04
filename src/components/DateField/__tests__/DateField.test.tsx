@@ -3,6 +3,7 @@ import moment from "moment";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { DateField } from "../DateField";
+import { expectPullerReturnsFocusToTappedField, mockMobilePuller } from "../../../../test-utils/puller";
 import { dateFormatYYYYMMDD } from "../../../consts/DateConst";
 import { EComponentSize } from "../../../enums";
 import { EFormFieldStatus } from "../../FormField/enums";
@@ -372,6 +373,18 @@ describe("DateField", () => {
 
             await waitFor(() => expect(handleChange).toHaveBeenCalledWith("19700615"));
             expect(handleChange).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe("mobile puller", () => {
+        beforeEach(() => {
+            mockMobilePuller();
+        });
+
+        it("keeps the field active while open and returns focus to it, not to the previously focused field", async () => {
+            render(<DateField {...defaultProps} />);
+
+            await expectPullerReturnsFocusToTappedField(screen.getByRole("textbox"));
         });
     });
 });

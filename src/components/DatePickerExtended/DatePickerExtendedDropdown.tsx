@@ -58,9 +58,9 @@ export const DatePickerExtendedDropdown = React.forwardRef<HTMLDivElement, IDate
                         // Функция, а не элемент: ref на момент рендера может быть ещё не заполнен.
                         // targetRef и document.body — страховка: focus-trap бросает исключение на пустом fallback.
                         fallbackFocus: () => calendarRef.current ?? targetRef.current ?? document.body,
-                        // false — не переводить фокус внутрь ловушки при открытии мышью.
-                        initialFocus: mouseUsedRef.current ? false : undefined,
-                        returnFocusOnDeactivate: !mouseUsedRef.current,
+                        // После открытия мышью фокус не уходит в календарь и не возвращается на поле.
+                        // Шторке Puller не передаётся: двойной тап скринридера тоже присылает mousedown.
+                        ...(mouseUsedRef.current && { initialFocus: false as const, returnFocusOnDeactivate: false }),
                         ...focusTrapProps?.focusTrapOptions,
                     }}
                 >

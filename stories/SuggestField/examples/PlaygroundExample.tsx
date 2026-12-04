@@ -147,11 +147,8 @@ export const PlaygroundExample = ({
     );
 
     const handleClear = useCallback(() => {
-        // На мобильном фокус открыл бы мобильный дропдаун сразу после очистки.
-        if (!adaptive) {
-            inputRef.current?.focus();
-        }
-    }, [adaptive]);
+        inputRef.current?.focus();
+    }, []);
 
     const handleLinkClick = useCallback<React.MouseEventHandler<HTMLAnchorElement>>((event) => {
         event.preventDefault();

@@ -49,6 +49,7 @@ version: "1.0"
 | Prop | Тип | По умолчанию | Описание |
 |---|---|---|---|
 | `renderContainer` | `Element \| DocumentFragment` | `document.body` | DOM-узел, в который рендерится шторка |
+| `focusTrapProps` | `IFocusTrapExtendedProps` | — | Свойства ловушки фокуса (`FocusTrapExtended`). Ловушка включена по умолчанию; отключается через `{ active: false }` |
 
 Остальные — HTML-атрибуты `<div>`.
 
@@ -70,7 +71,7 @@ version: "1.0"
 
 - `.pullerWrapper` — `position: fixed`: `transform`, `filter`, `perspective`, `contain` или собственный stacking context у `renderContainer` и его родителей сдвинут, обрежут или перекроют шторку.
 - Пока шторка открыта, скролл блокируется на `body`, а не на `renderContainer`.
-- Шторка не закрывается по `Escape` и не перехватывает фокус — это добавляет потребитель (как `MultiselectField.Dropdown` и `DatePickerExtended`).
+- Шторка удерживает фокус внутри (как `LightBox`) — см. «Accessibility». Если в содержимом шторки своя ловушка, передай `focusTrapProps={{ active: false }}`: вложенные ловушки конфликтуют.
 - Высота ограничена `50vh`: длинное содержимое кладётся в прокручиваемый `PullerBody`.
 
 ---
@@ -99,11 +100,12 @@ PullerList.Selected_Background
 - `forwardRef` на `Puller` и всех субкомпонентах, кроме `PullerLoader`, — не убирать. Ref `Puller` указывает на контентный `<div>` (`.puller`), а не на wrapper. На это опирается `Dropdown`: его ref в мобильном режиме ведёт сюда.
 - `Puller` рендерится через `Portal`, по умолчанию в `document.body`. Смена контейнера по умолчанию — breaking change для потребителей, которые ищут шторку в DOM.
 - В закрытом состоянии (`opened`, `opening` и `closing` равны `false`) `PullerInner` возвращает `null`. Анимация закрытия доигрывает до `transitionend` на подложке и только потом снимает разметку.
+- Во время анимации закрытия обёртка остаётся на экране и принимает нажатия. Не ставить ей `pointer-events: none`: подложка закрывает шторку по `touchstart`, и `click` того же тапа достался бы элементу страницы под ней.
+- `mousedown` на подложке вызывает `preventDefault()`, в том числе во время анимации закрытия: после тапа он приходит позже `touchstart`, когда ловушка уже вернула фокус, и без отмены увёл бы его на `body`.
 - Непрозрачность подложки задаётся альфа-каналом токена `Puller.Backdrop`; `opacity` подложки только анимирует появление (0 → 1).
 - Анимация открытия требует сначала отрендерить шторку закрытой: `openingState` / `openedState` выставляются через `setTimeout`. Не заменять на синхронную установку, иначе переход не проиграется.
 - Пока `opened === true`, на `document.body` висит класс `pullerScrollLock` (`overflow: hidden`). Класс вешается только через `lockBodyScroll` (`src/utils/scroll/bodyScrollLock.ts`): прямой `classList.remove` снял бы блокировку при другой открытой шторке.
 - Компонент управляемый: не добавлять внутренний state открытости.
-- На корневые классы `.puller`, `.pullerWrapper`, `.pullerBackdrop` опираются тесты `MultiselectFieldDropdown.test.tsx` и `SuggestFieldMobile.test.tsx`. Переименование — breaking change.
 - `IPullerHeaderProps` объявлен в `PullerHeader.tsx`, его расширяет `ITooltipMobileHeaderProps` (`src/components/Tooltip/types.ts`). Перенос типа ломает deep-импорты.
 - Публичный barrel `src/components/Puller/index.ts` (включая `PullerMaskedInput`) должен сохраняться. `PullerInner` — внутренняя разметка, в barrel не входит.
 
@@ -111,7 +113,12 @@ PullerList.Selected_Background
 
 ## Accessibility
 
-- Роль диалога шторка сама не ставит: `role="dialog"` и `aria-label` / `aria-labelledby` потребитель передаёт на `Puller` (они попадают на контентный `<div>`).
+- Контентный `<div>` по умолчанию получает `role="dialog"` и `aria-modal="true"` (подложка перекрывает страницу). Имя `aria-label` / `aria-labelledby` потребитель передаёт на `Puller`; `role` и `aria-modal` он же может переопределить, например при `focusTrapProps={{ active: false }}`.
+- Ловушка фокуса включена по умолчанию и активна, пока `opened === true`; `preventScroll: true`, `escapeDeactivates: false`, `initialFocus` и `fallbackFocus` на контентный `<div>` (ему ставится `tabIndex={-1}`, если потребитель не передал свой) заданы по умолчанию и переопределяются через `focusTrapProps.focusTrapOptions`. Отключение — `focusTrapProps={{ active: false }}` (`tabIndex={-1}` тогда не ставится).
+- Нажатие на подложку (`mousedown` / `touchstart`) закрывает шторку; подложка `aria-hidden="true"` — иначе скринридер показывает её как кликабельный элемент без подписи, а двойной тап по ней шторку не закрывает (кликается центр экрана, часто внутри шторки). Со скринридером шторку закрывают `PullerClose`.
+- При открытии фокус получает контентный `<div>`, а не первый tabbable: иначе появляется обводка на кнопке закрытия и выделяется текст поля. Элемент, уже сфокусированный внутри шторки (поле с `autoFocus`), фокус сохраняет. Чтобы поле получало фокус при каждом открытии, свой `initialFocus` вызывает у него `focus()` и возвращает его — как в story `WithInput`.
+- При закрытии ловушка возвращает фокус на элемент, который был в фокусе до открытия (паттерн модального диалога WAI-ARIA APG), в том числе после тапа: иначе курсор скринридера теряет контекст. Не открывай шторку по фокусу триггера: возвратный фокус открыл бы её снова, а модальное окно по фокусу нарушает WCAG 3.2.1. Если тап по триггеру не ставит на него фокус, укажи его в `focusTrapOptions.setReturnFocus`.
+- `Escape` закрывает шторку (`setOpened(false)`), когда фокус внутри неё; от ловушки не зависит. Всплытие события останавливается (`stopPropagation`): внешняя шторка и модальное окно со слушателем на `window` не закрываются. Во время анимации закрытия шторка уже закрыта, и `Escape` всплывает дальше. Компонент внутри шторки, который сам обрабатывает `Escape` и останавливает всплытие (например, `Suggest` с открытым списком), шторку не закрывает.
 - `PullerList` — `role="listbox"`, `PullerListItem` — `role="option"` с `aria-selected`. Клавиатурной навигации по списку нет.
 - `PullerClose` — кнопка-иконка без текста: `aria-label` передаёт потребитель. `ButtonDropdown`, `SelectExtendedFieldDropdownDefault`, `DatePickerExtendedDropdown`, `ListItemControlsButtonDropdown`, `SuggestMobileDropdownContent` и `SuggestFieldMobileDropdown` его пока не передают.
 - `PullerInput` — нативный `<input>` без видимой подписи: `aria-label` передаёт потребитель.
@@ -144,7 +151,7 @@ PullerList.Selected_Background
 | `Playground` | `Playground.tsx` | Интерактивный контроль: начальное `opened`, заголовок, `listLoading` (`loading` списка), наличие футера |
 | `Default` | `Default.tsx` | Кнопка открывает шторку: шапка с заголовком и `PullerClose`, тело, футер с кнопкой |
 | `WithList` | `WithList.tsx` | `PullerList` с выбранным элементом, значком уведомления и `loading`; выбор закрывает шторку |
-| `WithInput` | `WithInput.tsx` | Шапка с `PullerInput`, `PullerLoader` и `PullerClose` — раскладка мобильного suggest |
+| `WithInput` | `WithInput.tsx` | Шапка с `PullerInput`, `PullerLoader` и `PullerClose` — раскладка мобильного suggest; поле получает фокус при каждом открытии (свой `initialFocus`) |
 | `RenderContainer` («Render container») | `RenderContainer.tsx` | Рендер шторки в заданный контейнер через `renderContainer` |
 | `VisualTests` | `VisualTests.tsx` | Длинный заголовок, лоадер, скролл длинного списка, выбранный элемент, значок, футер с двумя кнопками |
 
@@ -156,3 +163,4 @@ PullerList.Selected_Background
 |---|---|
 | 2026-10-21 | Создан документ (TRIPLEX-961). |
 | 2026-10-31 | **Breaking**: `Puller` сам рендерится через `Portal`: по умолчанию в `document.body`, контейнер задаёт новый prop `renderContainer` (TRIPLEX-961). |
+| 2026-12-04 | Добавлен prop `focusTrapProps`: ловушка фокуса включена по умолчанию и при открытии ставит фокус на контентный `<div>`; контент получает `role="dialog"` и `aria-modal="true"`, подложка — `aria-hidden="true"`. Шторка закрывается по `Escape` без всплытия события и не монтирует содержимое заново в начале закрытия. `mousedown` на подложке вызывает `preventDefault()`, чтобы тап по ней не уводил на `body` фокус, возвращённый ловушкой (TRIPLEX-1066). |

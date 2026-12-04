@@ -23,7 +23,7 @@ export const MultiselectField = Object.assign(
         ({ children, className, size = EComponentSize.MD, onMouseDown, ...props }, ref) => {
             // Признак того, что взаимодействие началось мышью. По нему выпадающий блок
             // решает, возвращать ли фокус на поле при закрытии: после клика мышью
-            // возврат фокуса не нужен, после клавиатуры — нужен.
+            // возврат фокуса не нужен, после клавиатуры — нужен. В мобильной шторке он нужен всегда.
             const mouseUsedRef = useRef(false);
 
             const handleMouseDown = useCallback(

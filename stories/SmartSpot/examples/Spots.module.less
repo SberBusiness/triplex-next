@@ -1,75 +1,23 @@
-.layout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 24px;
+.smartSpotPreview {
+    background: var(--triplex-next-LightBox-Content_Background);
 }
 
-.preview {
-    flex: none;
-}
-
-.container {
+.spotContainer {
     --smart-spot-example-gradient-start: var(--triplex-next-ColorWarning-50);
     --smart-spot-example-gradient-end: color-mix(in srgb, var(--triplex-next-ColorError-70) 80%, transparent);
 
-    position: relative;
     width: 800px;
     height: 400px;
     overflow: hidden;
     background-color: color-mix(in srgb, var(--triplex-next-ColorError-100) 30%, transparent);
-    outline: 1px solid var(--triplex-next-Divider-Background);
 }
 
-.statusIcon {
+.smartSpotPageBackground {
     position: absolute;
-    z-index: 1;
-    top: 48px;
+    top: 0;
     left: 50%;
     transform: translateX(-50%);
     pointer-events: none;
-}
-
-.controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 12px;
-}
-
-.controlGroup {
-    display: grid;
-    gap: 4px;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-
-    label {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-    }
-}
-
-.frameTable {
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-
-    caption {
-        padding-bottom: 8px;
-        text-align: left;
-        font-weight: 600;
-    }
-
-    th,
-    td {
-        padding: 4px;
-        border-bottom: 1px solid var(--triplex-next-Divider-Background);
-        text-align: right;
-        white-space: nowrap;
-    }
 }
 
 .firstSpot,
@@ -77,29 +25,19 @@
 .thirdSpot {
     position: absolute;
     border-radius: 50%;
-    cursor: grab;
-    touch-action: none;
-    translate: var(--smart-spot-example-shift-x) var(--smart-spot-example-shift-y);
-    transform: rotate(var(--smart-spot-example-rotation));
     animation-duration: 13000ms;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
-
-    &[data-dragging] {
-        cursor: grabbing;
-        animation-play-state: paused;
-    }
-
-    &:focus-visible {
-        outline: 1px solid var(--triplex-next-Checkbox-BorderColor_Focus);
-    }
 }
 
 .firstSpot {
     animation-name: moveFirstSmartSpot;
+    animation-duration: 10000ms;
 }
 
 .secondSpot {
+    --smart-spot-example-default-breathing-scale: 0.1;
+
     animation-name: moveSecondSmartSpot;
 }
 
@@ -114,7 +52,7 @@
         transform: scale(
             calc(
                 1 + (var(--triplex-next-runtime-SmartSpot-Spot_Scale, 1) - 1) *
-                    var(--smart-spot-example-breathing-scale)
+                    var(--smart-spot-example-breathing-scale, var(--smart-spot-example-default-breathing-scale, 1))
             )
         );
     }

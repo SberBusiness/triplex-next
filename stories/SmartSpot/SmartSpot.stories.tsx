@@ -13,7 +13,8 @@ import {
     AnimationsSource,
     ExampleRender,
     ExampleSource,
-    ExampleStylesSource,
+    ExampleSandboxRender,
+    ExampleSandboxSource,
     type PlaygroundArgs,
 } from "./examples";
 
@@ -178,11 +179,6 @@ export const Example: StoryObj<typeof SmartSpot> = {
     parameters: {
         controls: { disable: true },
         docs: {
-            description: {
-                story:
-                    "Три пятна пульсируют, а их обёртки меняют положение и размеры. Длительность движения и дыхания можно настроить отдельно для каждого пятна.\n\n" +
-                    `Стили примера в \`Example.module.less\`\n\n\`\`\`less\n${ExampleStylesSource}\n\`\`\``,
-            },
             source: {
                 code: ExampleSource,
                 language: "tsx",
@@ -191,4 +187,18 @@ export const Example: StoryObj<typeof SmartSpot> = {
         testRunner: { skip: true },
     },
     render: ExampleRender,
+};
+
+export const ExampleSandbox: StoryObj<typeof SmartSpot> = {
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            source: {
+                code: ExampleSandboxSource,
+                language: "tsx",
+            },
+        },
+        testRunner: { skip: true },
+    },
+    render: ExampleSandboxRender,
 };

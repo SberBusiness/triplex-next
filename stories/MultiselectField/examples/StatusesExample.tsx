@@ -198,7 +198,9 @@ const StatusItem = ({ idPrefix, status }: IStatusItemProps) => {
                     pullerProps={{
                         children: (
                             <>
-                                <PullerHeader controlButtons={<PullerClose onClick={() => setOpened(false)} />}>
+                                <PullerHeader
+                                    controlButtons={<PullerClose aria-label="Close" onClick={() => setOpened(false)} />}
+                                >
                                     <PullerInput
                                         autoFocus={true}
                                         placeholder="Type to proceed"

@@ -1,0 +1,77 @@
+.layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.preview {
+    flex: none;
+}
+
+.sandboxContainer {
+    position: relative;
+    outline: 1px solid var(--triplex-next-Divider-Background);
+}
+
+.statusIcon {
+    position: absolute;
+    z-index: 1;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.controlGroup {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+.frameTable {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    caption {
+        padding-bottom: 8px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    th,
+    td {
+        padding: 4px;
+        border-bottom: 1px solid var(--triplex-next-Divider-Background);
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+.interactiveSpot {
+    cursor: grab;
+    translate: var(--smart-spot-example-shift-x) var(--smart-spot-example-shift-y);
+    transform: rotate(var(--smart-spot-example-rotation));
+
+    &[data-dragging] {
+        cursor: grabbing;
+        animation-play-state: paused;
+    }
+}

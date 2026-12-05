@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import clsx from "clsx";
 import {
     Button,
     Checkbox,
@@ -123,6 +124,28 @@ export const PlaygroundExample = ({
         </CheckboxYGroup>
     );
 
+    /** Список опций или сообщение о пустом результате фильтра — общий для шторки и десктопного блока. */
+    const renderOptions = (notFoundClassName: string) =>
+        visibleOptions.length ? (
+            renderCheckboxList()
+        ) : (
+            <div className={notFoundClassName}>
+                <Text size={ETextSize.B3}>Nothing was found.</Text>
+            </div>
+        );
+
+    /** Кнопки футера — общие для шторки и десктопного блока. */
+    const renderFooterButtons = (buttonSize: EComponentSize, setOpened: (opened: boolean) => void) => (
+        <>
+            <Button theme={EButtonTheme.SECONDARY} size={buttonSize} onClick={() => setOpened(false)}>
+                Button text
+            </Button>
+            <Button theme={EButtonTheme.LINK} size={buttonSize} onClick={handleClearAll}>
+                Button link text
+            </Button>
+        </>
+    );
+
     const renderTags = () => {
         const handleTagFocus = (event: React.FocusEvent<HTMLSpanElement>) => event.stopPropagation();
         const handleTagBlur = (event: React.FocusEvent<HTMLSpanElement>) => event.stopPropagation();
@@ -205,30 +228,8 @@ export const PlaygroundExample = ({
                                             />
                                         )}
                                     </PullerHeader>
-                                    <PullerBody>
-                                        {renderCheckboxList()}
-                                        {!!filter.length && !visibleOptions.length && (
-                                            <div className="not-found">
-                                                <Text size={ETextSize.B3}>Nothing was found.</Text>
-                                            </div>
-                                        )}
-                                    </PullerBody>
-                                    <PullerFooter>
-                                        <Button
-                                            theme={EButtonTheme.SECONDARY}
-                                            size={EComponentSize.MD}
-                                            onClick={() => setOpened(false)}
-                                        >
-                                            Button text
-                                        </Button>
-                                        <Button
-                                            theme={EButtonTheme.LINK}
-                                            size={EComponentSize.MD}
-                                            onClick={handleClearAll}
-                                        >
-                                            Button link text
-                                        </Button>
-                                    </PullerFooter>
+                                    <PullerBody>{renderOptions("not-found")}</PullerBody>
+                                    <PullerFooter>{renderFooterButtons(EComponentSize.MD, setOpened)}</PullerFooter>
                                 </>
                             ),
                         }}
@@ -249,26 +250,11 @@ export const PlaygroundExample = ({
                         )}
 
                         <MultiselectField.Dropdown.Content>
-                            {!!filter.length && !visibleOptions.length ? (
-                                <div className={`not-found ${size}`}>
-                                    <Text size={ETextSize.B3}>Nothing was found.</Text>
-                                </div>
-                            ) : (
-                                renderCheckboxList()
-                            )}
+                            {renderOptions(clsx("not-found", size))}
                         </MultiselectField.Dropdown.Content>
 
                         <MultiselectField.Dropdown.Footer>
-                            <Button
-                                theme={EButtonTheme.SECONDARY}
-                                size={getButtonSize(size)}
-                                onClick={() => setOpened(false)}
-                            >
-                                Button text
-                            </Button>
-                            <Button theme={EButtonTheme.LINK} size={getButtonSize(size)} onClick={handleClearAll}>
-                                Button link text
-                            </Button>
+                            {renderFooterButtons(getButtonSize(size), setOpened)}
                         </MultiselectField.Dropdown.Footer>
                     </MultiselectField.Dropdown>
                 )}

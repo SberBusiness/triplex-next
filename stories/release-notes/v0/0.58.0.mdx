@@ -4,4 +4,32 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 
 <Title>v0.58.0</Title>
 
+<Heading>Ломающие изменения</Heading>
+
+**LightBox.SideOverlay**
+
+- Тип свойства `size` изменён с `EComponentSize` на `ELightBoxSize`.
+
 <Heading>Изменения</Heading>
+
+**Confirm**
+
+- Для боковой панели XL добавлен `EConfirmParentComponent.SIDE_OVERLAY_XL` с максимальной шириной 992px.
+
+**IslandWidget**
+
+- Для компонента `IslandWidget.Header.Description` в адаптиве размер текста не зависит от размера компонента и всегда равен `ETextSize.B3`; на десктопе для компонента размера `SM` или `MD` размер текста равен `ETextSize.B3`, для компонента размера `LG` - `ETextSize.B2`.
+
+**LightBox.SideOverlay**
+
+- Ширина компонента увеличена с 1100 до 1200px.
+- Добавлен размер `ELightBoxSize.XL` с шириной body 992px.
+- Исправлено положение кнопки закрытия на мобильных экранах.
+
+**MultiselectField / ChipMultiselect**
+
+- Исправлено: без `pullerProps` у `MultiselectField.Dropdown` на мобильной ширине вместо прозрачной шторки отображается обычный выпадающий блок. Чтобы открывалась шторка, передайте её содержимое (`PullerHeader`, `PullerBody`, `PullerFooter`) в `pullerProps.children`.
+
+**StatusTracker**
+
+- Для компонентов `StatusTracker.Header.Description` и `StatusTracker.Footer.Description` изменен цвет текста с `EFontType.SECONDARY` на `EFontType.COMPLEMENTARY`.

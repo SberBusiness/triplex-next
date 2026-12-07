@@ -9,36 +9,25 @@ type TokenGroup = Record<string, { value: string }>;
 const colorGroupNames = Object.keys(DesignTokensCore).filter((groupName) =>
     groupName.startsWith("Color"),
 ) as DesignTokensGroupName[];
-const INFOGRAPHIC_PREFIX = "ColorInfographic";
-const GROUPS_BY_PALETTE = {
-    Color: colorGroupNames.filter((groupName) => !groupName.startsWith(INFOGRAPHIC_PREFIX)),
-    [INFOGRAPHIC_PREFIX]: colorGroupNames.filter((groupName) => groupName.startsWith(INFOGRAPHIC_PREFIX)),
-};
 
-interface IDesignTokensVisualizerProps {
-    palette?: keyof typeof GROUPS_BY_PALETTE;
-}
-
-export const DesignTokensVisualizer = ({ palette = "Color" }: IDesignTokensVisualizerProps) => {
-    const groupNames = GROUPS_BY_PALETTE[palette];
-    const [selectedGroup, setSelectedGroup] = useState<DesignTokensGroupName>();
-    const activeTab = selectedGroup && groupNames.includes(selectedGroup) ? selectedGroup : groupNames[0];
+export const DesignTokensVisualizer = () => {
+    const [activeTab, setActiveTab] = useState<DesignTokensGroupName>("ColorBrand");
 
     return (
         <div className={styles.container}>
             <div className={styles.tabs}>
-                {groupNames.map((groupName) => (
+                {colorGroupNames.map((groupName) => (
                     <button
                         type="button"
                         key={groupName}
-                        onClick={() => setSelectedGroup(groupName)}
+                        onClick={() => setActiveTab(groupName)}
                         className={styles.tab}
                         style={{
                             borderBottom: activeTab === groupName ? "3px solid #005e7f" : "4px solid transparent",
                         }}
                         aria-pressed={activeTab === groupName}
                     >
-                        {groupName.slice(palette.length)}
+                        {groupName.slice("Color".length)}
                     </button>
                 ))}
             </div>

@@ -2,6 +2,88 @@
 import { TDesignTokensCore } from "./types/DesignTokensTypes";
 
 export const DesignTokensCore: TDesignTokensCore = {
+    ColorAloe: {
+        0: {
+            value: "#023C26", //     var(--triplex-next-ColorAloe-0)
+        },
+        5: {
+            value: "#0B4E35", //     var(--triplex-next-ColorAloe-5)
+        },
+        10: {
+            value: "#146145", //     var(--triplex-next-ColorAloe-10)
+        },
+        20: {
+            value: "#1B7955", //     var(--triplex-next-ColorAloe-20)
+        },
+        30: {
+            value: "#288F68", //     var(--triplex-next-ColorAloe-30)
+        },
+        40: {
+            value: "#3EA87F", //     var(--triplex-next-ColorAloe-40)
+        },
+        50: {
+            value: "#49C193", //     var(--triplex-next-ColorAloe-50)
+        },
+        60: {
+            value: "#64D3A9", //     var(--triplex-next-ColorAloe-60)
+        },
+        70: {
+            value: "#7FE1BB", //     var(--triplex-next-ColorAloe-70)
+        },
+        80: {
+            value: "#9DF0D1", //     var(--triplex-next-ColorAloe-80)
+        },
+        90: {
+            value: "#B8FBE1", //     var(--triplex-next-ColorAloe-90)
+        },
+        95: {
+            value: "#CAFCE9", //     var(--triplex-next-ColorAloe-95)
+        },
+        100: {
+            value: "#E4FDF4", //     var(--triplex-next-ColorAloe-100)
+        },
+    },
+    ColorAster: {
+        0: {
+            value: "#002F65", //     var(--triplex-next-ColorAster-0)
+        },
+        5: {
+            value: "#07397D", //     var(--triplex-next-ColorAster-5)
+        },
+        10: {
+            value: "#11479D", //     var(--triplex-next-ColorAster-10)
+        },
+        20: {
+            value: "#085EBA", //     var(--triplex-next-ColorAster-20)
+        },
+        30: {
+            value: "#086FD0", //     var(--triplex-next-ColorAster-30)
+        },
+        40: {
+            value: "#1486DB", //     var(--triplex-next-ColorAster-40)
+        },
+        50: {
+            value: "#339FF1", //     var(--triplex-next-ColorAster-50)
+        },
+        60: {
+            value: "#56B0F4", //     var(--triplex-next-ColorAster-60)
+        },
+        70: {
+            value: "#72C1FB", //     var(--triplex-next-ColorAster-70)
+        },
+        80: {
+            value: "#92D0FE", //     var(--triplex-next-ColorAster-80)
+        },
+        90: {
+            value: "#B4E0FF", //     var(--triplex-next-ColorAster-90)
+        },
+        95: {
+            value: "#D0ECFF", //     var(--triplex-next-ColorAster-95)
+        },
+        100: {
+            value: "#E4F4FE", //     var(--triplex-next-ColorAster-100)
+        },
+    },
     ColorBrand: {
         0: {
             value: "#1F3336", //     var(--triplex-next-ColorBrand-0)
@@ -40,41 +122,6 @@ export const DesignTokensCore: TDesignTokensCore = {
             value: "#E3FFFA", //     var(--triplex-next-ColorBrand-100)
         },
     },
-    ColorDarkNeutralAlpha: {
-        0: {
-            value: "rgba(31, 31, 34, 1)", //     var(--triplex-next-ColorDarkNeutralAlpha-0)
-        },
-        10: {
-            value: "rgba(31, 31, 34, .95)", //     var(--triplex-next-ColorDarkNeutralAlpha-10)
-        },
-        20: {
-            value: "rgba(31, 31, 34, .85)", //     var(--triplex-next-ColorDarkNeutralAlpha-20)
-        },
-        30: {
-            value: "rgba(31, 31, 34, .75)", //     var(--triplex-next-ColorDarkNeutralAlpha-30)
-        },
-        40: {
-            value: "rgba(31, 31, 34, .65)", //     var(--triplex-next-ColorDarkNeutralAlpha-40)
-        },
-        50: {
-            value: "rgba(31, 31, 34, .55)", //     var(--triplex-next-ColorDarkNeutralAlpha-50)
-        },
-        60: {
-            value: "rgba(31, 31, 34, .45)", //     var(--triplex-next-ColorDarkNeutralAlpha-60)
-        },
-        70: {
-            value: "rgba(31, 31, 34, .35)", //     var(--triplex-next-ColorDarkNeutralAlpha-70)
-        },
-        80: {
-            value: "rgba(31, 31, 34, .25)", //     var(--triplex-next-ColorDarkNeutralAlpha-80)
-        },
-        90: {
-            value: "rgba(31, 31, 34, .15)", //     var(--triplex-next-ColorDarkNeutralAlpha-90)
-        },
-        100: {
-            value: "rgba(31, 31, 34, .05)", //     var(--triplex-next-ColorDarkNeutralAlpha-100)
-        },
-    },
     ColorDarkNeutral: {
         0: {
             value: "#000000", //     var(--triplex-next-ColorDarkNeutral-0)
@@ -108,6 +155,41 @@ export const DesignTokensCore: TDesignTokensCore = {
         },
         100: {
             value: "#4F4F52", //     var(--triplex-next-ColorDarkNeutral-100)
+        },
+    },
+    ColorDarkNeutralAlpha: {
+        0: {
+            value: "rgba(31, 31, 34, 1)", //     var(--triplex-next-ColorDarkNeutralAlpha-0)
+        },
+        10: {
+            value: "rgba(31, 31, 34, .95)", //     var(--triplex-next-ColorDarkNeutralAlpha-10)
+        },
+        20: {
+            value: "rgba(31, 31, 34, .85)", //     var(--triplex-next-ColorDarkNeutralAlpha-20)
+        },
+        30: {
+            value: "rgba(31, 31, 34, .75)", //     var(--triplex-next-ColorDarkNeutralAlpha-30)
+        },
+        40: {
+            value: "rgba(31, 31, 34, .65)", //     var(--triplex-next-ColorDarkNeutralAlpha-40)
+        },
+        50: {
+            value: "rgba(31, 31, 34, .55)", //     var(--triplex-next-ColorDarkNeutralAlpha-50)
+        },
+        60: {
+            value: "rgba(31, 31, 34, .45)", //     var(--triplex-next-ColorDarkNeutralAlpha-60)
+        },
+        70: {
+            value: "rgba(31, 31, 34, .35)", //     var(--triplex-next-ColorDarkNeutralAlpha-70)
+        },
+        80: {
+            value: "rgba(31, 31, 34, .25)", //     var(--triplex-next-ColorDarkNeutralAlpha-80)
+        },
+        90: {
+            value: "rgba(31, 31, 34, .15)", //     var(--triplex-next-ColorDarkNeutralAlpha-90)
+        },
+        100: {
+            value: "rgba(31, 31, 34, .05)", //     var(--triplex-next-ColorDarkNeutralAlpha-100)
         },
     },
     ColorError: {
@@ -145,6 +227,47 @@ export const DesignTokensCore: TDesignTokensCore = {
             value: "#FFF0F3", //     var(--triplex-next-ColorError-100)
         },
     },
+    ColorGerbera: {
+        0: {
+            value: "#AB3900", //     var(--triplex-next-ColorGerbera-0)
+        },
+        5: {
+            value: "#BF4300", //     var(--triplex-next-ColorGerbera-5)
+        },
+        10: {
+            value: "#D75100", //     var(--triplex-next-ColorGerbera-10)
+        },
+        20: {
+            value: "#ED6002", //     var(--triplex-next-ColorGerbera-20)
+        },
+        30: {
+            value: "#F96A0B", //     var(--triplex-next-ColorGerbera-30)
+        },
+        40: {
+            value: "#FA7319", //     var(--triplex-next-ColorGerbera-40)
+        },
+        50: {
+            value: "#FD8230", //     var(--triplex-next-ColorGerbera-50)
+        },
+        60: {
+            value: "#FF934B", //     var(--triplex-next-ColorGerbera-60)
+        },
+        70: {
+            value: "#FFAA6E", //     var(--triplex-next-ColorGerbera-70)
+        },
+        80: {
+            value: "#FFC194", //     var(--triplex-next-ColorGerbera-80)
+        },
+        90: {
+            value: "#FFD8BD", //     var(--triplex-next-ColorGerbera-90)
+        },
+        95: {
+            value: "#FFE5D3", //     var(--triplex-next-ColorGerbera-95)
+        },
+        100: {
+            value: "#FEF0E6", //     var(--triplex-next-ColorGerbera-100)
+        },
+    },
     ColorInfo: {
         0: {
             value: "#313749", //     var(--triplex-next-ColorInfo-0)
@@ -180,373 +303,203 @@ export const DesignTokensCore: TDesignTokensCore = {
             value: "#E3F6FF", //     var(--triplex-next-ColorInfo-100)
         },
     },
-    ColorInfographicAloe: {
+    ColorIris: {
         0: {
-            value: "#023C26", //     var(--triplex-next-ColorInfographicAloe-0)
+            value: "#2A1A70", //     var(--triplex-next-ColorIris-0)
         },
         5: {
-            value: "#0B4E35", //     var(--triplex-next-ColorInfographicAloe-5)
+            value: "#39238E", //     var(--triplex-next-ColorIris-5)
         },
         10: {
-            value: "#146145", //     var(--triplex-next-ColorInfographicAloe-10)
+            value: "#422BA2", //     var(--triplex-next-ColorIris-10)
         },
         20: {
-            value: "#1B7955", //     var(--triplex-next-ColorInfographicAloe-20)
+            value: "#5338C2", //     var(--triplex-next-ColorIris-20)
         },
         30: {
-            value: "#288F68", //     var(--triplex-next-ColorInfographicAloe-30)
+            value: "#6246D9", //     var(--triplex-next-ColorIris-30)
         },
         40: {
-            value: "#3EA87F", //     var(--triplex-next-ColorInfographicAloe-40)
+            value: "#6E52E0", //     var(--triplex-next-ColorIris-40)
         },
         50: {
-            value: "#49C193", //     var(--triplex-next-ColorInfographicAloe-50)
+            value: "#7E66E6", //     var(--triplex-next-ColorIris-50)
         },
         60: {
-            value: "#64D3A9", //     var(--triplex-next-ColorInfographicAloe-60)
+            value: "#917AEB", //     var(--triplex-next-ColorIris-60)
         },
         70: {
-            value: "#7FE1BB", //     var(--triplex-next-ColorInfographicAloe-70)
+            value: "#A591F2", //     var(--triplex-next-ColorIris-70)
         },
         80: {
-            value: "#9DF0D1", //     var(--triplex-next-ColorInfographicAloe-80)
+            value: "#BAABF7", //     var(--triplex-next-ColorIris-80)
         },
         90: {
-            value: "#B8FBE1", //     var(--triplex-next-ColorInfographicAloe-90)
+            value: "#D0C5FC", //     var(--triplex-next-ColorIris-90)
         },
         95: {
-            value: "#CAFCE9", //     var(--triplex-next-ColorInfographicAloe-95)
+            value: "#E2DAFE", //     var(--triplex-next-ColorIris-95)
         },
         100: {
-            value: "#E4FDF4", //     var(--triplex-next-ColorInfographicAloe-100)
+            value: "#EFEBFE", //     var(--triplex-next-ColorIris-100)
         },
     },
-    ColorInfographicAster: {
+    ColorLavender: {
         0: {
-            value: "#002F65", //     var(--triplex-next-ColorInfographicAster-0)
+            value: "#3F1352", //     var(--triplex-next-ColorLavender-0)
         },
         5: {
-            value: "#07397D", //     var(--triplex-next-ColorInfographicAster-5)
+            value: "#53186C", //     var(--triplex-next-ColorLavender-5)
         },
         10: {
-            value: "#11479D", //     var(--triplex-next-ColorInfographicAster-10)
+            value: "#601B7D", //     var(--triplex-next-ColorLavender-10)
         },
         20: {
-            value: "#085EBA", //     var(--triplex-next-ColorInfographicAster-20)
+            value: "#701E93", //     var(--triplex-next-ColorLavender-20)
         },
         30: {
-            value: "#086FD0", //     var(--triplex-next-ColorInfographicAster-30)
+            value: "#8923B5", //     var(--triplex-next-ColorLavender-30)
         },
         40: {
-            value: "#1486DB", //     var(--triplex-next-ColorInfographicAster-40)
+            value: "#9F26D7", //     var(--triplex-next-ColorLavender-40)
         },
         50: {
-            value: "#339FF1", //     var(--triplex-next-ColorInfographicAster-50)
+            value: "#B144E0", //     var(--triplex-next-ColorLavender-50)
         },
         60: {
-            value: "#56B0F4", //     var(--triplex-next-ColorInfographicAster-60)
+            value: "#BF63E7", //     var(--triplex-next-ColorLavender-60)
         },
         70: {
-            value: "#72C1FB", //     var(--triplex-next-ColorInfographicAster-70)
+            value: "#CB7DF0", //     var(--triplex-next-ColorLavender-70)
         },
         80: {
-            value: "#92D0FE", //     var(--triplex-next-ColorInfographicAster-80)
+            value: "#D79AF6", //     var(--triplex-next-ColorLavender-80)
         },
         90: {
-            value: "#B4E0FF", //     var(--triplex-next-ColorInfographicAster-90)
+            value: "#E3B8FB", //     var(--triplex-next-ColorLavender-90)
         },
         95: {
-            value: "#D0ECFF", //     var(--triplex-next-ColorInfographicAster-95)
+            value: "#F0D8FE", //     var(--triplex-next-ColorLavender-95)
         },
         100: {
-            value: "#E4F4FE", //     var(--triplex-next-ColorInfographicAster-100)
+            value: "#F6EAFD", //     var(--triplex-next-ColorLavender-100)
         },
     },
-    ColorInfographicGerbera: {
+    ColorLilac: {
         0: {
-            value: "#AB3900", //     var(--triplex-next-ColorInfographicGerbera-0)
+            value: "#521346", //     var(--triplex-next-ColorLilac-0)
         },
         5: {
-            value: "#BF4300", //     var(--triplex-next-ColorInfographicGerbera-5)
+            value: "#621654", //     var(--triplex-next-ColorLilac-5)
         },
         10: {
-            value: "#D75100", //     var(--triplex-next-ColorInfographicGerbera-10)
+            value: "#721961", //     var(--triplex-next-ColorLilac-10)
         },
         20: {
-            value: "#ED6002", //     var(--triplex-next-ColorInfographicGerbera-20)
+            value: "#8A1973", //     var(--triplex-next-ColorLilac-20)
         },
         30: {
-            value: "#F96A0B", //     var(--triplex-next-ColorInfographicGerbera-30)
+            value: "#A4238B", //     var(--triplex-next-ColorLilac-30)
         },
         40: {
-            value: "#FA7319", //     var(--triplex-next-ColorInfographicGerbera-40)
+            value: "#BD2EA0", //     var(--triplex-next-ColorLilac-40)
         },
         50: {
-            value: "#FD8230", //     var(--triplex-next-ColorInfographicGerbera-50)
+            value: "#D544B8", //     var(--triplex-next-ColorLilac-50)
         },
         60: {
-            value: "#FF934B", //     var(--triplex-next-ColorInfographicGerbera-60)
+            value: "#E565CC", //     var(--triplex-next-ColorLilac-60)
         },
         70: {
-            value: "#FFAA6E", //     var(--triplex-next-ColorInfographicGerbera-70)
+            value: "#EE7FD8", //     var(--triplex-next-ColorLilac-70)
         },
         80: {
-            value: "#FFC194", //     var(--triplex-next-ColorInfographicGerbera-80)
+            value: "#F69AE4", //     var(--triplex-next-ColorLilac-80)
         },
         90: {
-            value: "#FFD8BD", //     var(--triplex-next-ColorInfographicGerbera-90)
+            value: "#FBB8EE", //     var(--triplex-next-ColorLilac-90)
         },
         95: {
-            value: "#FFE5D3", //     var(--triplex-next-ColorInfographicGerbera-95)
+            value: "#FDD2F4", //     var(--triplex-next-ColorLilac-95)
         },
         100: {
-            value: "#FEF0E6", //     var(--triplex-next-ColorInfographicGerbera-100)
+            value: "#FDE6F9", //     var(--triplex-next-ColorLilac-100)
         },
     },
-    ColorInfographicIris: {
+    ColorMimosa: {
         0: {
-            value: "#2A1A70", //     var(--triplex-next-ColorInfographicIris-0)
+            value: "#B57500", //     var(--triplex-next-ColorMimosa-0)
         },
         5: {
-            value: "#39238E", //     var(--triplex-next-ColorInfographicIris-5)
+            value: "#C68300", //     var(--triplex-next-ColorMimosa-5)
         },
         10: {
-            value: "#422BA2", //     var(--triplex-next-ColorInfographicIris-10)
+            value: "#D49000", //     var(--triplex-next-ColorMimosa-10)
         },
         20: {
-            value: "#5338C2", //     var(--triplex-next-ColorInfographicIris-20)
+            value: "#E6A100", //     var(--triplex-next-ColorMimosa-20)
         },
         30: {
-            value: "#6246D9", //     var(--triplex-next-ColorInfographicIris-30)
+            value: "#F4B406", //     var(--triplex-next-ColorMimosa-30)
         },
         40: {
-            value: "#6E52E0", //     var(--triplex-next-ColorInfographicIris-40)
+            value: "#FAC219", //     var(--triplex-next-ColorMimosa-40)
         },
         50: {
-            value: "#7E66E6", //     var(--triplex-next-ColorInfographicIris-50)
+            value: "#FDCA30", //     var(--triplex-next-ColorMimosa-50)
         },
         60: {
-            value: "#917AEB", //     var(--triplex-next-ColorInfographicIris-60)
+            value: "#FFD24B", //     var(--triplex-next-ColorMimosa-60)
         },
         70: {
-            value: "#A591F2", //     var(--triplex-next-ColorInfographicIris-70)
+            value: "#FFDD6E", //     var(--triplex-next-ColorMimosa-70)
         },
         80: {
-            value: "#BAABF7", //     var(--triplex-next-ColorInfographicIris-80)
+            value: "#FFE694", //     var(--triplex-next-ColorMimosa-80)
         },
         90: {
-            value: "#D0C5FC", //     var(--triplex-next-ColorInfographicIris-90)
+            value: "#FFEFBD", //     var(--triplex-next-ColorMimosa-90)
         },
         95: {
-            value: "#E2DAFE", //     var(--triplex-next-ColorInfographicIris-95)
+            value: "#FFF5D6", //     var(--triplex-next-ColorMimosa-95)
         },
         100: {
-            value: "#EFEBFE", //     var(--triplex-next-ColorInfographicIris-100)
+            value: "#FEF8E4", //     var(--triplex-next-ColorMimosa-100)
         },
     },
-    ColorInfographicLavender: {
+    ColorNeutral: {
         0: {
-            value: "#3F1352", //     var(--triplex-next-ColorInfographicLavender-0)
-        },
-        5: {
-            value: "#53186C", //     var(--triplex-next-ColorInfographicLavender-5)
+            value: "#CBCFD7", //     var(--triplex-next-ColorNeutral-0)
         },
         10: {
-            value: "#601B7D", //     var(--triplex-next-ColorInfographicLavender-10)
+            value: "#D1D4DC", //     var(--triplex-next-ColorNeutral-10)
         },
         20: {
-            value: "#701E93", //     var(--triplex-next-ColorInfographicLavender-20)
+            value: "#D6D9E0", //     var(--triplex-next-ColorNeutral-20)
         },
         30: {
-            value: "#8923B5", //     var(--triplex-next-ColorInfographicLavender-30)
+            value: "#DCDFE4", //     var(--triplex-next-ColorNeutral-30)
         },
         40: {
-            value: "#9F26D7", //     var(--triplex-next-ColorInfographicLavender-40)
+            value: "#DFE2E7", //     var(--triplex-next-ColorNeutral-40)
         },
         50: {
-            value: "#B144E0", //     var(--triplex-next-ColorInfographicLavender-50)
+            value: "#E3E6EA", //     var(--triplex-next-ColorNeutral-50)
         },
         60: {
-            value: "#BF63E7", //     var(--triplex-next-ColorInfographicLavender-60)
+            value: "#E7E9EE", //     var(--triplex-next-ColorNeutral-60)
         },
         70: {
-            value: "#CB7DF0", //     var(--triplex-next-ColorInfographicLavender-70)
+            value: "#EAEDF1", //     var(--triplex-next-ColorNeutral-70)
         },
         80: {
-            value: "#D79AF6", //     var(--triplex-next-ColorInfographicLavender-80)
+            value: "#EEF0F4", //     var(--triplex-next-ColorNeutral-80)
         },
         90: {
-            value: "#E3B8FB", //     var(--triplex-next-ColorInfographicLavender-90)
-        },
-        95: {
-            value: "#F0D8FE", //     var(--triplex-next-ColorInfographicLavender-95)
+            value: "#F2F4F7", //     var(--triplex-next-ColorNeutral-90)
         },
         100: {
-            value: "#F6EAFD", //     var(--triplex-next-ColorInfographicLavender-100)
-        },
-    },
-    ColorInfographicLilac: {
-        0: {
-            value: "#521346", //     var(--triplex-next-ColorInfographicLilac-0)
-        },
-        5: {
-            value: "#621654", //     var(--triplex-next-ColorInfographicLilac-5)
-        },
-        10: {
-            value: "#721961", //     var(--triplex-next-ColorInfographicLilac-10)
-        },
-        20: {
-            value: "#8A1973", //     var(--triplex-next-ColorInfographicLilac-20)
-        },
-        30: {
-            value: "#A4238B", //     var(--triplex-next-ColorInfographicLilac-30)
-        },
-        40: {
-            value: "#BD2EA0", //     var(--triplex-next-ColorInfographicLilac-40)
-        },
-        50: {
-            value: "#D544B8", //     var(--triplex-next-ColorInfographicLilac-50)
-        },
-        60: {
-            value: "#E565CC", //     var(--triplex-next-ColorInfographicLilac-60)
-        },
-        70: {
-            value: "#EE7FD8", //     var(--triplex-next-ColorInfographicLilac-70)
-        },
-        80: {
-            value: "#F69AE4", //     var(--triplex-next-ColorInfographicLilac-80)
-        },
-        90: {
-            value: "#FBB8EE", //     var(--triplex-next-ColorInfographicLilac-90)
-        },
-        95: {
-            value: "#FDD2F4", //     var(--triplex-next-ColorInfographicLilac-95)
-        },
-        100: {
-            value: "#FDE6F9", //     var(--triplex-next-ColorInfographicLilac-100)
-        },
-    },
-    ColorInfographicMimosa: {
-        0: {
-            value: "#B57500", //     var(--triplex-next-ColorInfographicMimosa-0)
-        },
-        5: {
-            value: "#C68300", //     var(--triplex-next-ColorInfographicMimosa-5)
-        },
-        10: {
-            value: "#D49000", //     var(--triplex-next-ColorInfographicMimosa-10)
-        },
-        20: {
-            value: "#E6A100", //     var(--triplex-next-ColorInfographicMimosa-20)
-        },
-        30: {
-            value: "#F4B406", //     var(--triplex-next-ColorInfographicMimosa-30)
-        },
-        40: {
-            value: "#FAC219", //     var(--triplex-next-ColorInfographicMimosa-40)
-        },
-        50: {
-            value: "#FDCA30", //     var(--triplex-next-ColorInfographicMimosa-50)
-        },
-        60: {
-            value: "#FFD24B", //     var(--triplex-next-ColorInfographicMimosa-60)
-        },
-        70: {
-            value: "#FFDD6E", //     var(--triplex-next-ColorInfographicMimosa-70)
-        },
-        80: {
-            value: "#FFE694", //     var(--triplex-next-ColorInfographicMimosa-80)
-        },
-        90: {
-            value: "#FFEFBD", //     var(--triplex-next-ColorInfographicMimosa-90)
-        },
-        95: {
-            value: "#FFF5D6", //     var(--triplex-next-ColorInfographicMimosa-95)
-        },
-        100: {
-            value: "#FEF8E4", //     var(--triplex-next-ColorInfographicMimosa-100)
-        },
-    },
-    ColorInfographicSage: {
-        0: {
-            value: "#023C46", //     var(--triplex-next-ColorInfographicSage-0)
-        },
-        5: {
-            value: "#034853", //     var(--triplex-next-ColorInfographicSage-5)
-        },
-        10: {
-            value: "#035A67", //     var(--triplex-next-ColorInfographicSage-10)
-        },
-        20: {
-            value: "#077382", //     var(--triplex-next-ColorInfographicSage-20)
-        },
-        30: {
-            value: "#118C9B", //     var(--triplex-next-ColorInfographicSage-30)
-        },
-        40: {
-            value: "#0AA3B0", //     var(--triplex-next-ColorInfographicSage-40)
-        },
-        50: {
-            value: "#1CBBC4", //     var(--triplex-next-ColorInfographicSage-50)
-        },
-        60: {
-            value: "#36CCD2", //     var(--triplex-next-ColorInfographicSage-60)
-        },
-        70: {
-            value: "#64DDE2", //     var(--triplex-next-ColorInfographicSage-70)
-        },
-        80: {
-            value: "#84EBEE", //     var(--triplex-next-ColorInfographicSage-80)
-        },
-        90: {
-            value: "#ACF4F6", //     var(--triplex-next-ColorInfographicSage-90)
-        },
-        95: {
-            value: "#C6F8F9", //     var(--triplex-next-ColorInfographicSage-95)
-        },
-        100: {
-            value: "#DEFBFC", //     var(--triplex-next-ColorInfographicSage-100)
-        },
-    },
-    ColorInfographicRose: {
-        0: {
-            value: "#6B0012", //     var(--triplex-next-ColorInfographicRose-0)
-        },
-        5: {
-            value: "#7C0011", //     var(--triplex-next-ColorInfographicRose-5)
-        },
-        10: {
-            value: "#8D0114", //     var(--triplex-next-ColorInfographicRose-10)
-        },
-        20: {
-            value: "#A8051E", //     var(--triplex-next-ColorInfographicRose-20)
-        },
-        30: {
-            value: "#C01630", //     var(--triplex-next-ColorInfographicRose-30)
-        },
-        40: {
-            value: "#D22942", //     var(--triplex-next-ColorInfographicRose-40)
-        },
-        50: {
-            value: "#E3405B", //     var(--triplex-next-ColorInfographicRose-50)
-        },
-        60: {
-            value: "#EB5F76", //     var(--triplex-next-ColorInfographicRose-60)
-        },
-        70: {
-            value: "#F17C90", //     var(--triplex-next-ColorInfographicRose-70)
-        },
-        80: {
-            value: "#F89BAB", //     var(--triplex-next-ColorInfographicRose-80)
-        },
-        90: {
-            value: "#FCB7C3", //     var(--triplex-next-ColorInfographicRose-90)
-        },
-        95: {
-            value: "#FED1D8", //     var(--triplex-next-ColorInfographicRose-95)
-        },
-        100: {
-            value: "#FDE7EA", //     var(--triplex-next-ColorInfographicRose-100)
+            value: "#FFFFFF", //     var(--triplex-next-ColorNeutral-100)
         },
     },
     ColorNeutralAlpha: {
@@ -584,39 +537,86 @@ export const DesignTokensCore: TDesignTokensCore = {
             value: "rgba(255, 255, 255, .05)", //     var(--triplex-next-ColorNeutralAlpha-100)
         },
     },
-    ColorNeutral: {
+    ColorRose: {
         0: {
-            value: "#CBCFD7", //     var(--triplex-next-ColorNeutral-0)
+            value: "#6B0012", //     var(--triplex-next-ColorRose-0)
+        },
+        5: {
+            value: "#7C0011", //     var(--triplex-next-ColorRose-5)
         },
         10: {
-            value: "#D1D4DC", //     var(--triplex-next-ColorNeutral-10)
+            value: "#8D0114", //     var(--triplex-next-ColorRose-10)
         },
         20: {
-            value: "#D6D9E0", //     var(--triplex-next-ColorNeutral-20)
+            value: "#A8051E", //     var(--triplex-next-ColorRose-20)
         },
         30: {
-            value: "#DCDFE4", //     var(--triplex-next-ColorNeutral-30)
+            value: "#C01630", //     var(--triplex-next-ColorRose-30)
         },
         40: {
-            value: "#DFE2E7", //     var(--triplex-next-ColorNeutral-40)
+            value: "#D22942", //     var(--triplex-next-ColorRose-40)
         },
         50: {
-            value: "#E3E6EA", //     var(--triplex-next-ColorNeutral-50)
+            value: "#E3405B", //     var(--triplex-next-ColorRose-50)
         },
         60: {
-            value: "#E7E9EE", //     var(--triplex-next-ColorNeutral-60)
+            value: "#EB5F76", //     var(--triplex-next-ColorRose-60)
         },
         70: {
-            value: "#EAEDF1", //     var(--triplex-next-ColorNeutral-70)
+            value: "#F17C90", //     var(--triplex-next-ColorRose-70)
         },
         80: {
-            value: "#EEF0F4", //     var(--triplex-next-ColorNeutral-80)
+            value: "#F89BAB", //     var(--triplex-next-ColorRose-80)
         },
         90: {
-            value: "#F2F4F7", //     var(--triplex-next-ColorNeutral-90)
+            value: "#FCB7C3", //     var(--triplex-next-ColorRose-90)
+        },
+        95: {
+            value: "#FED1D8", //     var(--triplex-next-ColorRose-95)
         },
         100: {
-            value: "#FFFFFF", //     var(--triplex-next-ColorNeutral-100)
+            value: "#FDE7EA", //     var(--triplex-next-ColorRose-100)
+        },
+    },
+    ColorSage: {
+        0: {
+            value: "#023C46", //     var(--triplex-next-ColorSage-0)
+        },
+        5: {
+            value: "#034853", //     var(--triplex-next-ColorSage-5)
+        },
+        10: {
+            value: "#035A67", //     var(--triplex-next-ColorSage-10)
+        },
+        20: {
+            value: "#077382", //     var(--triplex-next-ColorSage-20)
+        },
+        30: {
+            value: "#118C9B", //     var(--triplex-next-ColorSage-30)
+        },
+        40: {
+            value: "#0AA3B0", //     var(--triplex-next-ColorSage-40)
+        },
+        50: {
+            value: "#1CBBC4", //     var(--triplex-next-ColorSage-50)
+        },
+        60: {
+            value: "#36CCD2", //     var(--triplex-next-ColorSage-60)
+        },
+        70: {
+            value: "#64DDE2", //     var(--triplex-next-ColorSage-70)
+        },
+        80: {
+            value: "#84EBEE", //     var(--triplex-next-ColorSage-80)
+        },
+        90: {
+            value: "#ACF4F6", //     var(--triplex-next-ColorSage-90)
+        },
+        95: {
+            value: "#C6F8F9", //     var(--triplex-next-ColorSage-95)
+        },
+        100: {
+            value: "#DEFBFC", //     var(--triplex-next-ColorSage-100)
         },
     },
     ColorSuccess: {
@@ -727,29 +727,6 @@ export const DesignTokensCore: TDesignTokensCore = {
             value: "#FFF4DB", //     var(--triplex-next-ColorWarning-100)
         },
     },
-    Shadow: {
-        "01": {
-            value: "0px 0px 10px rgba(0, 0, 0, 0.1)", //     var(--triplex-next-Shadow-01)
-        },
-        "02": {
-            value: "0px 2px 10px rgba(31, 31, 34, 0.09)", //     var(--triplex-next-Shadow-02)
-        },
-        "03": {
-            value: "0px 2px 12px rgba(31, 31, 34, 0.12)", //     var(--triplex-next-Shadow-03)
-        },
-        "04": {
-            value: "0px 2px 9px rgba(31, 31, 34, 0.15)", //     var(--triplex-next-Shadow-04)
-        },
-        "05": {
-            value: "0px -2px 9px rgba(31, 31, 34, 0.15)", //     var(--triplex-next-Shadow-05)
-        },
-        "06": {
-            value: "0px 4px 12px rgba(31, 31, 34, 0.16)", //     var(--triplex-next-Shadow-06)
-        },
-        "07": {
-            value: "0px 2px 7px rgba(31, 31, 34, 0.25)", //     var(--triplex-next-Shadow-07)
-        },
-    },
     DarkShadow: {
         "01": {
             value: "0px 0px 10px rgba(0, 0, 0, 0.1)", //     var(--triplex-next-DarkShadow-01)
@@ -771,6 +748,29 @@ export const DesignTokensCore: TDesignTokensCore = {
         },
         "07": {
             value: "0px 2px 7px rgba(0, 0, 0, 0.25)", //     var(--triplex-next-DarkShadow-07)
+        },
+    },
+    Shadow: {
+        "01": {
+            value: "0px 0px 10px rgba(0, 0, 0, 0.1)", //     var(--triplex-next-Shadow-01)
+        },
+        "02": {
+            value: "0px 2px 10px rgba(31, 31, 34, 0.09)", //     var(--triplex-next-Shadow-02)
+        },
+        "03": {
+            value: "0px 2px 12px rgba(31, 31, 34, 0.12)", //     var(--triplex-next-Shadow-03)
+        },
+        "04": {
+            value: "0px 2px 9px rgba(31, 31, 34, 0.15)", //     var(--triplex-next-Shadow-04)
+        },
+        "05": {
+            value: "0px -2px 9px rgba(31, 31, 34, 0.15)", //     var(--triplex-next-Shadow-05)
+        },
+        "06": {
+            value: "0px 4px 12px rgba(31, 31, 34, 0.16)", //     var(--triplex-next-Shadow-06)
+        },
+        "07": {
+            value: "0px 2px 7px rgba(31, 31, 34, 0.25)", //     var(--triplex-next-Shadow-07)
         },
     },
 };

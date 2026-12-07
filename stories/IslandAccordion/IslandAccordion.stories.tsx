@@ -86,17 +86,18 @@ const meta = {
 export default meta;
 
 const PlaygroundAccordion = (args: IIslandAccordionPlaygroundProps) => {
-    const [isVisible, setIsVisible] = React.useState(true);
+    const settings = [args.disabled, args.removable, args.size, args.status, args.title, args.type];
+    const [settingsWhenRemoved, setSettingsWhenRemoved] = React.useState<typeof settings>();
 
-    React.useEffect(() => {
-        setIsVisible(true);
-    }, [args.disabled, args.removable, args.size, args.status, args.title, args.type]);
+    if (settingsWhenRemoved?.some((value, index) => !Object.is(value, settings[index]))) {
+        setSettingsWhenRemoved(undefined);
+    }
 
-    const handleRemove = () => setIsVisible(false);
+    const handleRemove = () => setSettingsWhenRemoved(settings);
 
     return (
         <IslandAccordion size={args.size} type={args.type}>
-            {isVisible && (
+            {settingsWhenRemoved === undefined && (
                 <IslandAccordion.Item
                     id="island-accordion-item-playground"
                     num={1}
@@ -190,11 +191,10 @@ export const Playground: StoryObj<IIslandAccordionPlaygroundProps> = {
 };
 
 export const Default: StoryObj<typeof IslandAccordion> = {
-    name: "Default",
     render: DefaultExample,
     parameters: {
+        controls: { disable: true },
         docs: {
-            controls: { disable: true },
             source: {
                 code: DefaultExampleSource,
                 language: "tsx",
@@ -204,11 +204,10 @@ export const Default: StoryObj<typeof IslandAccordion> = {
 };
 
 export const Sizes: StoryObj<typeof IslandAccordion> = {
-    name: "Sizes",
     render: SizesExample,
     parameters: {
+        controls: { disable: true },
         docs: {
-            controls: { disable: true },
             source: {
                 code: SizesExampleSource,
                 language: "tsx",
@@ -218,11 +217,10 @@ export const Sizes: StoryObj<typeof IslandAccordion> = {
 };
 
 export const Disabled: StoryObj<typeof IslandAccordion> = {
-    name: "Disabled",
     render: DisabledExample,
     parameters: {
+        controls: { disable: true },
         docs: {
-            controls: { disable: true },
             source: {
                 code: DisabledExampleSource,
                 language: "tsx",
@@ -232,11 +230,10 @@ export const Disabled: StoryObj<typeof IslandAccordion> = {
 };
 
 export const Removable: StoryObj<typeof IslandAccordion> = {
-    name: "Removable",
     render: RemovableExample,
     parameters: {
+        controls: { disable: true },
         docs: {
-            controls: { disable: true },
             source: {
                 code: RemovableExampleSource,
                 language: "tsx",
@@ -246,11 +243,10 @@ export const Removable: StoryObj<typeof IslandAccordion> = {
 };
 
 export const WithStatus: StoryObj<typeof IslandAccordion> = {
-    name: "WithStatus",
     render: WithStatusExample,
     parameters: {
+        controls: { disable: true },
         docs: {
-            controls: { disable: true },
             source: {
                 code: WithStatusExampleSource,
                 language: "tsx",
@@ -260,12 +256,11 @@ export const WithStatus: StoryObj<typeof IslandAccordion> = {
 };
 
 export const WithStepHint: StoryObj<typeof IslandAccordion> = {
-    name: "WithStepHint",
     render: WithStepHintExample,
     parameters: {
         testRunner: { skip: true },
+        controls: { disable: true },
         docs: {
-            controls: { disable: true },
             source: {
                 code: WithStepHintExampleSource,
                 language: "tsx",
@@ -275,12 +270,11 @@ export const WithStepHint: StoryObj<typeof IslandAccordion> = {
 };
 
 export const OnlyOneOpenAtATime: StoryObj<typeof IslandAccordion> = {
-    name: "OnlyOneOpenAtATime",
     render: OnlyOneOpenAtATimeExample,
     parameters: {
         testRunner: { skip: true },
+        controls: { disable: true },
         docs: {
-            controls: { disable: true },
             source: {
                 code: OnlyOneOpenAtATimeExampleSource,
                 language: "tsx",

@@ -2,13 +2,15 @@ import React from "react";
 import clsx from "clsx";
 import { ErrorStsIcon84 } from "@sberbusiness/icons-next";
 import { ESmartSpotAnimation, SmartSpot } from "@sberbusiness/triplex-next";
+import {
+    DEFAULT_BLUR,
+    DEFAULT_BREATHING_DURATION,
+    DEFAULT_BREATHING_SCALE,
+    SPOTS,
+    type ISpotBreathingStyle,
+} from "./spots";
 import styles from "./ExampleSandbox.module.less";
 import spotStyles from "./Spots.module.less";
-
-const SPOTS = [spotStyles.firstSpot, spotStyles.secondSpot, spotStyles.thirdSpot];
-const DEFAULT_MOVEMENT_DURATION = 13000;
-const DEFAULT_BREATHING_DURATION = 10000;
-const DEFAULT_BREATHING_SCALE = 10;
 
 interface ISpotOffset {
     x: number;
@@ -23,14 +25,10 @@ interface ISpotDrag {
     offset: ISpotOffset;
 }
 
-interface ISpotStyle extends React.CSSProperties {
-    "--smart-spot-example-shift-x": string;
-    "--smart-spot-example-shift-y": string;
-    "--smart-spot-example-rotation": string;
-    "--smart-spot-example-breathing-amplitude": number;
-}
-
-const INITIAL_OFFSET: ISpotOffset = { x: 0, y: 0, rotation: 0 };
+const INITIAL_OFFSETS = Object.fromEntries(
+    SPOTS.map(({ className, rotation }) => [className, { x: 0, y: 0, rotation }]),
+);
+const INITIAL_MOVEMENT_DURATIONS = Object.fromEntries(SPOTS.map(({ className, duration }) => [className, duration]));
 
 const readSpotFrames = (spot: Element) => {
     const effect = spot.getAnimations()[0]?.effect;
@@ -50,16 +48,11 @@ const readSpotFrames = (spot: Element) => {
 };
 
 export const ExampleSandbox = () => {
-    const [blur, setBlur] = React.useState(60);
-    const [movementDurations, setMovementDurations] = React.useState<Partial<Record<string, number>>>({
-        [spotStyles.firstSpot]: 10000,
-        [spotStyles.secondSpot]: 13500,
-    });
+    const [blur, setBlur] = React.useState(DEFAULT_BLUR);
+    const [movementDurations, setMovementDurations] = React.useState(INITIAL_MOVEMENT_DURATIONS);
     const [breathingDurations, setBreathingDurations] = React.useState<Partial<Record<string, number>>>({});
-    const [breathingScales, setBreathingScales] = React.useState<Partial<Record<string, number>>>({
-        [spotStyles.secondSpot]: 1,
-    });
-    const [offsets, setOffsets] = React.useState<Partial<Record<string, ISpotOffset>>>({});
+    const [breathingScales, setBreathingScales] = React.useState<Partial<Record<string, number>>>({});
+    const [offsets, setOffsets] = React.useState(INITIAL_OFFSETS);
     const [draggedSpot, setDraggedSpot] = React.useState<string>();
     const [spotFrames, setSpotFrames] = React.useState<ReturnType<typeof readSpotFrames>[]>([]);
     const dragRef = React.useRef<ISpotDrag | null>(null);
@@ -85,7 +78,8 @@ export const ExampleSandbox = () => {
             return [];
         }
 
-        const { x, y, rotation } = offsets[SPOTS[index]] ?? INITIAL_OFFSET;
+        const { className } = SPOTS[index];
+        const { x, y, rotation } = offsets[className];
         const shiftedFrames = frames.map((frame) => ({
             ...frame,
             left: Number((frame.left + x).toFixed(2)),
@@ -93,7 +87,7 @@ export const ExampleSandbox = () => {
             rotation: Number((frame.rotation + rotation).toFixed(2)),
         }));
 
-        const duration = movementDurations[SPOTS[index]] ?? DEFAULT_MOVEMENT_DURATION;
+        const duration = movementDurations[className];
         return [{ number: index + 1, frames: shiftedFrames, duration }];
     });
 
@@ -107,7 +101,7 @@ export const ExampleSandbox = () => {
             pointerId: event.pointerId,
             startX: event.clientX,
             startY: event.clientY,
-            offset: offsets[spot] ?? INITIAL_OFFSET,
+            offset: offsets[spot],
         };
         setDraggedSpot(spot);
     };
@@ -122,7 +116,7 @@ export const ExampleSandbox = () => {
             x: drag.offset.x + event.clientX - drag.startX,
             y: drag.offset.y + event.clientY - drag.startY,
         };
-        setOffsets((current) => ({ ...current, [spot]: { ...(current[spot] ?? INITIAL_OFFSET), ...offset } }));
+        setOffsets((current) => ({ ...current, [spot]: { ...current[spot], ...offset } }));
     };
 
     const handlePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -133,7 +127,7 @@ export const ExampleSandbox = () => {
     };
 
     const changeRotation = (spot: string, rotation: number) => {
-        setOffsets((current) => ({ ...current, [spot]: { ...(current[spot] ?? INITIAL_OFFSET), rotation } }));
+        setOffsets((current) => ({ ...current, [spot]: { ...current[spot], rotation } }));
     };
 
     const controls = [
@@ -142,7 +136,7 @@ export const ExampleSandbox = () => {
             min: -180,
             max: 180,
             step: 1,
-            getValue: (spot: string) => offsets[spot]?.rotation ?? 0,
+            getValue: (spot: string) => offsets[spot].rotation,
             format: (value: number) => `${value}°`,
             change: changeRotation,
         },
@@ -151,7 +145,7 @@ export const ExampleSandbox = () => {
             min: 1000,
             max: 20000,
             step: 500,
-            getValue: (spot: string) => movementDurations[spot] ?? DEFAULT_MOVEMENT_DURATION,
+            getValue: (spot: string) => movementDurations[spot],
             format: (value: number) => `${value} мс`,
             change: (spot: string, value: number) => setMovementDurations((current) => ({ ...current, [spot]: value })),
         },
@@ -190,22 +184,18 @@ export const ExampleSandbox = () => {
                     onChange={(event) => setBlur(event.currentTarget.valueAsNumber)}
                 />
             </label>
-            <button type="button" onClick={() => setOffsets({})}>
+            <button type="button" onClick={() => setOffsets(INITIAL_OFFSETS)}>
                 Сбросить положение и поворот
             </button>
             <div className={styles.layout}>
                 <div className={styles.preview}>
                     <div className={clsx(spotStyles.spotContainer, styles.sandboxContainer)} ref={containerRef}>
-                        {SPOTS.map((spot) => {
-                            const { x, y, rotation } = offsets[spot] ?? INITIAL_OFFSET;
-                            const movementDuration = movementDurations[spot] ?? DEFAULT_MOVEMENT_DURATION;
+                        {SPOTS.map(({ className: spot }) => {
+                            const { x, y, rotation } = offsets[spot];
                             const breathingDuration = breathingDurations[spot] ?? DEFAULT_BREATHING_DURATION;
                             const breathingScale = breathingScales[spot] ?? DEFAULT_BREATHING_SCALE;
-                            const style: ISpotStyle = {
-                                animationDuration: `${movementDuration}ms`,
-                                "--smart-spot-example-shift-x": `${x}px`,
-                                "--smart-spot-example-shift-y": `${y}px`,
-                                "--smart-spot-example-rotation": `${rotation}deg`,
+                            const breathingStyle: ISpotBreathingStyle = {
+                                animationDuration: `${breathingDuration}ms`,
                                 "--smart-spot-example-breathing-amplitude": breathingScale / 100,
                             };
 
@@ -213,7 +203,11 @@ export const ExampleSandbox = () => {
                                 <div
                                     key={spot}
                                     className={clsx(spot, styles.interactiveSpot)}
-                                    style={style}
+                                    style={{
+                                        animationDuration: `${movementDurations[spot]}ms`,
+                                        translate: `${x}px ${y}px`,
+                                        transform: `rotate(${rotation}deg)`,
+                                    }}
                                     data-dragging={draggedSpot === spot || undefined}
                                     onPointerDown={(event) => handlePointerDown(event, spot)}
                                     onPointerMove={(event) => handlePointerMove(event, spot)}
@@ -224,8 +218,8 @@ export const ExampleSandbox = () => {
                                     <SmartSpot
                                         animation={ESmartSpotAnimation.NONE}
                                         blur={blur}
-                                        className={clsx(spotStyles.figure, styles.breathingFigure)}
-                                        style={{ animationDuration: `${breathingDuration}ms` }}
+                                        className={clsx(spotStyles.figure, styles.gradientFigure)}
+                                        style={breathingStyle}
                                     />
                                 </div>
                             );
@@ -236,7 +230,7 @@ export const ExampleSandbox = () => {
                         {controls.map(({ title, min, max, step, getValue, format, change }) => (
                             <fieldset key={title} className={styles.controlGroup}>
                                 <legend>{title}</legend>
-                                {SPOTS.map((spot, index) => {
+                                {SPOTS.map(({ className: spot }, index) => {
                                     const value = getValue(spot);
                                     return (
                                         <label key={spot}>

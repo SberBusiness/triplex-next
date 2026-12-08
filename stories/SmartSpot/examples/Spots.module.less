@@ -3,9 +3,6 @@
 }
 
 .spotContainer {
-    --smart-spot-example-gradient-start: var(--triplex-next-ColorWarning-50);
-    --smart-spot-example-gradient-end: color-mix(in srgb, var(--triplex-next-ColorError-70) 80%, transparent);
-
     width: 800px;
     height: 400px;
     overflow: hidden;
@@ -25,21 +22,16 @@
 .thirdSpot {
     position: absolute;
     border-radius: 50%;
-    animation-duration: 13000ms;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
 }
 
 .firstSpot {
     animation-name: moveFirstSmartSpot;
-    animation-duration: 10000ms;
 }
 
 .secondSpot {
-    --smart-spot-example-default-breathing-scale: 0.1;
-
     animation-name: moveSecondSmartSpot;
-    animation-duration: 13500ms;
 }
 
 .thirdSpot {
@@ -48,18 +40,17 @@
 
 .figure {
     height: 100%;
+    animation: breatheSmartSpot linear infinite;
+}
 
-    > div {
-        transform: scale(
-            calc(
-                1 + (var(--triplex-next-runtime-SmartSpot-Spot_Scale, 1) - 1) *
-                    var(--smart-spot-example-breathing-scale, var(--smart-spot-example-default-breathing-scale, 1))
-            )
-        );
+@keyframes breatheSmartSpot {
+    from,
+    to {
+        scale: calc(1 - var(--smart-spot-example-breathing-amplitude));
     }
 
-    > div > span {
-        background: radial-gradient(var(--smart-spot-example-gradient-start), var(--smart-spot-example-gradient-end));
+    50% {
+        scale: calc(1 + var(--smart-spot-example-breathing-amplitude));
     }
 }
 
@@ -90,24 +81,24 @@
 @keyframes moveSecondSmartSpot {
     from,
     to {
-        left: 20.6px;
-        bottom: 263.81px;
+        left: 71.89px;
+        bottom: 263.35px;
         width: 297px;
         height: 138px;
         rotate: 0deg;
     }
 
     33.333333% {
-        left: 80.6px;
-        bottom: 133.81px;
+        left: 131.89px;
+        bottom: 133.35px;
         width: 364px;
         height: 204px;
         rotate: 0deg;
     }
 
     66.666667% {
-        left: 134.6px;
-        bottom: 219.81px;
+        left: 185.89px;
+        bottom: 219.35px;
         width: 323px;
         height: 234px;
         rotate: 44deg;

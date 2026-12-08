@@ -13,8 +13,10 @@ import {
     AnimationsSource,
     ExampleRender,
     ExampleSource,
+    EXAMPLE_VARIANTS,
     ExampleSandboxRender,
     ExampleSandboxSource,
+    type IExampleArgs,
     type PlaygroundArgs,
 } from "./examples";
 
@@ -175,9 +177,18 @@ export const Animations: StoryObj<typeof SmartSpot> = {
     render: AnimationsRender,
 };
 
-export const Example: StoryObj<typeof SmartSpot> = {
+export const Example: StoryObj<IExampleArgs> = {
+    args: { color: "orange" },
+    argTypes: {
+        color: {
+            control: "select",
+            options: Object.keys(EXAMPLE_VARIANTS),
+            description: "Цвет трёх пятен и соответствующая иконка статуса.",
+            table: { category: "Settings" },
+        },
+    },
     parameters: {
-        controls: { disable: true },
+        controls: { include: ["color"] },
         docs: {
             source: {
                 code: ExampleSource,

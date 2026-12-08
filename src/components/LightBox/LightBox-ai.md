@@ -196,7 +196,7 @@ css-переменную `--lightBox-scroll-width`, которую вычита�
 - `TopOverlay` (`src/components/TopOverlay`) — верхняя панель, реэкспортируется как `LightBox.TopOverlay`
 - `Page` (`src/components/Page`) — рекомендуемая структура содержимого `LightBox.Content`
 - `ModalWindow` — альтернатива для компактных диалогов
-- `Overlay` (`src/components/Overlay`) — механика оверлея, на которой построен `LightBox.SideOverlay`: `ILightBoxSideOverlayProps` берёт `opened` / `onClose` из `IOverlayBaseProps`, подложку рисует `OverlayMask`
+- `Overlay` (`src/components/Overlay`) — части оверлея, используемые в `LightBox.SideOverlay`: `ILightBoxSideOverlayProps` берёт `opened` / `onClose` / `onOpen` из `IOverlayBaseProps`, подложку рисует `OverlayMask`
 - `Portal` (`src/components/Portal`) — рендер содержимого в отдельный узел вне текущего DOM-поддерева
 - `LoaderScreen` (`src/components/LoaderScreen`) — экран загрузки боковой панели, настраивается через `loaderScreenProps`
 - `Button` (`src/components/Button`) — на нём построены кнопки управления: `LightBox.Controls` (закрытие и стрелки через общий `LightBoxArrow`) и кнопки закрытия `LightBox.SideOverlay`
@@ -247,3 +247,5 @@ css-переменную `--lightBox-scroll-width`, которую вычита�
 | 2026-11-23 | Добавлены скриншотные истории открытого SideOverlay на XL для SM/MD/LG/XL и на XS для MD. |
 | 2026-11-24 | В мобильном SideOverlay сброшен верхний отступ HeaderTitleControls; верхний padding Page — 16px, кнопка закрытия располагается на 12px ниже верха острова заголовка (28px от верха панели). |
 | 2026-11-25 | На экранах до 767px добавлен нижний отступ 8px у `LightBox.Controls`; минимальная высота 64px сохраняет отступ при наличии только кнопки закрытия. Описаны расчёт отступа контента и различие порогов адаптива |
+| 2026-12-08 | `LightBox.SideOverlay` выставляет `opening` / `closing` в том же рендере, что и смену `opened`: ловушка фокуса не активируется в начале открытия, а обёртка не скрывается в начале закрытия (TRIPLEX-1070). |
+| 2026-12-08 | AI-рефакторинг: из `LightBox.SideOverlay` убрана обёртка `OverlayBase`, подложка `OverlayMask` рендерится напрямую; публичный API и поведение не изменены (TRIPLEX-1070). |

@@ -134,6 +134,15 @@ describe("Puller", () => {
         expect(setOpened).not.toHaveBeenCalled();
     });
 
+    it("keeps the content mounted when closing starts", () => {
+        const { close } = renderPuller();
+        const content = screen.getByText("Puller content");
+
+        close();
+
+        expect(screen.getByText("Puller content")).toBe(content);
+    });
+
     it("marks the content as opening on the next tick until the opening transition on the backdrop ends", async () => {
         const ref = React.createRef<HTMLDivElement>();
         const { open } = renderPuller({ ref, opened: false });

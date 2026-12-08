@@ -188,6 +188,7 @@ export const Example: StoryObj<IExampleArgs> = {
         },
     },
     parameters: {
+        layout: "fullscreen",
         controls: { include: ["color"] },
         docs: {
             source: {

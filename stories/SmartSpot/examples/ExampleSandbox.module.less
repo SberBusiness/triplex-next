@@ -75,3 +75,18 @@
         animation-play-state: paused;
     }
 }
+
+.breathingFigure {
+    animation: breatheSmartSpot linear infinite;
+}
+
+@keyframes breatheSmartSpot {
+    from,
+    to {
+        transform: scale(calc(1 - var(--smart-spot-example-breathing-amplitude)));
+    }
+
+    50% {
+        transform: scale(calc(1 + var(--smart-spot-example-breathing-amplitude)));
+    }
+}

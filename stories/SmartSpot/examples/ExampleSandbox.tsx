@@ -27,7 +27,7 @@ interface ISpotStyle extends React.CSSProperties {
     "--smart-spot-example-shift-x": string;
     "--smart-spot-example-shift-y": string;
     "--smart-spot-example-rotation": string;
-    "--smart-spot-example-breathing-scale": number;
+    "--smart-spot-example-breathing-amplitude": number;
 }
 
 const INITIAL_OFFSET: ISpotOffset = { x: 0, y: 0, rotation: 0 };
@@ -53,6 +53,7 @@ export const ExampleSandbox = () => {
     const [blur, setBlur] = React.useState(60);
     const [movementDurations, setMovementDurations] = React.useState<Partial<Record<string, number>>>({
         [spotStyles.firstSpot]: 10000,
+        [spotStyles.secondSpot]: 13500,
     });
     const [breathingDurations, setBreathingDurations] = React.useState<Partial<Record<string, number>>>({});
     const [breathingScales, setBreathingScales] = React.useState<Partial<Record<string, number>>>({
@@ -72,13 +73,12 @@ export const ExampleSandbox = () => {
         return () => cancelAnimationFrame(frame);
     }, []);
 
-    React.useEffect(() => {
-        const elements = containerRef.current?.children;
-        SPOTS.forEach((spot, index) => {
-            const duration = movementDurations[spot] ?? DEFAULT_MOVEMENT_DURATION;
-            elements?.[index]?.getAnimations()[0]?.updatePlaybackRate(DEFAULT_MOVEMENT_DURATION / duration);
+    React.useLayoutEffect(() => {
+        // Движение и дыхание используют одну временную шкалу CSS-анимаций.
+        containerRef.current?.getAnimations({ subtree: true }).forEach((animation) => {
+            animation.currentTime = 0;
         });
-    }, [movementDurations]);
+    }, [movementDurations, breathingDurations]);
 
     const positionedFrames = spotFrames.flatMap((frames, index) => {
         if (!frames) {
@@ -198,14 +198,15 @@ export const ExampleSandbox = () => {
                     <div className={clsx(spotStyles.spotContainer, styles.sandboxContainer)} ref={containerRef}>
                         {SPOTS.map((spot) => {
                             const { x, y, rotation } = offsets[spot] ?? INITIAL_OFFSET;
+                            const movementDuration = movementDurations[spot] ?? DEFAULT_MOVEMENT_DURATION;
                             const breathingDuration = breathingDurations[spot] ?? DEFAULT_BREATHING_DURATION;
                             const breathingScale = breathingScales[spot] ?? DEFAULT_BREATHING_SCALE;
                             const style: ISpotStyle = {
-                                animationDuration: `${DEFAULT_MOVEMENT_DURATION}ms`,
+                                animationDuration: `${movementDuration}ms`,
                                 "--smart-spot-example-shift-x": `${x}px`,
                                 "--smart-spot-example-shift-y": `${y}px`,
                                 "--smart-spot-example-rotation": `${rotation}deg`,
-                                "--smart-spot-example-breathing-scale": breathingScale / DEFAULT_BREATHING_SCALE,
+                                "--smart-spot-example-breathing-amplitude": breathingScale / 100,
                             };
 
                             return (
@@ -221,10 +222,10 @@ export const ExampleSandbox = () => {
                                     onLostPointerCapture={handlePointerEnd}
                                 >
                                     <SmartSpot
-                                        animation={ESmartSpotAnimation.BREATHING}
-                                        duration={breathingDuration}
+                                        animation={ESmartSpotAnimation.NONE}
                                         blur={blur}
-                                        className={spotStyles.figure}
+                                        className={clsx(spotStyles.figure, styles.breathingFigure)}
+                                        style={{ animationDuration: `${breathingDuration}ms` }}
                                     />
                                 </div>
                             );

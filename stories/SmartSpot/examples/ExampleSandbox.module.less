@@ -67,8 +67,6 @@
 
 .interactiveSpot {
     cursor: grab;
-    translate: var(--smart-spot-example-shift-x) var(--smart-spot-example-shift-y);
-    transform: rotate(var(--smart-spot-example-rotation));
 
     &[data-dragging] {
         cursor: grabbing;
@@ -76,17 +74,9 @@
     }
 }
 
-.breathingFigure {
-    animation: breatheSmartSpot linear infinite;
-}
-
-@keyframes breatheSmartSpot {
-    from,
-    to {
-        transform: scale(calc(1 - var(--smart-spot-example-breathing-amplitude)));
-    }
-
-    50% {
-        transform: scale(calc(1 + var(--smart-spot-example-breathing-amplitude)));
-    }
+.gradientFigure > div > span {
+    background: radial-gradient(
+        var(--triplex-next-ColorWarning-50),
+        color-mix(in srgb, var(--triplex-next-ColorError-70) 80%, transparent)
+    );
 }

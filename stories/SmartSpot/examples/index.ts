@@ -5,7 +5,7 @@ export { Shapes as ShapesRender } from "./Shapes";
 export { default as ShapesSource } from "./Shapes?raw";
 export { Animations as AnimationsRender } from "./Animations";
 export { default as AnimationsSource } from "./Animations?raw";
-export { Example as ExampleRender } from "./Example";
+export { Example as ExampleRender, EXAMPLE_VARIANTS, type IExampleArgs } from "./Example";
 export { default as ExampleSource } from "./Example?raw";
 export { ExampleSandbox as ExampleSandboxRender } from "./ExampleSandbox";
 export { default as ExampleSandboxSource } from "./ExampleSandbox?raw";

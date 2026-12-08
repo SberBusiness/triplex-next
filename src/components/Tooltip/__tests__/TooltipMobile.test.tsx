@@ -1,26 +1,10 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Tooltip } from "../Tooltip";
 import { ETooltipAlign, ETooltipSize } from "../enums";
 import { TEST_SCOPE_CLASS_NAME, ThemeContextWrapper } from "../../../../test-utils/theme";
-
-/** Подменяет matchMedia так, чтобы MobileView считал экран мобильным. */
-const mockMobileScreen = () => {
-    Object.defineProperty(window, "matchMedia", {
-        writable: true,
-        value: vi.fn().mockImplementation((query: string) => ({
-            matches: true,
-            media: query,
-            onchange: null,
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-            addListener: vi.fn(),
-            removeListener: vi.fn(),
-            dispatchEvent: vi.fn(),
-        })),
-    });
-};
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 interface IRenderOptions {
     isOpen?: boolean;
@@ -73,11 +57,7 @@ const renderMobileTooltip = ({
 
 describe("Tooltip (mobile)", () => {
     beforeEach(() => {
-        mockMobileScreen();
-    });
-
-    afterEach(() => {
-        vi.restoreAllMocks();
+        mockMobileWidth();
     });
 
     it("should render the target and the body in the mobile overlay", () => {

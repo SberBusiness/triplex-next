@@ -1,10 +1,11 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { TabsLine, ITabsLineProps } from "../TabsLine";
 import { EComponentSize } from "@sberbusiness/triplex-next/enums/EComponentSize";
 import { ITabsLineItemProps } from "../components/TabsLineItem";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 describe("TabsLine", () => {
     const mockTabs: ITabsLineItemProps[] = [
@@ -21,11 +22,6 @@ describe("TabsLine", () => {
 
     const getTabsLine = () => screen.getByRole("tablist");
     const getTab = () => screen.getAllByRole("tab")[0];
-
-    // Снимаем моки здесь, а не в теле теста: иначе упавший ассерт оставил бы подменённый matchMedia следующим тестам.
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
 
     it("Should render with default props", () => {
         render(<TabsLine {...defaultProps} data-testid="tabs-line" />);
@@ -157,15 +153,7 @@ describe("TabsLine", () => {
     });
 
     it("Should render the mobile variant on a mobile screen width", () => {
-        vi.spyOn(window, "matchMedia").mockImplementation(
-            (query) =>
-                ({
-                    matches: true,
-                    media: query,
-                    addEventListener: () => {},
-                    removeEventListener: () => {},
-                }) as unknown as MediaQueryList,
-        );
+        mockMobileWidth();
 
         render(<TabsLine {...defaultProps} maxVisible={2} />);
 

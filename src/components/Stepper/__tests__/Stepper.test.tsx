@@ -5,6 +5,7 @@ import { Stepper } from "@sberbusiness/triplex-next/components/Stepper";
 import { EStepperStepType, EStepperStepIconType } from "../enums";
 import { StepperStepIcon } from "../StepperStepIcon";
 import { EComponentSize } from "../../../enums";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 /** Подменяет размеры элемента: jsdom не считает раскладку и возвращает нули. */
 const mockRect = (element: Element, { left, right }: { left: number; right: number }): void => {
@@ -407,21 +408,14 @@ describe("Stepper", () => {
         });
 
         it("centers the step on narrow screens", () => {
-            const matchMediaSpy = vi
-                .spyOn(window, "matchMedia")
-                .mockReturnValue({ matches: true } as unknown as MediaQueryList);
+            mockMobileWidth();
+            const { carousel, selectStep } = renderWithLayout(500);
 
-            try {
-                const { carousel, selectStep } = renderWithLayout(500);
+            // Шаг целиком виден, но его центр правее центра ленты — на узком экране он всё равно центрируется.
+            mockRect(getStep("Step 2"), { left: 30, right: 90 });
+            selectStep("step2");
 
-                // Шаг целиком виден, но его центр правее центра ленты — на узком экране он всё равно центрируется.
-                mockRect(getStep("Step 2"), { left: 30, right: 90 });
-                selectStep("step2");
-
-                expect(carousel.scrollLeft).toBeGreaterThan(500);
-            } finally {
-                matchMediaSpy.mockRestore();
-            }
+            expect(carousel.scrollLeft).toBeGreaterThan(500);
         });
 
         it("does not scroll the track when no step is selected", () => {

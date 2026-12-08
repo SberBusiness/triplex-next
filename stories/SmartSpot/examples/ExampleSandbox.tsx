@@ -218,7 +218,7 @@ export const ExampleSandbox = () => {
                                     <SmartSpot
                                         animation={ESmartSpotAnimation.NONE}
                                         blur={blur}
-                                        className={clsx(spotStyles.figure, styles.gradientFigure)}
+                                        className={clsx(spotStyles.figure, spotStyles.gradientFigure)}
                                         style={breathingStyle}
                                     />
                                 </div>

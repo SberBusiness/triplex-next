@@ -11,7 +11,6 @@ import {
 import {
     Amount,
     Button,
-    DesignTokensCore,
     EBodyPageType,
     EBodyPageVerticalMargin,
     EButtonTheme,
@@ -40,7 +39,7 @@ export const EXAMPLE_VARIANTS = {
     gray: { backgroundColor: "rgba(169, 182, 208, 1)", Icon: WaitStsIcon84 },
     green: { backgroundColor: "rgba(0, 214, 125, 1)", Icon: SuccessStsIcon84 },
     orange: { backgroundColor: "rgba(255, 122, 23, 1)", Icon: WarningStsIcon84 },
-    red: { backgroundColor: DesignTokensCore.ColorError[70].value, Icon: ErrorStsIcon84 },
+    red: { backgroundColor: undefined, Icon: ErrorStsIcon84 },
 };
 
 export interface IExampleArgs {
@@ -104,7 +103,7 @@ export const Example = ({ color }: IExampleArgs) => {
                                 <SmartSpot
                                     animation={ESmartSpotAnimation.NONE}
                                     blur={DEFAULT_BLUR}
-                                    className={spotStyles.figure}
+                                    className={clsx(spotStyles.figure, color === "red" && spotStyles.gradientFigure)}
                                     style={{ ...BREATHING_STYLE, backgroundColor }}
                                 />
                             </div>

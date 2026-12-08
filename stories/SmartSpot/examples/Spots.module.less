@@ -1,5 +1,9 @@
 .smartSpotPreview {
     background: var(--triplex-next-LightBox-Content_Background);
+
+    :global(.sb-main-fullscreen) & {
+        min-height: 100dvh;
+    }
 }
 
 .spotContainer {
@@ -41,6 +45,13 @@
 .figure {
     height: 100%;
     animation: breatheSmartSpot linear infinite;
+}
+
+.gradientFigure > div > span {
+    background: radial-gradient(
+        var(--triplex-next-ColorWarning-50),
+        color-mix(in srgb, var(--triplex-next-ColorError-70) 80%, transparent)
+    );
 }
 
 @keyframes breatheSmartSpot {

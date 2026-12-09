@@ -3,9 +3,6 @@ import { SpotSandbox } from "./ExampleSandbox";
 import styles from "./ExampleSandbox.module.less";
 import spotStyles from "./Spots.module.less";
 
-const MOVEMENT_DURATION = 6000;
-const STATUS_TRACKER_BREATHING = { duration: MOVEMENT_DURATION, scale: 4 };
-
 const FIRST_SPOT_START = { left: -6, verticalPosition: -102, width: 255, height: 265 };
 const FIRST_SPOT_FRAMES = [
     { progress: 0, ...FIRST_SPOT_START },
@@ -33,24 +30,26 @@ const THIRD_SPOT_FRAMES = [
 const STATUS_TRACKER_SPOTS = [
     {
         className: spotStyles.statusTrackerFirstSpot,
-        duration: MOVEMENT_DURATION,
+        duration: 13000,
         rotation: 0,
+        offset: { x: -9.09, y: 3.09 },
         frames: FIRST_SPOT_FRAMES,
-        breathing: STATUS_TRACKER_BREATHING,
+        breathing: { duration: 6000, scale: 6 },
     },
     {
         className: spotStyles.statusTrackerSecondSpot,
-        duration: MOVEMENT_DURATION,
-        rotation: 55,
+        duration: 7000,
+        rotation: 30,
+        offset: { x: -49.06, y: -60.39 },
         frames: SECOND_SPOT_FRAMES,
-        breathing: STATUS_TRACKER_BREATHING,
+        breathing: { duration: 6000, scale: 4 },
     },
     {
         className: spotStyles.statusTrackerThirdSpot,
-        duration: MOVEMENT_DURATION,
+        duration: 9000,
         rotation: 0,
         frames: THIRD_SPOT_FRAMES,
-        breathing: STATUS_TRACKER_BREATHING,
+        breathing: { duration: 10000, scale: 10 },
     },
 ];
 
@@ -59,6 +58,6 @@ export const ExampleSandboxStatusTracker = () => (
         spots={STATUS_TRACKER_SPOTS}
         containerClassName={styles.statusTrackerContainer}
         verticalEdge="top"
-        defaultBlur={75}
+        defaultBlur={60}
     />
 );

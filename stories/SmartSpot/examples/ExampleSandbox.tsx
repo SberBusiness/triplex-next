@@ -39,6 +39,7 @@ interface ISandboxSpot {
     className: string;
     duration: number;
     rotation: number;
+    offset?: Pick<ISpotOffset, "x" | "y">;
     frames?: ISpotFrame[];
     breathing?: false | { duration: number; scale: number };
 }
@@ -86,7 +87,9 @@ export const SpotSandbox = ({
     const [breathingDurations, setBreathingDurations] = React.useState<Partial<Record<string, number>>>({});
     const [breathingScales, setBreathingScales] = React.useState<Partial<Record<string, number>>>({});
     const [initialOffsets] = React.useState(() =>
-        Object.fromEntries(spots.map(({ className, rotation }) => [className, { x: 0, y: 0, rotation }])),
+        Object.fromEntries(
+            spots.map(({ className, rotation, offset }) => [className, { x: 0, y: 0, ...offset, rotation }]),
+        ),
     );
     const [offsets, setOffsets] = React.useState(initialOffsets);
     const [draggedSpot, setDraggedSpot] = React.useState<string>();

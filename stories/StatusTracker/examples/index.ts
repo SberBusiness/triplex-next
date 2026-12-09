@@ -9,4 +9,6 @@ export * from "./WithMediaOnly";
 export { default as WithMediaOnlySource } from "./WithMediaOnly?raw";
 export * from "./Example";
 export { default as ExampleSource } from "./Example?raw";
+export { WithAnimatedIcon as WithAnimatedIconRender } from "./WithAnimatedIcon";
+export { default as WithAnimatedIconSource } from "./WithAnimatedIcon?raw";
 export * from "./VisualTests";

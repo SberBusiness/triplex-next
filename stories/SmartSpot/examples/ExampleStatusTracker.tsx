@@ -42,7 +42,7 @@ const PAYMENT_STATUSES = {
 } satisfies Record<IExampleArgs["color"], { type: EStatusTrackerType; title: string; description: string }>;
 
 export const ExampleStatusTracker = ({ color }: IExampleArgs) => {
-    const { backgroundColor, Icon } = EXAMPLE_VARIANTS[color];
+    const { backgroundColor, underlayColor, Icon } = EXAMPLE_VARIANTS[color];
     const { type, title, description } = PAYMENT_STATUSES[color];
 
     return (
@@ -59,6 +59,7 @@ export const ExampleStatusTracker = ({ color }: IExampleArgs) => {
                             <StatusTracker type={type} className={styles.statusTrackerExampleCard}>
                                 <div
                                     className={clsx(spotStyles.spotContainer, styles.statusTrackerExampleBackground)}
+                                    style={{ backgroundColor: underlayColor }}
                                     aria-hidden="true"
                                 >
                                     {STATUS_TRACKER_SPOTS.map(

@@ -185,7 +185,7 @@ const EXAMPLE_COLOR_ARG_TYPES = {
     color: {
         control: "select",
         options: Object.keys(EXAMPLE_VARIANTS),
-        description: "Цвет трёх пятен и соответствующая иконка статуса.",
+        description: "Цвет пятен, фон под ними и соответствующая иконка статуса.",
         table: { category: "Settings" },
     },
 } satisfies StoryObj<IExampleArgs>["argTypes"];

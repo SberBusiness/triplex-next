@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { ErrorStsIcon84, SuccessStsIcon84, WaitStsIcon84, WarningStsIcon84 } from "@sberbusiness/icons-next";
 import {
     Amount,
+    DesignTokensCore,
     EBodyPageType,
     EBodyPageVerticalMargin,
     EFontType,
@@ -27,10 +28,26 @@ import {
 import spotStyles from "./Spots.module.less";
 
 export const EXAMPLE_VARIANTS = {
-    gray: { backgroundColor: "rgba(169, 182, 208, 1)", Icon: WaitStsIcon84 },
-    green: { backgroundColor: "rgba(0, 214, 125, 1)", Icon: SuccessStsIcon84 },
-    orange: { backgroundColor: "rgba(255, 122, 23, 1)", Icon: WarningStsIcon84 },
-    red: { backgroundColor: undefined, Icon: ErrorStsIcon84 },
+    gray: {
+        backgroundColor: "rgba(169, 182, 208, 1)",
+        underlayColor: `color-mix(in srgb, ${DesignTokensCore.ColorSystem[95].value} 30%, transparent)`,
+        Icon: WaitStsIcon84,
+    },
+    green: {
+        backgroundColor: "rgba(0, 214, 125, 1)",
+        underlayColor: `color-mix(in srgb, ${DesignTokensCore.ColorSuccess[100].value} 20%, transparent)`,
+        Icon: SuccessStsIcon84,
+    },
+    orange: {
+        backgroundColor: "rgba(255, 122, 23, 1)",
+        underlayColor: DesignTokensCore.ColorWarning[90].value,
+        Icon: WarningStsIcon84,
+    },
+    red: {
+        backgroundColor: undefined,
+        underlayColor: `color-mix(in srgb, ${DesignTokensCore.ColorError[100].value} 30%, transparent)`,
+        Icon: ErrorStsIcon84,
+    },
 };
 
 export interface IExampleArgs {
@@ -40,7 +57,7 @@ export interface IExampleArgs {
 const BREATHING_STYLE = getSpotBreathingStyle(DEFAULT_BREATHING_DURATION, DEFAULT_BREATHING_SCALE);
 
 export const Example = ({ color }: IExampleArgs) => {
-    const { backgroundColor, Icon } = EXAMPLE_VARIANTS[color];
+    const { backgroundColor, underlayColor, Icon } = EXAMPLE_VARIANTS[color];
 
     return (
         <div className={spotStyles.smartSpotPreview}>
@@ -53,6 +70,7 @@ export const Example = ({ color }: IExampleArgs) => {
                 >
                     <div
                         className={clsx(spotStyles.spotContainer, spotStyles.smartSpotPageBackground)}
+                        style={{ backgroundColor: underlayColor }}
                         aria-hidden="true"
                     >
                         {SPOTS.map(({ className, duration, rotation }) => (

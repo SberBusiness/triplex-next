@@ -156,3 +156,4 @@ PullerList.Selected_Background
 |---|---|
 | 2026-10-21 | Создан документ (TRIPLEX-961). |
 | 2026-10-31 | **Breaking**: `Puller` сам рендерится через `Portal`: по умолчанию в `document.body`, контейнер задаёт новый prop `renderContainer` (TRIPLEX-961). |
+| 2026-12-08 | Содержимое шторки не монтируется заново в начале закрытия: `OverlayBase` выставляет `closing` в том же рендере, что и `opened={false}` (TRIPLEX-1070). |

@@ -83,29 +83,25 @@ export const OverlayBase: React.FC<IOverlayBaseProps> = ({
     // Флаг, в текущий момент оверлей открывается.
     const [opening, setOpening] = useState(false);
     // Предыдущее состояние opened.
-    const prevOpened = useRef(opened);
+    const [prevOpened, setPrevOpened] = useState(opened);
     // Флаг первого рендера. Эффекты по [closing]/[opening] не должны срабатывать на маунте.
     const isFirstRender = useRef(true);
-    // Актуальные колбэки. Хранятся в ref, чтобы эффекты зависели только от своих state-триггеров.
-    const callbacks = useRef({ onClose, onClosing, onOpen, onOpening });
+    // Актуальные opened и колбэки. Хранятся в ref, чтобы эффекты зависели только от своих state-триггеров.
+    const latest = useRef({ opened, onClose, onClosing, onOpen, onOpening });
 
-    // Обновление ref с колбэками выполняется в layout-фазе до эффектов, читающих callbacks.current.
+    // Обновление ref выполняется в layout-фазе до эффектов, читающих latest.current.
     useLayoutEffect(() => {
-        callbacks.current = { onClose, onClosing, onOpen, onOpening };
+        latest.current = { opened, onClose, onClosing, onOpen, onOpening };
     });
 
-    // Здесь намеренно используется useLayoutEffect, а не useEffect, иначе в браузере может быть мерцание при закрытии.
-    useLayoutEffect(() => {
-        if (prevOpened.current && !opened) {
-            setOpening(false); // opened меняется в процессе анимации открытия.
-            setClosing(true);
-        } else if (!prevOpened.current && opened) {
-            setClosing(false); // opened меняется в процессе анимации закрытия.
-            setOpening(true);
-        }
-
-        prevOpened.current = opened;
-    }, [opened]);
+    // Флаги обновляются в рендере, а не в эффекте: иначе потомки на один рендер получат opened={false} при
+    // closing={false}, и Puller размонтирует содержимое. Результат прохода с setState React отбрасывает.
+    // Противоположный флаг сбрасывается: opened может смениться посреди другой анимации.
+    if (prevOpened !== opened) {
+        setPrevOpened(opened);
+        setClosing(!opened);
+        setOpening(opened);
+    }
 
     useEffect(() => {
         if (isFirstRender.current) {
@@ -113,9 +109,10 @@ export const OverlayBase: React.FC<IOverlayBaseProps> = ({
         }
 
         if (closing) {
-            callbacks.current.onClosing?.();
-        } else {
-            callbacks.current.onClose?.();
+            latest.current.onClosing?.();
+        } else if (!latest.current.opened) {
+            // При opened={true} закрытие не завершилось, а прервано повторным открытием.
+            latest.current.onClose?.();
         }
     }, [closing]);
 
@@ -125,9 +122,10 @@ export const OverlayBase: React.FC<IOverlayBaseProps> = ({
         }
 
         if (opening) {
-            callbacks.current.onOpening?.();
-        } else {
-            callbacks.current.onOpen?.();
+            latest.current.onOpening?.();
+        } else if (latest.current.opened) {
+            // При opened={false} открытие не завершилось, а прервано закрытием.
+            latest.current.onOpen?.();
         }
     }, [opening]);
 
@@ -137,7 +135,7 @@ export const OverlayBase: React.FC<IOverlayBaseProps> = ({
     // измерить DOM в onOpen. onOpening при этом не вызывается — анимации, о начале которой нужно сообщать, не было.
     useEffect(() => {
         if (opened) {
-            callbacks.current.onOpen?.();
+            latest.current.onOpen?.();
         }
 
         isFirstRender.current = false;

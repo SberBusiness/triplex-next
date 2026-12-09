@@ -17,6 +17,14 @@ vi.mock("focus-trap-react", () => ({
 /** Последние свойства, с которыми был отрисован FocusTrap. */
 const getLastFocusTrapProps = () => focusTrapMock.mock.calls[focusTrapMock.mock.calls.length - 1][0];
 
+/** Обёртка отрисована на 40px выше верхней границы экрана — позиционированию есть что корректировать. */
+const mockWrapperAboveViewport = () => {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+        getPropertyValue: () => "0px",
+    } as unknown as CSSStyleDeclaration);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: -40 } as DOMRect);
+};
+
 afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
@@ -25,11 +33,7 @@ afterEach(() => {
 
 describe("TopOverlay + Overlay", () => {
     it("activates the focus trap and reports onOpen when mounted already opened", () => {
-        vi.spyOn(window, "getComputedStyle").mockReturnValue({
-            getPropertyValue: () => "0px",
-        } as unknown as CSSStyleDeclaration);
-        // Обёртка отрисована выше вьюпорта — позиционирование должно быть скорректировано.
-        vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: -40 } as DOMRect);
+        mockWrapperAboveViewport();
         const handleOpen = vi.fn();
 
         const { container } = render(
@@ -45,6 +49,24 @@ describe("TopOverlay + Overlay", () => {
         // Позицию на маунте не трогаем — её задают стили, измерять в этот момент нечего.
         const wrapper = container.querySelector(".topOverlayWrapper") as HTMLElement;
         expect(wrapper.style.getPropertyValue("--triplex-next-runtime-TopOverlay-Top")).toBe("");
+    });
+
+    it("corrects the position as soon as opening starts, before the transition ends", () => {
+        mockWrapperAboveViewport();
+        const handleOpen = vi.fn();
+        const renderTopOverlay = (opened: boolean) => (
+            <TopOverlay opened={opened} onOpen={handleOpen}>
+                <button type="button">Закрыть</button>
+            </TopOverlay>
+        );
+
+        const { container, rerender } = render(renderTopOverlay(false));
+        rerender(renderTopOverlay(true));
+
+        // transitionend не отправлялся, поэтому позицию мог рассчитать только onOpening.
+        expect(handleOpen).not.toHaveBeenCalled();
+        const wrapper = container.querySelector(".topOverlayWrapper") as HTMLElement;
+        expect(wrapper.style.getPropertyValue("--triplex-next-runtime-TopOverlay-Top")).toBe("40px");
     });
 
     it("does not start the open cycle when mounted closed", () => {

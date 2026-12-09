@@ -1,12 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import clsx from "clsx";
 import { FocusTrapExtended, IFocusTrapExtendedProps } from "../../FocusTrapExtended";
-import {
-    EOverlayDirection,
-    IOverlayBaseProps,
-    OverlayBase,
-    IOverlayChildrenProvideProps,
-} from "../../Overlay/OverlayBase";
+import { IOverlayBaseProps } from "../../Overlay/OverlayBase";
 import { OverlayMask } from "../../Overlay/OverlayMask";
 import { ILoaderScreenMiddleProps } from "../../LoaderScreen/LoaderScreen";
 import { LightBoxSideOverlayLoader } from "./LightBoxSideOverlayLoader";
@@ -41,9 +36,6 @@ const SIZE_TO_CLASS_NAME_MAP: Record<ELightBoxSize, string> = {
     [ELightBoxSize.XL]: styles.xl,
 };
 
-/** Заглушка для OverlayBase: состояние открытия SideOverlay управляется снаружи через prop opened. */
-const setOpened = () => {};
-
 const LightBoxSideOverlayBase = React.forwardRef<HTMLDivElement, ILightBoxSideOverlayProps>(
     (
         {
@@ -67,20 +59,17 @@ const LightBoxSideOverlayBase = React.forwardRef<HTMLDivElement, ILightBoxSideOv
         // Флаг, в текущий момент оверлей открывается.
         const [opening, setOpening] = useState(false);
         // Предыдущее состояние открыт/закрыт.
-        const prevOpened = useRef(opened);
+        const [prevOpened, setPrevOpened] = useState(opened);
         const contentRef = useRef<HTMLDivElement>(null);
 
-        useEffect(() => {
-            if (prevOpened.current && !opened) {
-                setOpening(false); // opened меняется в процессе анимации открытия.
-                setClosing(true);
-            } else if (!prevOpened.current && opened) {
-                setClosing(false); // opened меняется в процессе анимации закрытия.
-                setOpening(true);
-            }
-
-            prevOpened.current = opened;
-        }, [opened]);
+        // Флаги обновляются в рендере, а не в эффекте: иначе на один рендер при открытии активируется ловушка фокуса,
+        // а при закрытии скрывается обёртка. Противоположный флаг сбрасывается: opened может смениться посреди другой
+        // анимации.
+        if (prevOpened !== opened) {
+            setPrevOpened(opened);
+            setClosing(!opened);
+            setOpening(opened);
+        }
 
         const handleTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
             const { target, currentTarget } = event;
@@ -96,26 +85,6 @@ const LightBoxSideOverlayBase = React.forwardRef<HTMLDivElement, ILightBoxSideOv
             }
         };
 
-        const renderMask = ({ opened }: IOverlayChildrenProvideProps) => (
-            <OverlayMask opened={opened} className={styles.lightBoxSideOverlayMask} />
-        );
-
-        const renderPanel = () => (
-            <div
-                className={clsx(styles.lightBoxSideOverlayContent, {
-                    [styles.closing]: closing,
-                    [styles.opening]: opening,
-                    [styles.opened]: opened,
-                })}
-                onTransitionEnd={handleTransitionEnd}
-                ref={contentRef}
-            >
-                {children}
-
-                {isLoading && <LightBoxSideOverlayLoader loaderScreenProps={loaderScreenProps} />}
-            </div>
-        );
-
         const classNameOverlayWrapper = clsx(
             className,
             styles.lightBoxSideOverlayWrapper,
@@ -127,13 +96,6 @@ const LightBoxSideOverlayBase = React.forwardRef<HTMLDivElement, ILightBoxSideOv
                 [styles.overflowYHidden]:
                     Boolean(isTopLevelSideOverlayOpened) || Boolean(isLoading) || Boolean(isTopOverlayOpened),
             },
-        );
-
-        const renderOverlay = (provideProps: IOverlayChildrenProvideProps) => (
-            <>
-                {renderMask(provideProps)}
-                {renderPanel()}
-            </>
         );
 
         return (
@@ -159,9 +121,20 @@ const LightBoxSideOverlayBase = React.forwardRef<HTMLDivElement, ILightBoxSideOv
                             [styles.opening]: opening,
                         })}
                     >
-                        <OverlayBase direction={EOverlayDirection.RIGHT} opened={opened} setOpened={setOpened}>
-                            {renderOverlay}
-                        </OverlayBase>
+                        <OverlayMask opened={opened} className={styles.lightBoxSideOverlayMask} />
+                        <div
+                            className={clsx(styles.lightBoxSideOverlayContent, {
+                                [styles.closing]: closing,
+                                [styles.opening]: opening,
+                                [styles.opened]: opened,
+                            })}
+                            onTransitionEnd={handleTransitionEnd}
+                            ref={contentRef}
+                        >
+                            {children}
+
+                            {isLoading && <LightBoxSideOverlayLoader loaderScreenProps={loaderScreenProps} />}
+                        </div>
                     </div>
                 </div>
             </FocusTrapExtended>

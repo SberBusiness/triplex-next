@@ -13,7 +13,7 @@ export const VisualTests = () => (
                 ))}
             </div>
         ))}
-        {/* Двузначный номер — проверка, что кружок не растягивается под содержимое. */}
+        {/* Проверка фиксированного размера индикатора с двузначным номером. */}
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
             <Step step={10} status={EStepStatus.DEFAULT} size={EComponentSize.SM} />
             <Step step={99} status={EStepStatus.DONE} size={EComponentSize.LG} />

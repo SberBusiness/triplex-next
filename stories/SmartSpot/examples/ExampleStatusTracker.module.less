@@ -1,0 +1,56 @@
+@import (reference) "src/styles/style";
+
+.statusTrackerExamplePage {
+    width: 1064px;
+    margin-inline: auto;
+}
+
+.statusTrackerExampleLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 324px;
+    align-items: start;
+    gap: 16px;
+}
+
+.statusTrackerExampleColumn {
+    display: grid;
+    gap: 8px;
+}
+
+.statusTrackerExampleCard {
+    --triplex-next-StatusTracker-Waiting_Background: transparent;
+    --triplex-next-StatusTracker-Waiting_Color: transparent;
+    --triplex-next-StatusTracker-Approved_Background: transparent;
+    --triplex-next-StatusTracker-Approved_Color: transparent;
+    --triplex-next-StatusTracker-Warning_Background: transparent;
+    --triplex-next-StatusTracker-Rejected_Background: transparent;
+    --triplex-next-StatusTracker-Rejected_Color: transparent;
+
+    box-sizing: border-box;
+    min-height: 320px;
+    height: auto;
+
+    .statusTrackerExampleBackground {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: auto;
+        height: auto;
+        pointer-events: none;
+    }
+}
+
+.statusTrackerExampleIcon {
+    display: block;
+    margin-inline: auto;
+}
+
+@media (max-width: @screen-sm-max) {
+    .statusTrackerExampleLayout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .statusTrackerExampleSidebar {
+        grid-row: 1;
+    }
+}

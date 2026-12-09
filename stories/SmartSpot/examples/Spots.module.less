@@ -1,0 +1,317 @@
+.smartSpotPreview {
+    background: var(--triplex-next-LightBox-Content_Background);
+
+    :global(.sb-main-fullscreen) & {
+        min-height: 100dvh;
+    }
+}
+
+.spotContainer {
+    width: 800px;
+    height: 400px;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--triplex-next-ColorError-100) 30%, transparent);
+}
+
+.smartSpotPageBackground {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.firstSpot,
+.secondSpot,
+.thirdSpot,
+.statusTrackerFirstSpot,
+.statusTrackerSecondSpot,
+.statusTrackerThirdSpot {
+    position: absolute;
+    border-radius: 50%;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    transform: rotate(var(--triplex-next-runtime-SmartSpotSandbox-Rotation, 0deg));
+}
+
+.firstSpot {
+    animation-name: moveFirstSmartSpot;
+}
+
+.secondSpot {
+    animation-name: moveSecondSmartSpot;
+}
+
+.thirdSpot {
+    animation-name: moveThirdSmartSpot;
+}
+
+.figure {
+    height: 100%;
+}
+
+.breathingFigure {
+    animation: breatheSmartSpot linear infinite;
+}
+
+.statusTrackerFirstSpot,
+.statusTrackerSecondSpot,
+.statusTrackerThirdSpot {
+    top: 0;
+    left: 0;
+    offset-rotate: 0deg;
+    animation-timing-function: linear, ease-in-out;
+
+    .breathingFigure {
+        animation-name: breatheStatusTrackerSpot;
+        animation-timing-function: ease-in-out;
+    }
+}
+
+.statusTrackerFirstSpot {
+    width: 255px;
+    height: 265px;
+    offset-path: path(
+        "M 121.5 30.5 C 121.5 18.5 143 17 161 17 C 191 17 235 47.5 224.5 82.5 C 214 117.5 121.5 86.5 121.5 30.5 Z"
+    );
+    animation-name: moveStatusTrackerFirstSpot, resizeStatusTrackerFirstSpot;
+}
+
+.statusTrackerSecondSpot {
+    width: 188px;
+    height: 125px;
+    // Координаты кадров задают верхний левый угол повернутого прямоугольника.
+    offset-path: path("M 186 8 C 179 1 169 8.7 156 10 C 123.5 13.25 71 16 71 33 C 71 56 208 30 186 8 Z");
+    offset-anchor: top left;
+    transform-origin: top left;
+    animation-name: moveStatusTrackerSecondSpot, rotateAndFadeStatusTrackerSecondSpot;
+}
+
+.statusTrackerThirdSpot {
+    width: 235px;
+    height: 235px;
+    offset-path: path(
+        "M 283.5 -9.5 C 276.5 -23.5 253.5 -21.5 237.5 -15.5 C 205.5 -3.5 151.5 44.5 169.5 69.5 C 187.5 94.5 304.5 32.5 283.5 -9.5 Z"
+    );
+    animation-name: moveStatusTrackerThirdSpot, resizeAndFadeStatusTrackerThirdSpot;
+}
+
+.gradientFigure > div > span {
+    background: radial-gradient(
+        var(--triplex-next-ColorWarning-50),
+        color-mix(in srgb, var(--triplex-next-ColorError-70) 80%, transparent)
+    );
+}
+
+@keyframes breatheSmartSpot {
+    from,
+    to {
+        scale: calc(1 - var(--smart-spot-example-breathing-amplitude));
+    }
+
+    50% {
+        scale: calc(1 + var(--smart-spot-example-breathing-amplitude));
+    }
+}
+
+@keyframes moveFirstSmartSpot {
+    from,
+    to {
+        left: 171.73px;
+        bottom: 108.33px;
+        width: 385px;
+        height: 338px;
+    }
+
+    33.333333% {
+        left: 390.73px;
+        bottom: 166.33px;
+        width: 385px;
+        height: 338px;
+    }
+
+    66.666667% {
+        left: 289.73px;
+        bottom: 103.33px;
+        width: 334px;
+        height: 304px;
+    }
+}
+
+@keyframes moveSecondSmartSpot {
+    from,
+    to {
+        left: 71.89px;
+        bottom: 263.35px;
+        width: 297px;
+        height: 138px;
+        rotate: 0deg;
+    }
+
+    33.333333% {
+        left: 131.89px;
+        bottom: 133.35px;
+        width: 364px;
+        height: 204px;
+        rotate: 0deg;
+    }
+
+    66.666667% {
+        left: 185.89px;
+        bottom: 219.35px;
+        width: 323px;
+        height: 234px;
+        rotate: 44deg;
+    }
+}
+
+@keyframes moveThirdSmartSpot {
+    from,
+    to {
+        left: 256.02px;
+        bottom: 225.16px;
+        width: 522px;
+        height: 316px;
+    }
+
+    33.333333% {
+        left: 19.02px;
+        bottom: 127.16px;
+        width: 562px;
+        height: 362px;
+    }
+
+    66.666667% {
+        left: 96.02px;
+        bottom: 192.16px;
+        width: 643px;
+        height: 325px;
+    }
+}
+
+@keyframes moveStatusTrackerFirstSpot {
+    // Направление и скорость совпадают на стыках сегментов кривой.
+    from {
+        offset-distance: 0%;
+        animation-timing-function: cubic-bezier(0.333333, 0.278244, 0.666667, 0.708506);
+    }
+
+    12% {
+        offset-distance: 15.478413%;
+        animation-timing-function: cubic-bezier(0.333333, 0.446232, 0.666667, 0.634901);
+    }
+
+    54% {
+        offset-distance: 50.866972%;
+        animation-timing-function: cubic-bezier(0.333333, 0.288011, 0.666667, 0.663987);
+    }
+
+    to {
+        offset-distance: 100%;
+    }
+}
+
+@keyframes resizeStatusTrackerFirstSpot {
+    from,
+    to {
+        transform: rotate(var(--triplex-next-runtime-SmartSpotSandbox-Rotation)) scale(1);
+        animation-timing-function: cubic-bezier(0.25, 0, 0.75, 1);
+    }
+
+    12% {
+        transform: rotate(var(--triplex-next-runtime-SmartSpotSandbox-Rotation)) scale(calc(234 / 255), calc(244 / 265));
+    }
+
+    54% {
+        transform: rotate(var(--triplex-next-runtime-SmartSpotSandbox-Rotation)) scale(calc(227 / 255), calc(237 / 265));
+    }
+}
+
+@keyframes moveStatusTrackerSecondSpot {
+    from {
+        offset-distance: 0%;
+        animation-timing-function: cubic-bezier(0.333333, 0.321414, 0.666667, 0.701544);
+    }
+
+    12% {
+        offset-distance: 12.15556%;
+        animation-timing-function: cubic-bezier(0.333333, 0.356513, 0.666667, 0.670911);
+    }
+
+    54% {
+        offset-distance: 47.771829%;
+        animation-timing-function: cubic-bezier(0.333333, 0.24579, 0.666667, 0.713245);
+    }
+
+    to {
+        offset-distance: 100%;
+    }
+}
+
+@keyframes rotateAndFadeStatusTrackerSecondSpot {
+    from,
+    12%,
+    to {
+        transform: rotate(var(--triplex-next-runtime-SmartSpotSandbox-Rotation));
+        opacity: 1;
+    }
+
+    54% {
+        transform: rotate(calc(var(--triplex-next-runtime-SmartSpotSandbox-Rotation) - 16deg));
+        opacity: 0.8;
+    }
+}
+
+@keyframes moveStatusTrackerThirdSpot {
+    from {
+        offset-distance: 0%;
+        animation-timing-function: cubic-bezier(0.333333, 0.224244, 0.666667, 0.723273);
+    }
+
+    12% {
+        offset-distance: 15.221964%;
+        animation-timing-function: cubic-bezier(0.333333, 0.409749, 0.666667, 0.696221);
+    }
+
+    54% {
+        offset-distance: 51.202848%;
+        animation-timing-function: cubic-bezier(0.333333, 0.245326, 0.666667, 0.731853);
+    }
+
+    to {
+        offset-distance: 100%;
+    }
+}
+
+@keyframes resizeAndFadeStatusTrackerThirdSpot {
+    from,
+    to {
+        transform: rotate(var(--triplex-next-runtime-SmartSpotSandbox-Rotation)) scale(1);
+        opacity: 1;
+    }
+
+    12% {
+        transform: rotate(var(--triplex-next-runtime-SmartSpotSandbox-Rotation)) scale(calc(205 / 235));
+        opacity: 1;
+    }
+
+    54% {
+        transform: rotate(var(--triplex-next-runtime-SmartSpotSandbox-Rotation)) scale(calc(385 / 235), calc(299 / 235));
+        opacity: 0.75;
+    }
+}
+
+@keyframes breatheStatusTrackerSpot {
+    from,
+    to {
+        scale: 1;
+    }
+
+    25% {
+        scale: calc(1 + var(--smart-spot-example-breathing-amplitude));
+    }
+
+    75% {
+        scale: calc(1 - var(--smart-spot-example-breathing-amplitude));
+    }
+}

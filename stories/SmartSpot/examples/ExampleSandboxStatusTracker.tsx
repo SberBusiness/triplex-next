@@ -4,6 +4,7 @@ import styles from "./ExampleSandbox.module.less";
 import spotStyles from "./Spots.module.less";
 
 const MOVEMENT_DURATION = 6000;
+const STATUS_TRACKER_BREATHING = { duration: MOVEMENT_DURATION, scale: 4 };
 
 const FIRST_SPOT_START = { left: -6, verticalPosition: -102, width: 255, height: 265 };
 const FIRST_SPOT_FRAMES = [
@@ -35,21 +36,21 @@ const STATUS_TRACKER_SPOTS = [
         duration: MOVEMENT_DURATION,
         rotation: 0,
         frames: FIRST_SPOT_FRAMES,
-        breathing: false as const,
+        breathing: STATUS_TRACKER_BREATHING,
     },
     {
         className: spotStyles.statusTrackerSecondSpot,
         duration: MOVEMENT_DURATION,
         rotation: 55,
         frames: SECOND_SPOT_FRAMES,
-        breathing: false as const,
+        breathing: STATUS_TRACKER_BREATHING,
     },
     {
         className: spotStyles.statusTrackerThirdSpot,
         duration: MOVEMENT_DURATION,
         rotation: 0,
         frames: THIRD_SPOT_FRAMES,
-        breathing: { duration: MOVEMENT_DURATION, scale: 4 },
+        breathing: STATUS_TRACKER_BREATHING,
     },
 ];
 

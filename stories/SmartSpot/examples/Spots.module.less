@@ -61,6 +61,11 @@
     left: 0;
     offset-rotate: 0deg;
     animation-timing-function: linear, ease-in-out;
+
+    .breathingFigure {
+        animation-name: breatheStatusTrackerSpot;
+        animation-timing-function: ease-in-out;
+    }
 }
 
 .statusTrackerFirstSpot {
@@ -89,11 +94,6 @@
         "M 283.5 -9.5 C 276.5 -23.5 253.5 -21.5 237.5 -15.5 C 205.5 -3.5 151.5 44.5 169.5 69.5 C 187.5 94.5 304.5 32.5 283.5 -9.5 Z"
     );
     animation-name: moveStatusTrackerThirdSpot, resizeAndFadeStatusTrackerThirdSpot;
-
-    .breathingFigure {
-        animation-name: breatheStatusTrackerThirdSpot;
-        animation-timing-function: ease-in-out;
-    }
 }
 
 .gradientFigure > div > span {
@@ -301,7 +301,7 @@
     }
 }
 
-@keyframes breatheStatusTrackerThirdSpot {
+@keyframes breatheStatusTrackerSpot {
     from,
     to {
         scale: 1;

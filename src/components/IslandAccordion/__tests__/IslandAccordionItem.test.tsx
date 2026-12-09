@@ -259,7 +259,7 @@ describe("IslandAccordionItem", () => {
         });
     });
 
-    describe("Кружок с номером шага", () => {
+    describe("Индикатор с номером шага", () => {
         it("Should render step when both status and num are passed", () => {
             renderItem({ num: 3, status: EStepStatus.ACTIVE });
 
@@ -297,9 +297,9 @@ describe("IslandAccordionItem", () => {
         });
 
         // Фиксация текущего поведения, а не желаемого контракта: ноль выглядит валидным номером
-        // шага, но исторически кружок для него не рендерится. Тест защищает от возврата текстового
-        // узла «0» в заголовке; сам пропуск кружка меняется отдельной задачей.
-        it("Should keep inherited behavior: no step circle and no zero text for num 0", () => {
+        // шага, но исторически индикатор для него не рендерится. Тест защищает от возврата текстового
+        // узла «0» в заголовке. Сам пропуск индикатора меняется отдельной задачей.
+        it("Should keep inherited behavior: no step indicator and no zero text for num 0", () => {
             renderItem({ num: 0, status: EStepStatus.ACTIVE });
 
             expect(getHeader().textContent).toBe("Title");

@@ -26,7 +26,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    "Step — круглый индикатор одного шага: номер внутри кружка и цвет фона по `status`. " +
+                    "Step отображает номер шага и задаёт цвет фона индикатора по `status`. " +
                     "Компонент неинтерактивный: он рендерит `div` без обработчиков и фокуса и используется как элемент " +
                     "пошаговых сценариев (например, в `IslandAccordion`). " +
                     "Если передан `children`, номер оборачивается в `Tooltip`, раскрывающийся по наведению; " +
@@ -64,7 +64,7 @@ export const Playground: StoryObj<IPlaygroundArgs> = {
     args: PLAYGROUND_ARGS,
     argTypes: {
         step: {
-            description: "Номер шага для отображения в кружке.",
+            description: "Номер шага, отображаемый в индикаторе.",
             control: "number",
             table: {
                 category: "Props",
@@ -138,7 +138,9 @@ export const Sizes: Story = {
         controls: { disable: true },
         docs: {
             description: {
-                story: "SM и MD дают кружок 28px, LG — 32px. На экранах до SM включительно LG сжимается до 28px.",
+                story:
+                    "Размер индикатора в SM и MD составляет 28 × 28 px, в LG — 32 × 32 px. " +
+                    "На экранах до SM включительно размер LG уменьшается до 28 × 28 px.",
             },
             source: { code: SizesSource, language: "tsx" },
         },
@@ -165,7 +167,7 @@ export const WithTooltip: Story = {
         controls: { disable: true },
         docs: {
             description: {
-                story: "Переданный `children` становится содержимым подсказки: она раскрывается по наведению на кружок.",
+                story: "Подсказка с содержимым `children` раскрывается по наведению на индикатор.",
             },
             source: { code: WithTooltipSource, language: "tsx" },
         },

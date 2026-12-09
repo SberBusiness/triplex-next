@@ -71,6 +71,50 @@ describe("FormFieldMaskedInput", () => {
         expect(getInput()).toHaveValue("12.12.2024");
     });
 
+    it("forwards ref to the wrapper and forwardedRef to the editable input", () => {
+        const wrapperRef = React.createRef<HTMLDivElement>();
+        const inputRef = vi.fn();
+        const { unmount } = renderMaskedInput({ ref: wrapperRef, forwardedRef: inputRef, className: "masked" });
+
+        expect(wrapperRef.current).toBeInstanceOf(HTMLDivElement);
+        expect(wrapperRef.current).toHaveClass("masked");
+        expect(wrapperRef.current).toContainElement(getInput());
+        expect(inputRef).toHaveBeenLastCalledWith(getInput());
+        unmount();
+        expect(inputRef).toHaveBeenLastCalledWith(null);
+    });
+
+    it("updates the mask hint when the format and controlled value change", () => {
+        const { container, rerender } = renderMaskedInput({ value: "12", placeholderMask: "дд.мм.гггг" });
+        expect(getMaskLayer(container)).toEqual({ mirror: "12.", rest: "мм.гггг" });
+
+        rerender(
+            <FormField>
+                <FormFieldMaskedInput mask={masks.time} placeholderMask="чч:мм" value="101" />
+            </FormField>,
+        );
+
+        expect(getInput()).toHaveValue("10:1");
+        expect(getMaskLayer(container)).toEqual({ mirror: "10:1", rest: "м" });
+    });
+
+    it("prefers the input placeholder over the mask hint in an empty focused field", async () => {
+        const user = userEvent.setup();
+        const { container, rerender } = renderMaskedInput({ value: "", placeholderMask: "дд.мм.гггг" });
+        await user.click(getInput());
+        expect(getMaskLayer(container)).toEqual({ mirror: "", rest: "дд.мм.гггг" });
+
+        rerender(
+            <FormField>
+                <FormFieldMaskedInput mask={masks.date} value="" placeholderMask="дд.мм.гггг" placeholder="Дата" />
+            </FormField>,
+        );
+
+        expect(getInput()).toHaveFocus();
+        expect(getInput()).toHaveAttribute("placeholder", "Дата");
+        expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument();
+    });
+
     it("does not accept defaultValue and ignores it at runtime", () => {
         const consoleError = spyOnConsoleError();
         const props: React.ComponentProps<typeof FormFieldMaskedInput> = {

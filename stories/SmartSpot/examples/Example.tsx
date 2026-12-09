@@ -103,7 +103,11 @@ export const Example = ({ color }: IExampleArgs) => {
                                 <SmartSpot
                                     animation={ESmartSpotAnimation.NONE}
                                     blur={DEFAULT_BLUR}
-                                    className={clsx(spotStyles.figure, color === "red" && spotStyles.gradientFigure)}
+                                    className={clsx(
+                                        spotStyles.figure,
+                                        spotStyles.breathingFigure,
+                                        color === "red" && spotStyles.gradientFigure,
+                                    )}
                                     style={{ ...BREATHING_STYLE, backgroundColor }}
                                 />
                             </div>

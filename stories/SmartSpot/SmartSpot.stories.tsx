@@ -16,6 +16,8 @@ import {
     EXAMPLE_VARIANTS,
     ExampleSandboxRender,
     ExampleSandboxSource,
+    ExampleSandboxStatusTrackerRender,
+    ExampleSandboxStatusTrackerSource,
     type IExampleArgs,
     type PlaygroundArgs,
 } from "./examples";
@@ -178,6 +180,7 @@ export const Animations: StoryObj<typeof SmartSpot> = {
 };
 
 export const Example: StoryObj<IExampleArgs> = {
+    name: "Example (Island)",
     args: { color: "orange" },
     argTypes: {
         color: {
@@ -202,6 +205,7 @@ export const Example: StoryObj<IExampleArgs> = {
 };
 
 export const ExampleSandbox: StoryObj<typeof SmartSpot> = {
+    name: "Example Sandbox (Island)",
     parameters: {
         controls: { disable: true },
         docs: {
@@ -213,4 +217,19 @@ export const ExampleSandbox: StoryObj<typeof SmartSpot> = {
         testRunner: { skip: true },
     },
     render: ExampleSandboxRender,
+};
+
+export const ExampleSandboxStatusTracker: StoryObj<typeof SmartSpot> = {
+    name: "Example Sandbox (StatusTracker)",
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            source: {
+                code: ExampleSandboxStatusTrackerSource,
+                language: "tsx",
+            },
+        },
+        testRunner: { skip: true },
+    },
+    render: ExampleSandboxStatusTrackerRender,
 };

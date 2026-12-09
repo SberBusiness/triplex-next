@@ -266,8 +266,8 @@ Agent-native требует AI-Ready как предусловие: MCP-серв
 | FormFieldDescription | ✅ | ✅ |
 | FormFieldInput | ⬜ | ◐ |
 | FormFieldLabel | ⬜ | ◐ |
-| FormFieldMaskedInput | ⬜ | ◐ |
-| FormFieldPostfix | ⬜ | ◐ |
+| FormFieldMaskedInput | ✅ | ✅ |
+| FormFieldPostfix | ✅ | ✅ |
 | FormFieldPrefix | ⬜ | ◐ |
 | FormFieldTarget | ⬜ | ◐ |
 | FormFieldTextarea | ⬜ | ◐ |
@@ -335,6 +335,9 @@ Agent-native требует AI-Ready как предусловие: MCP-серв
 
 Задачи по атомам: DropdownDesktop (TRI-189),
 FormFieldClear (TRI-196).
+
+FormFieldMaskedInput — [TRI-198](https://linear.app/triplex-next/issue/TRI-198),
+FormFieldPostfix — [TRI-200](https://linear.app/triplex-next/issue/TRI-200).
 
 ### Фаза 2: MCP-сервер для потребителей (в разработке)
 Цель: AI-агенты, использующие дизайн-систему в своих проектах, смогут получать

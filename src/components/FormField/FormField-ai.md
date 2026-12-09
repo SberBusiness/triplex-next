@@ -1,7 +1,7 @@
 ---
 component: FormField
 category: FormField
-related: [FormFieldClear, FormFieldCounter, FormFieldDescription, FormGroup, TextField, TextareaField, MaskedField, SelectField, SuggestField, DateField]
+related: [FormFieldClear, FormFieldCounter, FormFieldDescription, FormFieldMaskedInput, FormFieldPostfix, FormGroup, TextField, TextareaField, MaskedField, SelectField, SuggestField, DateField]
 tokens:
   - FormField.Background_Default
   - FormField.Background_Hover
@@ -130,9 +130,9 @@ FormField.Target_PlaceholderColor_Default
 - `FormFieldLabel` — плавающий лейбл; поднимается над полем, когда поле заполнено или активно (можно форсировать props `floating`).
 - `FormFieldInput` — однострочный ввод; поддерживает render-prop `render` для подмены инпута с сохранением стилизации.
 - `FormFieldTextarea` — многострочный ввод. Высота по размеру задана как `min-height`.
-- `FormFieldMaskedInput` — маскированный ввод на базе `react-text-mask`; содержит пресеты масок (`FormFieldMaskedInput.presets`).
+- [FormFieldMaskedInput](FormFieldMaskedInput-ai.md) форматирует ввод по маске и показывает оставшиеся позиции. Готовые маски доступны в `FormFieldMaskedInput.presets`.
 - `FormFieldTarget` — нередактируемое значение с `placeholder`, используется select-подобными полями.
-- `FormFieldPrefix` / `FormFieldPostfix` — контейнеры слева/справа; их измеренная ширина становится внутренним отступом поля. Общая логика измерения и проброса ref вынесена во внутренний хук `components/useFormFieldAffixWidth.ts` (в barrel не экспортируется).
+- `FormFieldPrefix` и [FormFieldPostfix](FormFieldPostfix-ai.md) размещают элементы слева и справа. Хук `useFormFieldAffixWidth` измеряет их ширину для внутренних отступов поля.
 - [`FormFieldClear`](FormFieldClear-ai.md) — кнопка очистки в постфиксе. При нажатии мышью сохраняет текущий фокус, очистку выполняет переданный `onClick`.
 - [`FormFieldDescription`](FormFieldDescription-ai.md) размещает подсказку под полем и переключает раскладку при регистрации счётчика.
 - [`FormFieldCounter`](FormFieldCounter-ai.md) размещает переданное значение счётчика справа от подсказки.

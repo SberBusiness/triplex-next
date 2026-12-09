@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { basename, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { glob } from "glob";
+import { collectPatterns } from "./collectPatterns";
 import { collectDesignTokens, type TokensSection } from "./collectDesignTokens";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -57,10 +58,12 @@ interface ReleaseNoteEntry {
 
 interface Bundle {
     /**
+     * 3 — добавлены паттерны, сценарии и их исходники для get_patterns.
      * 2 — добавлена секция `tokens` с деревом дизайн-токенов. Бандлы версии 1
      * её не содержат, поэтому mcp-server читает секцию опционально.
      */
-    schemaVersion: 2;
+    schemaVersion: 3;
+    patterns: ReturnType<typeof collectPatterns>;
     triplexVersion: string;
     generatedAt: string;
     components: ComponentEntry[];
@@ -275,7 +278,8 @@ function main(): void {
     const releaseNotes = collectReleaseNotes();
 
     const bundle: Bundle = {
-        schemaVersion: 2,
+        schemaVersion: 3,
+        patterns: collectPatterns(ROOT),
         triplexVersion,
         generatedAt: new Date().toISOString(),
         components,
@@ -299,6 +303,7 @@ function main(): void {
             `Wrote ${out}`,
             `  triplexVersion: ${triplexVersion}`,
             `  components: ${components.length} (${aiReady} AI-ready, ${fallback} fallback)`,
+            `  patterns/scenarios: ${bundle.patterns.entries.length}`,
             `  examples: ${totalExamples}`,
             `  guides: ${guides.length}`,
             `  releaseNotes: ${releaseNotes.length}`,

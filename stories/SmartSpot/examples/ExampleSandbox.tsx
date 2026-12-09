@@ -6,15 +6,15 @@ import {
     DEFAULT_BLUR,
     DEFAULT_BREATHING_DURATION,
     DEFAULT_BREATHING_SCALE,
+    getSpotBreathingStyle,
+    getSpotMovementStyle,
     SPOTS,
-    type ISpotBreathingStyle,
+    type ISpotPosition,
 } from "./spots";
 import styles from "./ExampleSandbox.module.less";
 import spotStyles from "./Spots.module.less";
 
-interface ISpotOffset {
-    x: number;
-    y: number;
+interface ISpotOffset extends ISpotPosition {
     rotation: number;
 }
 
@@ -39,13 +39,9 @@ interface ISandboxSpot {
     className: string;
     duration: number;
     rotation: number;
-    offset?: Pick<ISpotOffset, "x" | "y">;
+    offset?: ISpotPosition;
     frames?: ISpotFrame[];
     breathing?: false | { duration: number; scale: number };
-}
-
-interface ISpotMovementStyle extends React.CSSProperties {
-    "--triplex-next-runtime-SmartSpotSandbox-Rotation": string;
 }
 
 interface ISpotSandboxProps {
@@ -254,26 +250,20 @@ export const SpotSandbox = ({
                     >
                         {spots.map((spotConfig) => {
                             const { className: spot, breathing } = spotConfig;
-                            const { x, y, rotation } = offsets[spot];
-                            const breathingStyle: ISpotBreathingStyle | undefined =
+                            const offset = offsets[spot];
+                            const breathingStyle =
                                 breathing === false
                                     ? undefined
-                                    : {
-                                          animationDuration: `${getBreathingDuration(spotConfig)}ms`,
-                                          "--smart-spot-example-breathing-amplitude":
-                                              getBreathingScale(spotConfig) / 100,
-                                      };
-                            const movementStyle: ISpotMovementStyle = {
-                                animationDuration: `${movementDurations[spot]}ms`,
-                                translate: `${x}px ${y}px`,
-                                "--triplex-next-runtime-SmartSpotSandbox-Rotation": `${rotation}deg`,
-                            };
+                                    : getSpotBreathingStyle(
+                                          getBreathingDuration(spotConfig),
+                                          getBreathingScale(spotConfig),
+                                      );
 
                             return (
                                 <div
                                     key={spot}
                                     className={clsx(spot, styles.interactiveSpot)}
-                                    style={movementStyle}
+                                    style={getSpotMovementStyle(movementDurations[spot], offset.rotation, offset)}
                                     data-dragging={draggedSpot === spot || undefined}
                                     onPointerDown={(event) => handlePointerDown(event, spot)}
                                     onPointerMove={(event) => handlePointerMove(event, spot)}

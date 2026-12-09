@@ -14,3 +14,27 @@ export const DEFAULT_BREATHING_SCALE = 10;
 export interface ISpotBreathingStyle extends CSSProperties {
     "--smart-spot-example-breathing-amplitude": number;
 }
+
+export interface ISpotPosition {
+    x: number;
+    y: number;
+}
+
+interface ISpotMovementStyle extends CSSProperties {
+    "--triplex-next-runtime-SmartSpotSandbox-Rotation": string;
+}
+
+export const getSpotBreathingStyle = (duration: number, scale: number): ISpotBreathingStyle => ({
+    animationDuration: `${duration}ms`,
+    "--smart-spot-example-breathing-amplitude": scale / 100,
+});
+
+export const getSpotMovementStyle = (
+    duration: number,
+    rotation: number,
+    position?: ISpotPosition,
+): ISpotMovementStyle => ({
+    animationDuration: `${duration}ms`,
+    translate: `${position?.x ?? 0}px ${position?.y ?? 0}px`,
+    "--triplex-next-runtime-SmartSpotSandbox-Rotation": `${rotation}deg`,
+});

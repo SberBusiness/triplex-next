@@ -1,22 +1,12 @@
 import React from "react";
 import clsx from "clsx";
-import {
-    DefaulticonStrokePrdIcon20,
-    DotshorizontalStrokeSrvIcon24,
-    ErrorStsIcon84,
-    SuccessStsIcon84,
-    WaitStsIcon84,
-    WarningStsIcon84,
-} from "@sberbusiness/icons-next";
+import { ErrorStsIcon84, SuccessStsIcon84, WaitStsIcon84, WarningStsIcon84 } from "@sberbusiness/icons-next";
 import {
     Amount,
-    Button,
     EBodyPageType,
     EBodyPageVerticalMargin,
-    EButtonTheme,
     EFontType,
     EFontWeightTitle,
-    EHeaderPageType,
     ESmartSpotAnimation,
     ETextSize,
     ETitleSize,
@@ -26,12 +16,13 @@ import {
     Text,
     Title,
 } from "@sberbusiness/triplex-next";
+import { EXAMPLE_PAGE_MESSAGE, ExamplePageHeader } from "./ExamplePageHeader";
 import {
     DEFAULT_BLUR,
     DEFAULT_BREATHING_DURATION,
     DEFAULT_BREATHING_SCALE,
+    getSpotBreathingStyle,
     SPOTS,
-    type ISpotBreathingStyle,
 } from "./spots";
 import spotStyles from "./Spots.module.less";
 
@@ -46,11 +37,7 @@ export interface IExampleArgs {
     color: keyof typeof EXAMPLE_VARIANTS;
 }
 
-const BREATHING_STYLE: ISpotBreathingStyle = {
-    animationDuration: `${DEFAULT_BREATHING_DURATION}ms`,
-    "--smart-spot-example-breathing-amplitude": DEFAULT_BREATHING_SCALE / 100,
-};
-const MESSAGE = "This message provides additional context or highlights important information to note.";
+const BREATHING_STYLE = getSpotBreathingStyle(DEFAULT_BREATHING_DURATION, DEFAULT_BREATHING_SCALE);
 
 export const Example = ({ color }: IExampleArgs) => {
     const { backgroundColor, Icon } = EXAMPLE_VARIANTS[color];
@@ -58,33 +45,7 @@ export const Example = ({ color }: IExampleArgs) => {
     return (
         <div className={spotStyles.smartSpotPreview}>
             <Page style={{ width: 864, marginInline: "auto" }}>
-                <Page.Header type={EHeaderPageType.FIRST}>
-                    <Page.Header.Title>
-                        <Page.Header.Title.Content>
-                            <Title tag="div" size={ETitleSize.H3} weight={EFontWeightTitle.BOLD}>
-                                Title text
-                            </Title>
-                            <Gap size={4} />
-                            <Text tag="div" size={ETextSize.B3} type={EFontType.SECONDARY}>
-                                {MESSAGE}
-                            </Text>
-                        </Page.Header.Title.Content>
-                        <Page.Header.Title.Controls>
-                            <Button
-                                theme={EButtonTheme.SECONDARY}
-                                icon={<DefaulticonStrokePrdIcon20 paletteIndex={0} />}
-                            />
-                            <Button
-                                theme={EButtonTheme.SECONDARY}
-                                icon={<DefaulticonStrokePrdIcon20 paletteIndex={0} />}
-                            />
-                            <Button
-                                theme={EButtonTheme.SECONDARY}
-                                icon={<DotshorizontalStrokeSrvIcon24 paletteIndex={0} />}
-                            />
-                        </Page.Header.Title.Controls>
-                    </Page.Header.Title>
-                </Page.Header>
+                <ExamplePageHeader />
                 <Page.Body
                     verticalMargin={EBodyPageVerticalMargin.SMALL}
                     type={EBodyPageType.SECOND}
@@ -125,7 +86,7 @@ export const Example = ({ color }: IExampleArgs) => {
                         </Title>
                         <Gap size={12} />
                         <Text tag="div" size={ETextSize.B3}>
-                            {MESSAGE}
+                            {EXAMPLE_PAGE_MESSAGE}
                         </Text>
                         <Gap size={8} />
                         <Text tag="div" size={ETextSize.B3} type={EFontType.SECONDARY}>

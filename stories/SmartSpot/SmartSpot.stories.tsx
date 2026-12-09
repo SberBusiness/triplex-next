@@ -14,6 +14,8 @@ import {
     ExampleRender,
     ExampleSource,
     EXAMPLE_VARIANTS,
+    ExampleStatusTrackerRender,
+    ExampleStatusTrackerSource,
     ExampleSandboxRender,
     ExampleSandboxSource,
     ExampleSandboxStatusTrackerRender,
@@ -179,17 +181,19 @@ export const Animations: StoryObj<typeof SmartSpot> = {
     render: AnimationsRender,
 };
 
+const EXAMPLE_COLOR_ARG_TYPES = {
+    color: {
+        control: "select",
+        options: Object.keys(EXAMPLE_VARIANTS),
+        description: "Цвет трёх пятен и соответствующая иконка статуса.",
+        table: { category: "Settings" },
+    },
+} satisfies StoryObj<IExampleArgs>["argTypes"];
+
 export const Example: StoryObj<IExampleArgs> = {
     name: "Example (Island)",
     args: { color: "orange" },
-    argTypes: {
-        color: {
-            control: "select",
-            options: Object.keys(EXAMPLE_VARIANTS),
-            description: "Цвет трёх пятен и соответствующая иконка статуса.",
-            table: { category: "Settings" },
-        },
-    },
+    argTypes: EXAMPLE_COLOR_ARG_TYPES,
     parameters: {
         layout: "fullscreen",
         controls: { include: ["color"] },
@@ -204,8 +208,25 @@ export const Example: StoryObj<IExampleArgs> = {
     render: ExampleRender,
 };
 
+export const ExampleStatusTracker: StoryObj<IExampleArgs> = {
+    name: "Example (StatusTracker)",
+    args: { color: "red" },
+    argTypes: EXAMPLE_COLOR_ARG_TYPES,
+    parameters: {
+        layout: "fullscreen",
+        controls: { include: ["color"] },
+        docs: {
+            source: {
+                code: ExampleStatusTrackerSource,
+                language: "tsx",
+            },
+        },
+        testRunner: { skip: true },
+    },
+    render: ExampleStatusTrackerRender,
+};
+
 export const ExampleSandbox: StoryObj<typeof SmartSpot> = {
-    name: "Example Sandbox (Island)",
     parameters: {
         controls: { disable: true },
         docs: {
@@ -220,7 +241,6 @@ export const ExampleSandbox: StoryObj<typeof SmartSpot> = {
 };
 
 export const ExampleSandboxStatusTracker: StoryObj<typeof SmartSpot> = {
-    name: "Example Sandbox (StatusTracker)",
     parameters: {
         controls: { disable: true },
         docs: {

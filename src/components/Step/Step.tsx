@@ -13,7 +13,7 @@ import styles from "./styles/Step.module.less";
 export interface IStepProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Размер компонента. По умолчанию EComponentSize.MD. */
     size?: EComponentSize;
-    /** Номер шага для отображения в кружке. */
+    /** Номер шага, отображаемый в индикаторе. */
     step: number;
     /** Статус текущего шага. */
     status: EStepStatus;
@@ -56,7 +56,7 @@ export const calcPosition = (stepCount: number, i: number): EStepPosition => {
 };
 
 /**
- * Шаг — круглый индикатор с номером и цветом по статусу.
+ * Индикатор шага с номером и цветом по статусу.
  * Если передан children, номер оборачивается в подсказку, раскрывающуюся по наведению.
  */
 export const Step = React.forwardRef<HTMLDivElement, IStepProps>(

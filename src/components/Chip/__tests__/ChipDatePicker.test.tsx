@@ -1,28 +1,16 @@
 import React from "react";
 import { render, screen, within, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ChipDatePicker } from "../ChipDatePicker/ChipDatePicker";
 import { EComponentSize } from "@sberbusiness/triplex-next/enums";
 import moment from "moment";
 import { dateFormatYYYYMMDD } from "../../../consts/DateConst";
 import { EChipType } from "../enums";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 const getChipDatePicker = () => screen.getByTestId("chip-date-picker");
 const getChip = (name: string | RegExp = "Выберите дату") => within(getChipDatePicker()).getByRole("button", { name });
-
-const setMobileView = () => {
-    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
-        matches: true,
-        media: query,
-        onchange: null,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        addListener: () => {},
-        removeListener: () => {},
-        dispatchEvent: () => false,
-    }));
-};
 
 describe("ChipDatePicker", () => {
     const defaultProps = {
@@ -34,10 +22,6 @@ describe("ChipDatePicker", () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-    });
-
-    afterEach(() => {
-        vi.restoreAllMocks();
     });
 
     it("Should render correctly with basic props", () => {
@@ -207,7 +191,7 @@ describe("ChipDatePicker", () => {
     });
 
     it("Should preserve the selected chip while mobile input is edited and commit on close", async () => {
-        setMobileView();
+        mockMobileWidth();
         const onChange = vi.fn();
         const { rerender } = render(<ChipDatePicker {...defaultProps} value="20240115" onChange={onChange} />);
 
@@ -227,7 +211,7 @@ describe("ChipDatePicker", () => {
     it.each(["31.02.2024", "12."])(
         "Should restore the controlled date after unavailable mobile input %s",
         async (input) => {
-            setMobileView();
+            mockMobileWidth();
             const onChange = vi.fn();
             render(<ChipDatePicker {...defaultProps} value="20240115" onChange={onChange} />);
 
@@ -241,7 +225,7 @@ describe("ChipDatePicker", () => {
     );
 
     it("Should clear a mobile input only when the dropdown closes", async () => {
-        setMobileView();
+        mockMobileWidth();
         const onChange = vi.fn();
         render(<ChipDatePicker {...defaultProps} value="20240115" onChange={onChange} />);
 
@@ -260,7 +244,7 @@ describe("ChipDatePicker", () => {
             props: { limitRange: { dateFrom: moment("2024-01-01"), dateTo: moment("2024-01-31") } },
         },
     ])("Should reject mobile input for $name", async ({ props }) => {
-        setMobileView();
+        mockMobileWidth();
         const onChange = vi.fn();
         render(<ChipDatePicker {...defaultProps} value="20240115" onChange={onChange} {...props} />);
 
@@ -273,7 +257,7 @@ describe("ChipDatePicker", () => {
     });
 
     it("Should commit the calendar selection instead of a pending mobile input", async () => {
-        setMobileView();
+        mockMobileWidth();
         const onChange = vi.fn();
         render(<ChipDatePicker {...defaultProps} value="20240115" onChange={onChange} />);
 

@@ -74,8 +74,10 @@ version: "1.0"
 `IslandAccordionItem`, `Tooltip`.
 
 Компонент и хук строят строку запроса независимо (`MediaMaxWidth` — из своего
-prop, хук — из константы `MOBILE_QUERY`), но обе строки собираются из
-`EScreenWidth.SM_MAX` и всегда совпадают. Правя одно, проверь второе.
+prop, хук — из константы `MOBILE_QUERY` в `constants.ts`), но обе строки
+собираются из `EScreenWidth.SM_MAX` и всегда совпадают. Правя одно, проверь
+второе. `MOBILE_QUERY` — внутренняя константа: в barrel `index.ts` не
+экспортируется.
 
 ---
 
@@ -140,10 +142,12 @@ prop, хук — из константы `MOBILE_QUERY`), но обе строк
 `ImageGalleryExtendedMain`.
 Хуком (`useMobileView`): `DateFieldTarget`, `MonthYearFieldTarget`,
 `CheckboxTreeExtended`, `IslandWidget`, `IslandAccordionItem`, `Tooltip`.
+Константой (`MOBILE_QUERY`): `Stepper` — разовая проверка ширины при
+подводке шага, без подписки на изменения.
 
-В unit-тестах потребителей мобильная/десктопная ветка задаётся подменой
-`window.matchMedia` (как в `Dropdown.test.tsx`) либо мокированием самого модуля
-`MobileView` (как в `ImageGallery.test.tsx`, `LightBox.test.tsx`).
+В unit-тестах потребителей мобильная ветка включается через `mockMobileWidth()`
+из `test-utils/mobileView.ts` (десктопная — по умолчанию) либо мокированием самого
+модуля `MobileView` (как в `ImageGallery.test.tsx`, `LightBox.test.tsx`).
 
 ---
 

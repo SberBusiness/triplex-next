@@ -1,10 +1,10 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { EComponentSize } from "../../../enums/EComponentSize";
 import { SelectExtendedFieldDropdownDefault } from "../components/SelectExtendedFieldDropdownDefault";
 import { EDropdownWidth } from "../../Dropdown/desktop/enums";
-import { EScreenWidth } from "../../../helpers/breakpoints";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 describe("SelectExtendedFieldDropdownDefault", () => {
     const mockOptions = [
@@ -99,36 +99,10 @@ describe("SelectExtendedFieldDropdownDefault", () => {
         expect(dropdown).toHaveClass("custom-dropdown-class");
     });
 
-    // В мобильном режиме Dropdown рендерит pullerProps.children. Мобильность определяется
-    // через window.matchMedia (MobileView → MediaMaxWidth → useMatchMedia), а не через
-    // window.innerWidth, поэтому мокаем matchMedia: мобильный запрос (max-width: SM_MAX) совпадает.
+    // В мобильном режиме Dropdown рендерит pullerProps.children.
     describe("mobile view", () => {
-        const originalMatchMedia = window.matchMedia;
-
         beforeEach(() => {
-            Object.defineProperty(window, "matchMedia", {
-                configurable: true,
-                writable: true,
-                value: (query: string) =>
-                    ({
-                        matches: query === `(max-width: ${EScreenWidth.SM_MAX})`,
-                        media: query,
-                        onchange: null,
-                        addEventListener: () => {},
-                        removeEventListener: () => {},
-                        addListener: () => {},
-                        removeListener: () => {},
-                        dispatchEvent: () => false,
-                    }) as unknown as MediaQueryList,
-            });
-        });
-
-        afterEach(() => {
-            Object.defineProperty(window, "matchMedia", {
-                configurable: true,
-                writable: true,
-                value: originalMatchMedia,
-            });
+            mockMobileWidth();
         });
 
         it("Should render mobile options and title", () => {

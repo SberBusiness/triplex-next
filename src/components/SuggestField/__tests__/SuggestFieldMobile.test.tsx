@@ -1,11 +1,12 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { SuggestFieldMobile } from "../mobile/SuggestFieldMobile";
 import { SuggestFieldMobileDropdown } from "../mobile/SuggestFieldMobileDropdown";
 import { ISuggestFieldMobileProps } from "../mobile/types";
 import { ISuggestFieldOption } from "../types";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 const OPTIONS: ISuggestFieldOption[] = [
     { id: "a", label: "First option" },
@@ -35,23 +36,6 @@ const mockScrollIntoView = () => {
     };
 };
 
-/** Подменяет matchMedia так, чтобы MobileView считал экран мобильным (или десктопным при mobile = false). */
-const mockScreen = (mobile = true) => {
-    vi.stubGlobal(
-        "matchMedia",
-        vi.fn().mockImplementation((query: string) => ({
-            matches: mobile,
-            media: query,
-            onchange: null,
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-            addListener: vi.fn(),
-            removeListener: vi.fn(),
-            dispatchEvent: vi.fn(),
-        })),
-    );
-};
-
 /** Перехватывает console.error: React сообщает через него о неизвестных DOM-атрибутах и обработчиках. */
 const spyConsoleError = () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -63,15 +47,19 @@ const spyConsoleError = () => {
 
 let restoreScrollIntoView: () => void;
 
-// Мобильная среда нужна всем тестам файла, поэтому настраивается один раз.
 beforeAll(() => {
-    mockScreen();
     restoreScrollIntoView = mockScrollIntoView();
 });
 
 afterAll(() => {
     restoreScrollIntoView();
-    vi.unstubAllGlobals();
+});
+
+let restoreScreenWidth: () => void;
+
+// Мобильная среда нужна всем тестам файла.
+beforeEach(() => {
+    restoreScreenWidth = mockMobileWidth();
 });
 
 type TRenderProps = Partial<ISuggestFieldMobileProps> & Pick<ISuggestFieldMobileProps, "onSelect" | "onFilter">;
@@ -490,8 +478,8 @@ describe("SuggestFieldMobile", () => {
         });
 
         it("opens the puller with options regardless of the screen width", () => {
-            mockScreen(false);
-            onTestFinished(() => mockScreen());
+            // Снимаем мок из beforeEach — остаётся десктопная ширина по умолчанию.
+            restoreScreenWidth();
             renderField({ onSelect: vi.fn(), onFilter: vi.fn() });
 
             openDropdown();

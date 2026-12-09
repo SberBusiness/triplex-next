@@ -1,7 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, createEvent } from "@testing-library/react";
 import { EFormFieldStatus, FormField, FormFieldInput, FormFieldLabel } from "@sberbusiness/triplex-next/components";
-import { IFormFieldInputProvideProps } from "../components/FormFieldInput";
 
 describe("FormFieldInput", () => {
     it("handles value changes", () => {
@@ -16,7 +15,7 @@ describe("FormFieldInput", () => {
         const input = screen.getByRole("textbox");
         fireEvent.change(input, { target: { value: "test value" } });
 
-        expect(handleChange).toHaveBeenCalled();
+        expect(handleChange).toHaveBeenCalledWith(expect.objectContaining({ target: input, type: "change" }));
     });
 
     it("handles focus and blur events", () => {
@@ -32,10 +31,10 @@ describe("FormFieldInput", () => {
 
         const input = screen.getByRole("textbox");
         fireEvent.focus(input);
-        expect(handleFocus).toHaveBeenCalled();
+        expect(handleFocus).toHaveBeenCalledWith(expect.objectContaining({ target: input, type: "focus" }));
 
         fireEvent.blur(input);
-        expect(handleBlur).toHaveBeenCalled();
+        expect(handleBlur).toHaveBeenCalledWith(expect.objectContaining({ target: input, type: "blur" }));
     });
 
     it("applies disabled state", () => {
@@ -62,21 +61,23 @@ describe("FormFieldInput", () => {
         expect(input).toHaveAttribute("placeholder", "Enter text...");
     });
 
-    it("handles custom render function", () => {
-        const customRender = vi.fn((props: IFormFieldInputProvideProps) => {
-            const { size, ...inputProps } = props;
-            return <input {...inputProps} data-testid="custom-input" />;
-        });
+    it("provides the custom input with a connected label, ref and field handlers", () => {
+        const ref = React.createRef<HTMLInputElement>();
 
         render(
-            <FormField>
+            <FormField data-testid="form-field">
                 <FormFieldLabel>Custom Render</FormFieldLabel>
-                <FormFieldInput render={customRender} />
+                <FormFieldInput
+                    ref={ref}
+                    render={(props, inputRef) => <input {...props} ref={inputRef} type="search" />}
+                />
             </FormField>,
         );
 
-        expect(customRender).toHaveBeenCalled();
-        expect(screen.getByTestId("custom-input")).toBeDefined();
+        const input = screen.getByRole("searchbox", { name: "Custom Render" });
+        expect(ref.current).toBe(input);
+        fireEvent.change(input, { target: { value: "query" } });
+        expect(screen.getByTestId("form-field")).toHaveClass("filled");
     });
 
     it("passes through additional props", () => {

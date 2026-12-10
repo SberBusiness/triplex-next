@@ -10,9 +10,19 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 
 - Добавлены цветовые группы `ColorAloe`, `ColorAster`, `ColorGerbera`, `ColorIris`, `ColorLavender`, `ColorLilac`, `ColorMimosa`, `ColorRose` и `ColorSage`.
 
+**FormFieldInput, FormFieldLabel**
+
+- Проведён AI-рефакторинг.
+
 **IslandAccordion.Item / Step**
 
 - Изменен радиус скругления индикатора с номером шага с 50% на 8px во всех размерах и статусах.
+
+**LightBox.SideOverlay**
+
+- Ловушка фокуса больше не активируется на мгновение в начале открытия: `onActivate` и `onDeactivate` из `focusTrapProps` лишний раз не вызываются.
+- Обёртка больше не скрывается на один рендер в начале закрытия.
+- Внутренний рефакторинг без изменений для потребителя.
 
 **MobileView, Stepper**
 
@@ -22,9 +32,22 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 
 - Анимация открытия и закрытия использует DOM-ссылку на контейнер. Это устраняет предупреждение о `findDOMNode` в StrictMode и ошибку при открытии на React 19.
 
+**OverlayBase**
+
+- Флаги `opening` и `closing` приходят в `children` в том же рендере, что и новое значение `opened`. Раньше один рендер они оставались прежними.
+- `onOpen` не вызывается, если оверлей закрыли до конца открытия, а `onClose` — если открыли заново до конца закрытия. То же для `Overlay` и `TopOverlay`.
+
+**Puller**
+
+- Содержимое шторки больше не монтируется заново в начале закрытия: состояние дочерних компонентов сохраняется, `autoFocus` повторно не срабатывает.
+
 **SuggestField**
 
 - Для догрузки при прокрутке списка передавайте `onScrollEnd` самому полю. Тип `dropdownProps.pullerProps` исключает одноимённый DOM-обработчик.
+
+**TopOverlay**
+
+- Обёртка больше не сжимается на один рендер в начале закрытия.
 
 **Совместимость с React**
 

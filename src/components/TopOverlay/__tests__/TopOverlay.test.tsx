@@ -27,6 +27,7 @@ interface IOverlayMockProps {
     onClose?: () => void;
     onClosing?: () => void;
     onOpen?: () => void;
+    onOpening?: () => void;
     setOpened?: (opened: boolean) => void;
 }
 
@@ -54,13 +55,14 @@ vi.mock("../../Overlay/Overlay", () => {
         onClose,
         onClosing,
         onOpen,
+        onOpening,
         setOpened,
     }: IOverlayMockProps) => {
-        const callbacks = React.useRef({ onClose, onClosing, onOpen });
+        const callbacks = React.useRef({ onClose, onClosing, onOpen, onOpening });
         const isFirstRender = React.useRef(true);
 
         React.useLayoutEffect(() => {
-            callbacks.current = { onClose, onClosing, onOpen };
+            callbacks.current = { onClose, onClosing, onOpen, onOpening };
         });
 
         React.useEffect(() => {
@@ -76,6 +78,7 @@ vi.mock("../../Overlay/Overlay", () => {
             }
 
             if (opened) {
+                callbacks.current.onOpening?.();
                 callbacks.current.onOpen?.();
             } else {
                 callbacks.current.onClosing?.();
@@ -672,6 +675,29 @@ describe("TopOverlay", () => {
             fireEvent.click(screen.getByTestId("overlay-finish-closing"));
 
             expect(wrapper.className).not.toContain("closing");
+        });
+
+        it("should keep the wrapper expanded in every commit when closing starts", () => {
+            const { container, rerender } = render(
+                <TopOverlay opened>
+                    <TestContent />
+                </TopOverlay>,
+            );
+            const wrapper = container.querySelector(".topOverlayWrapper") as HTMLElement;
+            const observer = new MutationObserver(() => {});
+            observer.observe(wrapper, { attributeFilter: ["class"], attributeOldValue: true });
+
+            rerender(
+                <TopOverlay opened={false}>
+                    <TestContent />
+                </TopOverlay>,
+            );
+
+            // oldValue записей и текущий className — это все состояния обёртки: до перехода, промежуточные и итоговое.
+            const classNames = [...observer.takeRecords().map((record) => record.oldValue), wrapper.className];
+            observer.disconnect();
+
+            classNames.forEach((className) => expect(className).toMatch(/opened|closing/));
         });
 
         it("should not apply closing class on the first render when opened is false", () => {

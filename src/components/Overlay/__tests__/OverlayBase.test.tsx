@@ -112,6 +112,54 @@ describe("OverlayBase", () => {
         expect(onOpen).toHaveBeenCalledTimes(2);
     });
 
+    it.each([
+        { interrupted: "opening", initialOpened: false, skipped: "onOpen" },
+        { interrupted: "closing", initialOpened: true, skipped: "onClose" },
+    ] as const)("does not call $skipped when $interrupted is interrupted", ({ initialOpened, skipped }) => {
+        const callbacks = { onOpen: vi.fn(), onClose: vi.fn() };
+        const renderOverlay = (opened: boolean) => (
+            <OverlayBase direction={EOverlayDirection.RIGHT} opened={opened} setOpened={vi.fn()} {...callbacks}>
+                {() => <div />}
+            </OverlayBase>
+        );
+
+        const { rerender } = render(renderOverlay(initialOpened));
+        callbacks.onOpen.mockClear();
+
+        rerender(renderOverlay(!initialOpened));
+        rerender(renderOverlay(initialOpened));
+
+        expect(callbacks[skipped]).not.toHaveBeenCalled();
+    });
+
+    it("passes the closing and opening flags to descendants in the same render as the opened change", () => {
+        type TFlags = Pick<IOverlayChildrenProvideProps, "opened" | "opening" | "closing">;
+        const received: TFlags[] = [];
+        const Probe = (flags: TFlags) => {
+            received.push(flags);
+            return null;
+        };
+        const renderOverlay = (opened: boolean) => (
+            <OverlayBase direction={EOverlayDirection.RIGHT} opened={opened} setOpened={vi.fn()}>
+                {({ opened: openedProp, opening, closing }) => (
+                    <Probe opened={openedProp} opening={opening} closing={closing} />
+                )}
+            </OverlayBase>
+        );
+
+        const { rerender } = render(renderOverlay(true));
+
+        received.length = 0;
+        rerender(renderOverlay(false));
+
+        expect(received).toEqual([{ opened: false, opening: false, closing: true }]);
+
+        received.length = 0;
+        rerender(renderOverlay(true));
+
+        expect(received).toEqual([{ opened: true, opening: true, closing: false }]);
+    });
+
     it("does not call lifecycle callbacks on initial mount when opened is false", () => {
         const onOpen = vi.fn();
         const onOpening = vi.fn();

@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, act } from "@testing-library/react";
-import { FormField, FormFieldInput, FormFieldPostfix } from "@sberbusiness/triplex-next/components";
+import { FormField, FormFieldInput, FormFieldLabel, FormFieldPostfix } from "@sberbusiness/triplex-next/components";
 import {
     getActiveResizeObserverCount,
     resetResizeObservers,
@@ -85,19 +85,20 @@ describe("FormFieldPostfix", () => {
         expect(screen.getByTestId("form-field")).toHaveStyle({ paddingLeft: "12px", paddingRight: "36px" });
     });
 
-    it("does not affect the left padding measured by the prefix", () => {
+    it("keeps the field and label aligned when the postfix width changes", () => {
         render(
             <FormField data-testid="form-field">
+                <FormFieldLabel data-testid="label">Rate</FormFieldLabel>
                 <FormFieldInput />
                 <FormFieldPostfix data-testid="postfix">%</FormFieldPostfix>
             </FormField>,
         );
 
-        act(() => {
-            resizeElement(screen.getByTestId("postfix"), 36);
-        });
-
-        expect(screen.getByTestId("form-field")).toHaveStyle({ paddingLeft: "12px" });
+        for (const width of [48, 24]) {
+            act(() => resizeElement(screen.getByTestId("postfix"), width));
+            expect(screen.getByTestId("form-field")).toHaveStyle({ paddingLeft: "12px", paddingRight: `${width}px` });
+            expect(screen.getByTestId("label")).toHaveStyle({ left: "12px", right: `${width}px` });
+        }
     });
 
     it("resets the right padding to the default value on unmount", () => {

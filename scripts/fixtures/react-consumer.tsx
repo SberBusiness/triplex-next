@@ -10,6 +10,8 @@ import {
     EComponentSize,
     ModalWindow,
     Suggest,
+    type ISuggestFieldDropdownProps,
+    TopOverlay,
     ThemeProvider,
 } from "@sberbusiness/triplex-next";
 
@@ -30,6 +32,10 @@ function recordRef(name: string) {
 const modalRef = recordRef("modal");
 const pickerRef = recordRef("picker");
 const buttonRef = recordRef("button");
+const overlayRef = recordRef("overlay");
+
+// @ts-expect-error Обработчик догрузки задаётся на SuggestField, а не в настройках Puller.
+export type PullerScrollEnd = NonNullable<ISuggestFieldDropdownProps["pullerProps"]>["onScrollEnd"];
 
 const suggestRef = recordRef("suggest");
 const chipRef = recordRef("chip");
@@ -83,6 +89,7 @@ function Consumer() {
                 <Dropdown opened={false} setOpened={() => {}} targetRef={targetRef} />
                 {opened && (
                     <>
+                        <TopOverlay opened={false} ref={overlayRef} />
                         <DatePickerExtended
                             ref={pickerRef}
                             pickedDate={null}

@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useImperativeHandle } from "react";
 import clsx from "clsx";
-import { useMergedElementRef } from "../../helpers/useMergedElementRef";
 import { FocusTrapExtended, IFocusTrapExtendedProps } from "../FocusTrapExtended";
 import { Overlay, IOverlayProps } from "../Overlay/Overlay";
 import { EOverlayDirection, IOverlayChildrenProvideProps } from "../Overlay/OverlayBase";
@@ -99,7 +98,8 @@ export const TopOverlay = React.forwardRef<HTMLDivElement, ITopOverlayProps>(
 
         const handleClosing = () => setActiveFocusTrap(false);
 
-        const setOverlayWrapperRef = useMergedElementRef(overlayWrapperRef, ref);
+        // FocusTrap уже записал DOM-узел в overlayWrapperRef к моменту вызова layout-хука.
+        useImperativeHandle(ref, () => overlayWrapperRef.current!, []);
 
         const renderOverlay = (overlayProps: IOverlayChildrenProvideProps) => (
             <>
@@ -140,7 +140,7 @@ export const TopOverlay = React.forwardRef<HTMLDivElement, ITopOverlayProps>(
                     className={classNameOverlayWrapper}
                     {...htmlDivAttributes}
                     style={wrapperStyle}
-                    ref={setOverlayWrapperRef}
+                    ref={overlayWrapperRef}
                 >
                     <Overlay
                         onClose={handleClose}

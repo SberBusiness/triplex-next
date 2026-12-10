@@ -26,7 +26,7 @@ try {
     await page.getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    for (const component of ["modal", "picker", "button"]) {
+    for (const component of ["modal", "picker", "button", "overlay"]) {
         await expect(page.locator("body")).toHaveAttribute(
             "data-" + component + "-ref",
             major === "19" ? "attach cleanup " : "attach null ",

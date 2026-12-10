@@ -49,8 +49,8 @@ export interface ISuggestFieldDropdownProps extends Omit<
     IDropdownProps,
     "children" | "opened" | "setOpened" | "targetRef" | "size" | "onSelect" | "pullerProps"
 > {
-    /** Свойства шторки Puller на мобильной ширине. Содержимое и состояние открытия компонент задаёт сам. */
-    pullerProps?: Omit<IPullerProps, "children" | "opened" | "setOpened" | "onSelect">;
+    /** Свойства шторки Puller на мобильной ширине. Обработчик конца списка задаётся через SuggestField.onScrollEnd. */
+    pullerProps?: Omit<IPullerProps, "children" | "opened" | "setOpened" | "onSelect" | "onScrollEnd">;
 }
 
 /** Опция выпадающего списка SuggestField. */

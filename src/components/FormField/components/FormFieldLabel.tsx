@@ -9,7 +9,7 @@ import styles from "../styles/FormFieldLabel.module.less";
 
 /** Свойства компонента FormFieldLabel. */
 export interface IFormFieldLabelProps extends React.HTMLAttributes<HTMLElement> {
-    /** Label отображается в уменьшенном виде над полем ввода/селектом. Если значение не задано, вычисляется как filled || active из FormFieldContext. */
+    /** Переводит подпись в плавающее состояние. По умолчанию включено для активного или заполненного поля. */
     floating?: boolean;
 }
 
@@ -19,8 +19,8 @@ const SIZE_TO_CLASS_NAME_MAP = createSizeToClassNameMap(styles);
 /**
  * Лейбл поля ввода/селекта.
  *
- * Отображается по середине поля ввода; когда инпут/селект имеет значение или фокус,
- * перемещается в верхний левый угол. Собственный идентификатор публикуется в контекст как labelId.
+ * В плавающем состоянии подпись поднимается в размере LG и скрывается в SM и MD.
+ * Собственный идентификатор публикуется в контекст как labelId.
  *
  * Тег зависит от того, есть ли в поле labelable-элемент (input, textarea, select).
  */
@@ -29,7 +29,6 @@ export const FormFieldLabel = React.forwardRef<HTMLElement, IFormFieldLabelProps
         const { targetId, size, status, filled, active, prefixWidth, postfixWidth, setLabelId } =
             useContext(FormFieldContext);
         const id = useMemo(() => (idProp === undefined ? uniqueId("label_") : idProp), [idProp]);
-        // Label отображается в уменьшенном виде над полем ввода/селектом.
         const floating = floatingProp ?? (filled || active);
 
         const classNames = clsx(

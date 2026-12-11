@@ -1,7 +1,7 @@
 ---
 component: FormField
 category: FormField
-related: [FormFieldClear, FormFieldCounter, FormFieldDescription, FormFieldInput, FormFieldLabel, FormGroup, TextField, TextareaField, MaskedField, SelectField, SuggestField, DateField]
+related: [FormFieldClear, FormFieldCounter, FormFieldDescription, FormFieldInput, FormFieldLabel, FormFieldPrefix, FormFieldTarget, FormGroup, TextField, TextareaField, MaskedField, SelectField, SuggestField, DateField]
 tokens:
   - FormField.Background_Default
   - FormField.Background_Hover
@@ -131,8 +131,8 @@ FormField.Target_PlaceholderColor_Default
 - [FormFieldInput](FormFieldInput-ai.md) поддерживает однострочный ввод и передаёт собственному элементу через `render` идентификатор, классы, обработчики и ref.
 - `FormFieldTextarea` — многострочный ввод. Высота по размеру задана как `min-height`.
 - `FormFieldMaskedInput` — маскированный ввод на базе `react-text-mask`; содержит пресеты масок (`FormFieldMaskedInput.presets`).
-- `FormFieldTarget` — нередактируемое значение с `placeholder`, используется select-подобными полями.
-- `FormFieldPrefix` / `FormFieldPostfix` — контейнеры слева/справа; их измеренная ширина становится внутренним отступом поля. Общая логика измерения и проброса ref вынесена во внутренний хук `components/useFormFieldAffixWidth.ts` (в barrel не экспортируется).
+- [FormFieldTarget](FormFieldTarget-ai.md) показывает выбранное значение или подсказку и передаёт состояние фокуса в контекст.
+- [FormFieldPrefix](FormFieldPrefix-ai.md) и `FormFieldPostfix` размещают элементы слева и справа. Хук `useFormFieldAffixWidth` измеряет каждую сторону для соответствующего отступа поля.
 - [`FormFieldClear`](FormFieldClear-ai.md) — кнопка очистки в постфиксе. При нажатии мышью сохраняет текущий фокус, очистку выполняет переданный `onClick`.
 - [`FormFieldDescription`](FormFieldDescription-ai.md) размещает подсказку под полем и переключает раскладку при регистрации счётчика.
 - [`FormFieldCounter`](FormFieldCounter-ai.md) размещает переданное значение счётчика справа от подсказки.

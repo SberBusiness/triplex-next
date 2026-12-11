@@ -1,13 +1,8 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-    EComponentSize,
-    EFormFieldStatus,
-    FormField,
-    FormFieldLabel,
-    FormFieldTarget,
-} from "@sberbusiness/triplex-next";
+import { EFormFieldStatus, FormField, FormFieldLabel, FormFieldTarget } from "@sberbusiness/triplex-next/components";
+import { EComponentSize } from "@sberbusiness/triplex-next/enums/EComponentSize";
 
 describe("FormFieldTarget", () => {
     it("counts zero as a value and restores the placeholder when the value is removed", () => {

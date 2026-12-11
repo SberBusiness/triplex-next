@@ -5,6 +5,8 @@ import { MultiselectField } from "../MultiselectField";
 import { MultiselectFieldDropdown } from "../components/MultiselectFieldDropdown";
 import { SelectExtendedFieldTarget } from "../../SelectExtendedField";
 import { EComponentSize } from "../../../enums/EComponentSize";
+import { PullerClose, PullerHeader } from "../../Puller";
+import { expectPullerReturnsFocusToTappedField, mockMobilePuller } from "../../../../test-utils/puller";
 
 describe("MultiselectField", () => {
     const mockRenderTarget = vi.fn();
@@ -132,5 +134,50 @@ describe("MultiselectField", () => {
 
     it("Should have displayName", () => {
         expect(MultiselectField.displayName).toBe("MultiselectField");
+    });
+
+    describe("mobile puller", () => {
+        beforeEach(() => {
+            mockMobilePuller();
+        });
+
+        // В шторке фокус возвращает ловушка Puller — и с children дропдауна, и со своими children шторки.
+        it.each([
+            { scenario: "the dropdown children", customChildren: false },
+            { scenario: "pullerProps.children", customChildren: true },
+        ])("returns focus to the tapped field when the Puller renders $scenario", async ({ customChildren }) => {
+            render(
+                <MultiselectField
+                    renderTarget={({ opened, setOpened }) => (
+                        <MultiselectField.Target
+                            fieldLabel="Label"
+                            label="Value"
+                            opened={opened}
+                            setOpened={setOpened}
+                        />
+                    )}
+                >
+                    {({ opened, setOpened, targetRef, dropdownRef }) => {
+                        const closeHeader = (
+                            <PullerHeader controlButtons={<PullerClose onClick={() => setOpened(false)} />} />
+                        );
+
+                        return (
+                            <MultiselectField.Dropdown
+                                opened={opened}
+                                setOpened={setOpened}
+                                targetRef={targetRef}
+                                ref={dropdownRef}
+                                pullerProps={customChildren ? { children: closeHeader } : {}}
+                            >
+                                {!customChildren && closeHeader}
+                            </MultiselectField.Dropdown>
+                        );
+                    }}
+                </MultiselectField>,
+            );
+
+            await expectPullerReturnsFocusToTappedField(screen.getByText("Value"));
+        });
     });
 });

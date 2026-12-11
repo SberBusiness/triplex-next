@@ -206,3 +206,4 @@ Postfix переключается тем же флагом `selected`: `ChipDro
 | 2026-09-07 | Создан документ AI-ready для `ChipMultiselect` (TRI-135). |
 | 2026-09-07 | AI-рефакторинг (TRI-135), API и поведение не изменены. |
 | 2026-11-29 | TRIPLEX-1064: без `pullerProps` у `MultiselectField.Dropdown` на мобильной ширине рендерится десктопный блок вместо шторки — см. `MultiselectField-ai.md`. |
+| 2026-12-04 | TRIPLEX-1066: в мобильной шторке `MultiselectField.Dropdown` фокус держит ловушка `Puller`, `focusTrapProps` дропдауна там не применяется — см. `MultiselectField-ai.md`. |

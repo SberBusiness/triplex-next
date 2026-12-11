@@ -1,7 +1,9 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { MonthYearField } from "../MonthYearField";
+import { expectPullerReturnsFocusToTappedField, mockMobilePuller } from "../../../../test-utils/puller";
 import { dateFormatYYYYMMDD } from "../../../consts/DateConst";
 import { EFormFieldStatus } from "../../FormField";
 import { EComponentSize } from "@sberbusiness/triplex-next/enums";
@@ -100,6 +102,18 @@ describe("MonthYearField", () => {
         }
     });
 
+    // Поле только для чтения и работает как select: повторный клик закрывает календарь.
+    it("toggles the calendar on a click on the field", async () => {
+        render(<MonthYearField {...defaultProps} />);
+        const field = screen.getByRole("textbox");
+
+        await userEvent.click(field);
+        expect(await screen.findByRole("dialog")).toBeInTheDocument();
+
+        await userEvent.click(field);
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
     it("applies custom className", () => {
         const { container } = render(<MonthYearField {...defaultProps} className="custom-class" />);
 
@@ -130,5 +144,17 @@ describe("MonthYearField", () => {
         rerender(<MonthYearField {...defaultProps} size={EComponentSize.LG} />);
 
         expect(screen.getByPlaceholderText("Select month")).toBeInTheDocument();
+    });
+
+    describe("mobile puller", () => {
+        beforeEach(() => {
+            mockMobilePuller();
+        });
+
+        it("keeps the field active while open and returns focus to it, not to the previously focused field", async () => {
+            render(<MonthYearField {...defaultProps} />);
+
+            await expectPullerReturnsFocusToTappedField(screen.getByRole("textbox"));
+        });
     });
 });

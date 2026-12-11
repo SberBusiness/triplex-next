@@ -126,7 +126,7 @@ Box-shadow панели и тайминги transition (`0.3s ease-in-out`) за
   получит direction/флаги и не сбросит `closing`/`opening` по `transitionEnd`.
 - **CSS-классы `bottom`/`left`/`right`/`top`/`opened`/`closing`/`fixed`/
   `overlayOpened`** управляют анимацией — переименование ломает визуальные
-  переходы и покрыто unit-тестами.
+  переходы.
 - **React 17-совместимость** (ветка `release-0`): без `useId` и других React
   18-only API.
 
@@ -135,8 +135,7 @@ Box-shadow панели и тайминги transition (`0.3s ease-in-out`) за
 `OverlayBase` вызывает каждый из `onOpening` / `onClosing` / `onOpen` / `onClose`
 **ровно один раз** за переход. Смена `opened` в рендере только выставляет
 флаги `opening` / `closing`, а сами колбэки вызываются исключительно в
-`useEffect([opening])` / `useEffect([closing])`. Однократность закреплена
-unit-тестами (`toHaveBeenCalledTimes(1)`).
+`useEffect([opening])` / `useEffect([closing])`.
 
 > Ранее (до 2026-06-17) колбэки `onOpening` / `onClosing` вызывались дважды
 > за переход — прямой вызов из `useLayoutEffect` дублировал эффект-driven вызов.
@@ -211,9 +210,6 @@ unit-тестами (`toHaveBeenCalledTimes(1)`).
 | `Directions` | `Directions.tsx` | Все 4 направления выезда панели |
 | `Fixed` | `Fixed.tsx` | Fixed-оверлей на всю страницу |
 | `VisualTests` | `VisualTests.tsx` | Скриншот-регрессия: `play` открывает панели всех направлений |
-
-Visual baseline для `components-overlay--visual-tests` генерируется только в CI
-(Linux) через `GitHub Actions → Update Visual Snapshots`.
 
 ---
 

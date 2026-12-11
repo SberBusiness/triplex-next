@@ -1,13 +1,14 @@
 import React, { useContext } from "react";
 import moment from "moment";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { DatePickerExtended, IDatePickerExtendedProps } from "../DatePickerExtended";
 import { DatePickerExtendedContext } from "../DatePickerExtendedContext";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
+import { getPullerCloseButton, mockMobilePuller } from "../../../../test-utils/puller";
 import { ECalendarPickType } from "../../Calendar/enums";
 import { dateFormatYYYYMMDD } from "../../../consts/DateConst";
 import calendarStyles from "../../Calendar/styles/Calendar.module.less";
-import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 const PICKED_DATE = "19700115";
 
@@ -276,6 +277,67 @@ describe("DatePickerExtended", () => {
         openDropdown();
 
         expect(screen.getByTestId("dropdown-header-target")).toBeInTheDocument();
+    });
+
+    describe("focus trap of the mobile Puller", () => {
+        /** Контейнер шторки Puller — на него ловушка ставит фокус при открытии. */
+        const getPuller = () => screen.getByRole("dialog");
+
+        const getHeaderInput = () => screen.getByRole("textbox", { name: "Header input" });
+
+        beforeEach(() => {
+            // Помимо мобильной ширины мокается layout: в jsdom его нет, tabbable-элементов тоже, и контейнер получил бы
+            // фокус через fallbackFocus при любом initialFocus. Мок делает кнопку закрытия tabbable — тесты проверяют
+            // initialFocus шторки.
+            mockMobilePuller();
+        });
+
+        // С мышью — тоже: двойной тап скринридера присылает mousedown, без возврата его курсор ушёл бы на страницу.
+        it.each([false, true])(
+            "focuses the Puller container and returns focus to the target (opened by mouse: %s)",
+            async (mouse) => {
+                renderDatePicker();
+                act(() => getTarget().focus());
+
+                if (mouse) {
+                    fireEvent.mouseDown(screen.getByTestId("date-picker"));
+                }
+
+                openDropdown();
+                await waitFor(() => expect(getPuller()).toHaveFocus());
+
+                fireEvent.click(getPullerCloseButton());
+
+                await waitFor(() => expect(getTarget()).toHaveFocus());
+            },
+        );
+
+        // До конца анимации закрытия шапка смонтирована: фокус на поле ставит ловушка шторки, а не монтирование.
+        it("focuses the header element given focusRef on opening and on reopening during the close animation", async () => {
+            renderDatePicker({
+                renderDropdownHeaderTarget: (focusRef) => <input aria-label="Header input" ref={focusRef} />,
+            });
+            act(() => getTarget().focus());
+
+            openDropdown();
+            await waitFor(() => expect(getHeaderInput()).toHaveFocus());
+            fireEvent.click(getPullerCloseButton());
+            await waitFor(() => expect(getTarget()).toHaveFocus());
+            expect(getPuller()).toBeInTheDocument();
+
+            openDropdown();
+
+            await waitFor(() => expect(getHeaderInput()).toHaveFocus());
+        });
+
+        it("focuses the Puller container when focusRef is not attached to an element", async () => {
+            renderDatePicker({ renderDropdownHeaderTarget: () => <input aria-label="Header input" readOnly /> });
+            act(() => getTarget().focus());
+
+            openDropdown();
+
+            await waitFor(() => expect(getPuller()).toHaveFocus());
+        });
     });
 
     it("passes className and spreads rest props to the root element", () => {

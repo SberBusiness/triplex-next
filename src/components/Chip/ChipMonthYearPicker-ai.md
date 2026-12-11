@@ -109,7 +109,7 @@ selected = getPickerValues(value, format, limitRange).calendarDate !== null
 ## Инварианты
 
 - **`forwardRef`** — не убирать. `ref` указывает на корневой `<div>` `DatePickerExtended`,
-  а не на чипс-таргет. Цель `ref` не менять — на ней держится тест `Should forward ref correctly`.
+  а не на чипс-таргет. Цель `ref` не менять.
 - **`pickType` зафиксирован** значением `ECalendarPickType.MONTH_YEAR` и исключён из props
   (`Omit`). Возможность выбрать день здесь не открывать — для этого есть `ChipDatePicker`.
 - **`label` обязателен и переопределяет опциональный `label` из `IMonthYearFieldProps`** —
@@ -122,8 +122,6 @@ selected = getPickerValues(value, format, limitRange).calendarDate !== null
   Компонент библиотеки не бросает исключений в рантайме.
 - **Barrel `src/components/Chip/index.ts`** экспортирует `ChipMonthYearPicker`,
   `ChipMonthYearPickerTarget` и их интерфейсы — сохранять.
-- **Story ids `chips-chipmonthyearpicker--*`** завязаны на baseline-скриншоты
-  в `__screenshots__/` — переименование story требует обновления baseline.
 
 ---
 
@@ -150,11 +148,14 @@ selected = getPickerValues(value, format, limitRange).calendarDate !== null
 - **Фокус:** дропдаун — `role="dialog"` с `aria-modal` и `FocusTrap`. При открытии
   с клавиатуры фокус уходит в календарь и возвращается на чипс при закрытии; при
   открытии мышью фокус не перехватывается (`mouseUsedRef` в `DatePickerExtended`).
+  Это правило только для десктопа: мобильная шторка при любом открытии забирает
+  фокус и при закрытии возвращает его на элемент, бывший в фокусе до открытия
+  (обычно чипс).
 - `disabled` у `Chip` не нативный: `pointer-events: none` плюс `tabIndex={-1}`.
   Дополнительно таргет сам игнорирует клик и Enter/Space, а `ChipClearButton`
   получает `disabled`. Программно диспатченные события всё же дойдут до DOM —
   см. `Chip-ai.md`.
-- В мобильном режиме календарь показывается как мобильный `Dropdown`: в шапке —
+- В мобильном режиме календарь показывается в шторке `Puller`: в шапке —
   поле `readOnly` с выбранным значением и `placeholder`, справа — кнопка закрытия.
 
 ---
@@ -199,3 +200,4 @@ selected = getPickerValues(value, format, limitRange).calendarDate !== null
 | 2026-09-07 | Создан компонент и документ (AI-Ready Phase 1) |
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны несимметричные имена (`ChipGroup`). Пояснения к убранным именам сохранены прозой в «Связанные компоненты»; публичный API и поведение не затронуты. |
 | 2026-10-21 | Добавлена связь с самостоятельной AI-документацией `ChipMonthYearPickerTarget`. |
+| 2026-12-04 | Мобильная шторка `Puller` удерживает фокус (TRIPLEX-1066): при любом открытии, в том числе тапом, фокус уходит в шторку и при закрытии возвращается на элемент, бывший в фокусе до открытия (обычно чипс). |

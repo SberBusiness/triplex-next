@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, within, fireEvent } from "@testing-library/react";
+import { render, screen, within, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ChipDatePicker } from "../ChipDatePicker/ChipDatePicker";
@@ -8,6 +8,7 @@ import moment from "moment";
 import { dateFormatYYYYMMDD } from "../../../consts/DateConst";
 import { EChipType } from "../enums";
 import { mockMobileWidth } from "../../../../test-utils/mobileView";
+import { mockMobilePuller } from "../../../../test-utils/puller";
 
 const getChipDatePicker = () => screen.getByTestId("chip-date-picker");
 const getChip = (name: string | RegExp = "Выберите дату") => within(getChipDatePicker()).getByRole("button", { name });
@@ -266,6 +267,16 @@ describe("ChipDatePicker", () => {
         await userEvent.click(within(screen.getByRole("grid")).getByText("21"));
 
         expect(onChange).toHaveBeenCalledExactlyOnceWith("20240221");
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        // Шторка Puller с role="dialog" остаётся в DOM до конца анимации закрытия, а в jsdom transitionend нет.
+        expect(getChip("15.01.2024")).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("Should focus the date input in the Puller header on opening", async () => {
+        mockMobilePuller();
+        render(<ChipDatePicker {...defaultProps} value="20240115" />);
+
+        await userEvent.click(getChip("15.01.2024"));
+
+        await waitFor(() => expect(within(screen.getByRole("dialog")).getByRole("textbox")).toHaveFocus());
     });
 });

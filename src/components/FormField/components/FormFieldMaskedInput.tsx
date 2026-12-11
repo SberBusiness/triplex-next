@@ -71,7 +71,7 @@ const FormFieldMaskedInputBase = React.forwardRef<HTMLDivElement, IFormFieldMask
         const [placeholderValue, setPlaceholderValue] = useState("");
         const [filledLength, setFilledLength] = useState(0);
         const pasted = useRef(false);
-        const { filled, focused, size, status } = useContext(FormFieldContext);
+        const { filled, active, size, status } = useContext(FormFieldContext);
 
         /*
          * Для маски телефона значение приводится к виду с префиксом "+7 (" — см. normalizePhoneText,
@@ -206,8 +206,9 @@ const FormFieldMaskedInputBase = React.forwardRef<HTMLDivElement, IFormFieldMask
             }
         };
 
+        // Маска видна в активном поле, даже без фокуса, — как placeholder у остальных полей FormField.
         const getPlaceholderValue = () => {
-            if ((!filled && !focused) || (!value && placeholder)) {
+            if ((!filled && !active) || (!value && placeholder)) {
                 return "";
             }
             return placeholderValue;

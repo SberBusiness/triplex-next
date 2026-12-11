@@ -4,7 +4,7 @@ import { FormFieldContext } from "../FormFieldContext";
 import { useFormFieldAffixWidth } from "./useFormFieldAffixWidth";
 import styles from "../styles/FormFieldPrefix.module.less";
 
-/** Свойства компонента FormFieldPrefix. */
+/** HTML-атрибуты корневого span. В children передаются элементы слева от поля ввода. */
 export interface IFormFieldPrefixProps extends React.HTMLAttributes<HTMLSpanElement> {}
 
 /**

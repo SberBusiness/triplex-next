@@ -18,10 +18,12 @@ version: "1.0"
 
 Собственной разметки у компонента почти нет. Это надстройка над
 `SelectExtendedField`, которая добавляет три вещи: раздачу размера частям
-выпадающего блока через контекст, перехват фокуса внутри открытого блока
-(`FocusTrap`) и правило «после открытия мышью фокус на поле не возвращается».
-Состоянием открытости, закрытием по `Escape` и по нажатию вне блока по-прежнему
-владеет `SelectExtendedField`.
+выпадающего блока через контекст, перехват фокуса внутри блока через `FocusTrap`
+и правило «после открытия мышью фокус на поле не возвращается». Последние две
+действуют только вне шторки: в ней фокусом управляет ловушка `Puller`.
+Состоянием открытости, закрытием по `Escape` и по нажатию вне блока владеет
+`SelectExtendedField`. Исключение — `Escape` при фокусе в шторке: его
+обрабатывает `Puller` (см. «Accessibility»).
 
 Используй когда: нужен множественный выбор — чекбоксы со счётчиком, дерево
 категорий, фильтр с явным подтверждением — и выбранное показывается тегами в поле.
@@ -67,13 +69,13 @@ html-атрибуты корневого `<div>` — приходит из `Sele
 
 | Prop | Тип | По умолчанию | Описание |
 |---|---|---|---|
-| `focusTrapProps` | `FocusTrapProps` | — | Прокидывается в `FocusTrap`. `focusTrapOptions` мержатся поверх умолчаний компонента |
+| `focusTrapProps` | `FocusTrapProps` | — | Прокидывается в `FocusTrap` десктопной версии. `focusTrapOptions` мержатся поверх умолчаний компонента. В шторке не применяется: там фокус держит ловушка `Puller`, настраиваемая через `pullerProps.focusTrapProps` |
 | `width` | `EDropdownWidth` | `EDropdownWidth.MIN_TARGET` | Умолчание задаёт компонент; потребитель может переопределить |
 | `size` | `EComponentSize` | из контекста | Умолчание — `size` мульти-списка; явный prop имеет приоритет |
 | `opened`, `setOpened`, `targetRef` | — | — | Обязательные, приходят из рендер-функции `children` |
 | `pullerProps` | `Omit<IPullerProps, "opened" \| "setOpened">` | — | Мобильная версия — шторка `Puller`, содержимое — в `pullerProps.children`. Без prop'а на мобильной ширине — десктопный блок без ограничения высоты по viewport: `Footer` на низком экране может уйти за край (см. «Инварианты») |
 
-Умолчания `focusTrapOptions`: `clickOutsideDeactivates: true`,
+Умолчания `focusTrapOptions` (только вне шторки): `clickOutsideDeactivates: true`,
 `preventScroll: true`, `returnFocusOnDeactivate` — по признаку «блок открыт мышью».
 Любое из них переопределяется через `focusTrapProps.focusTrapOptions`.
 
@@ -118,11 +120,12 @@ MultiselectField.Divider_Color
 - Barrel `src/components/MultiselectField/index.ts` экспортирует только `MultiselectField` и `IMultiselectFieldProps`. Части выпадающего блока публичны **через статические свойства** (`MultiselectField.Dropdown.Header` и т.д.), а не через barrel. Их типы (`IMultiselectFieldDropdownProps`, `IMultiselectFieldDropdownContentProps`, ...) в публичный API не входят — выносить их туда без отдельного решения не нужно.
 - Статические свойства `MultiselectField.Target`, `MultiselectField.Dropdown` и `MultiselectFieldDropdown.Header` / `.Content` / `.Footer` — часть публичного API.
 - `MultiselectField.Target` — это `SelectExtendedFieldTarget` по ссылке (`MultiselectField.Target === SelectExtendedFieldTarget`). Правки в нём затрагивают также `SelectField` и `ChipSelect`.
-- **Мобильная версия включается только через `pullerProps`.** `MultiselectFieldDropdown` передаёт prop в `Dropdown` как есть, а тот включает шторку по его truthiness. Не подставлять заглушку вместо отсутствующего prop'а: без `pullerProps.children` в шторку попадают десктопные `Header` / `Content` / `Footer`, а они там прозрачны — у контейнера шторки нет фона. Содержимое шторки потребитель собирает из `PullerHeader` / `PullerBody` / `PullerFooter`. Обе ветки покрыты unit-тестами в `MultiselectFieldDropdown.test.tsx`.
+- **Мобильная версия включается только через `pullerProps`.** `MultiselectFieldDropdown` передаёт prop в `Dropdown`, а тот включает шторку по его truthiness. Не подставлять заглушку вместо отсутствующего prop'а: без `pullerProps.children` в шторку попадают десктопные `Header` / `Content` / `Footer`, а они там прозрачны — у контейнера шторки нет фона. Содержимое шторки потребитель собирает из `PullerHeader` / `PullerBody` / `PullerFooter`.
 - Признак «открыт мышью» живёт в `mouseUsedRef` в контексте: `MultiselectField` ставит его в `true` на `mousedown`, `MultiselectFieldDropdown` сбрасывает в `false`, когда блок закрылся. Он не state — переключение не должно вызывать перерисовку.
+- В шторке (`pullerProps` и мобильная ширина) собственного `FocusTrap` нет: шторка получает `pullerProps.children || children` без обёртки, а ловушка оборачивает только десктопный блок (без `children` не рендерится). Шторку или десктоп выбирает `Dropdown` — его условие (`useMobileView`) в компоненте не дублировать. Фокус держит ловушка `Puller`, настраиваемая через `pullerProps.focusTrapProps`. Признак `mouseUsedRef` на шторку не распространять: тап, включая двойной тап скринридера, тоже присылает `mousedown`, и фокус после тапа перестал бы возвращаться.
 - `size` из props раздаётся **только через контекст** и до поля выбора не доходит. Потребитель передаёт размер в `MultiselectField.Target` сам. Не «чинить» это без согласования: у поля и у выпадающего блока размеры могут различаться намеренно (в примерах фильтр внутри `Header` — размера SM при MD-поле).
 - `Header` / `Content` / `Footer` объявлены как `React.FC` и `ref` **не пробрасывают** — в отличие от `MultiselectField` и `MultiselectField.Dropdown`. Перевод их на `forwardRef` обратно совместим по props, но меняет тип компонента, поэтому делается отдельной задачей, а не попутно.
-- `Content` имеет `tabIndex={-1}`: он фокусируется программно (в том числе `FocusTrap`), но не попадает в обход по `Tab`. Не убирать.
+- `Content` имеет `tabIndex={-1}`: он фокусируется программно (в том числе ловушкой фокуса), но не попадает в обход по `Tab`. Не убирать.
 - Классы `sm` / `md` / `lg` в `MultiselectFieldDropdownContent.module.less` читаются через `createSizeToClassNameMap` — переименование класса ломает соответствие размеру.
 - Компонент React 17-совместим (ветка `release-0`): не использовать `useId`, `useSyncExternalStore`, `useInsertionEffect` и поведение, зависящее от automatic batching.
 
@@ -130,11 +133,12 @@ MultiselectField.Divider_Color
 
 ## Accessibility
 
-- Пока выпадающий блок открыт, фокус заперт внутри него (`FocusTrap` из `focus-trap-react`). Содержимое обёрнуто в `<div role="presentation">` — обёртка нужна `FocusTrap` как единственный контейнер и не должна попадать в дерево доступности.
-- `clickOutsideDeactivates: true` — нажатие вне блока снимает перехват фокуса, после чего блок закрывает уже `SelectExtendedField` по своему `mousedown`-слушателю.
-- Возврат фокуса на поле при закрытии зависит от того, как блок открыли: после клавиатуры фокус возвращается, после мыши — нет (иначе клик вне блока повторно подсвечивал бы поле). Признак сбрасывается на каждое закрытие, поэтому следующее открытие оценивается заново.
+- Пока выпадающий блок открыт, фокус заперт внутри него: в десктопном блоке — `FocusTrap` из `focus-trap-react`, в шторке — ловушка `Puller`. Для `FocusTrap` содержимое обёрнуто в `<div role="presentation">`: обёртка нужна ему как единственный контейнер и не должна попадать в дерево доступности.
+- `clickOutsideDeactivates: true` (вне шторки) — нажатие вне блока снимает перехват фокуса, после чего блок закрывает уже `SelectExtendedField` по своему `mousedown`-слушателю.
+- В десктопном блоке возврат фокуса на поле при закрытии зависит от того, как блок открыли: после клавиатуры фокус возвращается, после мыши — нет (иначе клик вне блока повторно подсвечивал бы поле). Признак «открыт мышью» сбрасывается на каждое закрытие, поэтому следующее открытие оценивается заново.
+- В шторке по умолчанию ловушка `Puller` при открытии ставит фокус на контейнер шторки, а не на первый tabbable (элемент с `autoFocus` остаётся в фокусе); после закрытия она возвращает фокус на элемент, бывший в фокусе до открытия (обычно поле), в том числе после тапа. С `pullerProps.focusTrapProps.active: false` фокус не удерживается и не возвращается.
 - `aria-haspopup="listbox"` и `aria-expanded` выставляет `MultiselectField.Target` (то есть `SelectExtendedFieldTarget`). Клавиши открытия поля — `Space`, `Enter`, `ArrowDown`, `ArrowUp`, только когда фокус на самом поле, а не на кнопке тега.
-- `Escape` закрывает блок из любого места страницы — слушатель `SelectExtendedField` висит на `window`.
+- `Escape` закрывает блок из любого места страницы — слушатель `SelectExtendedField` висит на `window`. При фокусе внутри открытой шторки `Escape` обрабатывает `Puller`: закрывает блок через `setOpened`, переданный в `MultiselectField.Dropdown`, и не пускает событие до `window`.
 - Роли и клавиатурную навигацию **внутри** блока компонент не задаёт: содержимое произвольное (чекбоксы, дерево, кнопки), `aria-controls` и `aria-label` на элементах — забота потребителя. Если в блоке есть `DropdownList`, клавиши поля передаются ему, а `aria-activedescendant` на `MultiselectField.Target` выставляет `SelectExtendedField.Target` из контекста `SelectExtendedField`.
 - Компонент не хардкодит текстовые строки: `fieldLabel`, `placeholder`, подписи кнопок и заголовок мобильной версии передаёт потребитель — библиотека мультиязычная.
 - В состоянии `loading` у `Content` `LoaderScreen` перекрывает содержимое подложкой, но элементы под ней остаются в DOM и в порядке обхода — если содержимое нужно отключить, потребитель делает это сам.
@@ -151,7 +155,7 @@ MultiselectField.Divider_Color
 
 **Внутри папки компонента:**
 
-- `MultiselectFieldDropdown` (`MultiselectField.Dropdown`) — выпадающий блок: `Dropdown` внутри `FocusTrap`.
+- `MultiselectFieldDropdown` (`MultiselectField.Dropdown`) — выпадающий блок: `Dropdown`, содержимое которого вне шторки обёрнуто в `FocusTrap`.
 - `MultiselectFieldDropdownHeader` / `Content` / `Footer` — слоты блока; своя логика есть только у `Content` (размер из контекста, `loading`).
 - `MultiselectFieldContext` — внутренний контекст (`size`, `mouseUsedRef`). Из barrel не экспортируется, в публичный API не выносить.
 
@@ -203,3 +207,4 @@ MultiselectField.Divider_Color
 | 2026-10-29 | TRIPLEX-1028: клик и Enter / Space на кнопках тегов и других фокусируемых элементах внутри `MultiselectField.Target` больше не переключают выпадающий блок, `stopPropagation` в `onKeyDown` тегов для этого не нужен. Клавиши открытия — см. «Accessibility». `onClear` у `MultiselectField.Target` получает событие клика. |
 | 2026-11-05 | TRIPLEX-1039: `MultiselectField.Target` выставляет `aria-activedescendant` из `DropdownListContext`, а клавиши поля передаются `DropdownList` в блоке, если он там есть (через `SelectExtendedField`). |
 | 2026-11-29 | TRIPLEX-1064: без `pullerProps` на мобильной ширине рендерится десктопный блок вместо прозрачной шторки. |
+| 2026-12-04 | TRIPLEX-1066: в мобильной шторке `MultiselectFieldDropdown` не рендерит собственный `FocusTrap`, фокус держит ловушка `Puller` (настройка — `pullerProps.focusTrapProps`); `focusTrapProps` компонента применяется только вне шторки. Без `children` десктопный блок рендерится без `FocusTrap`. По умолчанию после закрытия фокус возвращается на элемент, бывший в фокусе до открытия (обычно поле), в том числе после тапа. `Escape` при фокусе в шторке закрывает её через `Puller` без всплытия события. |

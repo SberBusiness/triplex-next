@@ -1,12 +1,14 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, test, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ChipSuggest } from "@sberbusiness/triplex-next/components/Chip/ChipSuggest/ChipSuggest";
 import { IChipSuggestProps } from "@sberbusiness/triplex-next/components/Chip/ChipSuggest/types";
 import { EChipType } from "@sberbusiness/triplex-next/components/Chip/enums";
 import { ISuggestOption } from "@sberbusiness/triplex-next/components/Suggest/types";
 import { EComponentSize } from "@sberbusiness/triplex-next/enums/EComponentSize";
 import { EVENT_KEY_CODES } from "@sberbusiness/triplex-next/utils/keyboard";
+import { getPullerCloseButton, mockMobilePuller } from "../../../../test-utils/puller";
 
 const TARGET_TEST_ID = "chip-suggest";
 
@@ -172,6 +174,39 @@ describe("ChipSuggest", () => {
 
             fireEvent.keyDown(input, { keyCode: EVENT_KEY_CODES.ENTER });
             expect(onSelect).toHaveBeenCalledWith(options[1]);
+        });
+    });
+
+    describe("mobile Puller", () => {
+        beforeEach(() => {
+            mockMobilePuller();
+        });
+
+        const getDropdownInput = () => within(screen.getByRole("dialog")).getByRole("textbox");
+
+        // До конца анимации закрытия содержимое шторки смонтировано: фокус на поле ставит ловушка, а не монтирование.
+        test("focuses the filter input on opening and on reopening during the close animation", async () => {
+            renderChipSuggest();
+
+            await userEvent.click(getTarget());
+            await waitFor(() => expect(getDropdownInput()).toHaveFocus());
+            fireEvent.click(getPullerCloseButton());
+            await waitFor(() => expect(getTarget()).toHaveAttribute("aria-expanded", "false"));
+
+            fireEvent.click(getTarget());
+
+            await waitFor(() => expect(getDropdownInput()).toHaveFocus());
+        });
+
+        test("keeps the mobile content and input focus when dropdownProps.pullerProps is passed", async () => {
+            renderChipSuggest({ dropdownProps: { pullerProps: { "aria-label": "Город" } } });
+
+            await userEvent.click(getTarget());
+
+            expect(screen.getByRole("dialog", { name: "Город" })).toBeInTheDocument();
+            // Шапка с кнопкой закрытия есть только в мобильном наполнении: без него шторка показала бы десктопное.
+            expect(getPullerCloseButton()).toBeInTheDocument();
+            await waitFor(() => expect(getDropdownInput()).toHaveFocus());
         });
     });
 });

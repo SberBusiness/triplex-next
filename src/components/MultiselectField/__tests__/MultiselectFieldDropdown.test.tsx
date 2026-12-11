@@ -47,9 +47,14 @@ describe("MultiselectFieldDropdown", () => {
         contextValue?: IMultiselectFieldContext,
     ) => {
         const dropdown = (
-            <MultiselectFieldDropdown opened setOpened={mockSetOpened} targetRef={targetRef} {...props}>
-                <div data-testid="dropdown-content">Dropdown content</div>
-            </MultiselectFieldDropdown>
+            <MultiselectFieldDropdown
+                opened
+                setOpened={mockSetOpened}
+                targetRef={targetRef}
+                // children можно переопределить через props, в том числе на undefined.
+                children={<div data-testid="dropdown-content">Dropdown content</div>}
+                {...props}
+            />
         );
 
         return render(
@@ -88,6 +93,12 @@ describe("MultiselectFieldDropdown", () => {
 
         expect(screen.getByTestId("focus-trap")).toContainElement(presentation);
         expect(presentation).toContainElement(screen.getByTestId("dropdown-content"));
+    });
+
+    it("Should not render focus trap without children", () => {
+        renderDropdown({ children: undefined });
+
+        expect(screen.queryByTestId("focus-trap")).not.toBeInTheDocument();
     });
 
     it("Should forward ref to the dropdown container", () => {
@@ -129,6 +140,13 @@ describe("MultiselectFieldDropdown", () => {
             expect(getFocusTrapOptions()).toMatchObject({ returnFocusOnDeactivate: false });
         });
 
+        // pullerProps на десктопной ширине шторку не включают: правило «открыт мышью» действует.
+        it("Should not return focus on desktop width with pullerProps when opened by mouse", () => {
+            renderDropdown({ pullerProps: {} }, { size: EComponentSize.MD, mouseUsedRef: { current: true } });
+
+            expect(getFocusTrapOptions()).toMatchObject({ returnFocusOnDeactivate: false });
+        });
+
         it("Should let consumer options override the defaults", () => {
             renderDropdown({
                 focusTrapProps: { focusTrapOptions: { clickOutsideDeactivates: false, initialFocus: false } },
@@ -161,36 +179,77 @@ describe("MultiselectFieldDropdown", () => {
     });
 
     describe("mobile version", () => {
-        // Мобильную версию приходится искать по классу чужого компонента: у Puller
-        // нет ни role, ни aria-атрибутов, ни data-testid. Переименование класса
-        // puller в Puller/styles/Puller.module.less уронит эти тесты.
+        // Мобильную версию узнаём по role="dialog": её ставит контент Puller, у десктопного блока такой роли нет.
         it("Should render the desktop version on desktop width", () => {
             renderDropdown();
 
-            expect(document.querySelector(".puller")).toBeNull();
+            expect(screen.queryByRole("dialog")).toBeNull();
             expect(screen.getByTestId("dropdown-content")).toBeInTheDocument();
         });
 
-        // Шторку без pullerProps не включаем: десктопные части в ней прозрачны.
-        it("Should render the desktop version on mobile width without pullerProps", () => {
-            mockMobileWidth();
-
-            renderDropdown();
-
-            expect(document.querySelector(".puller")).toBeNull();
-            expect(screen.getByTestId("dropdown-content")).toBeInTheDocument();
-        });
-
-        it("Should render pullerProps children instead of dropdown children on mobile width", () => {
-            mockMobileWidth();
-
-            renderDropdown({
-                pullerProps: { children: <div data-testid="mobile-content">Mobile content</div> },
+        describe("on mobile width", () => {
+            beforeEach(() => {
+                mockMobileWidth();
             });
 
-            expect(document.querySelector(".puller")).not.toBeNull();
-            expect(screen.getByTestId("mobile-content")).toBeInTheDocument();
-            expect(screen.queryByTestId("dropdown-content")).not.toBeInTheDocument();
+            // Шторку без pullerProps не включаем: десктопные части в ней прозрачны.
+            it("Should render the desktop version without pullerProps", () => {
+                renderDropdown();
+
+                expect(screen.queryByRole("dialog")).toBeNull();
+                expect(screen.getByTestId("dropdown-content")).toBeInTheDocument();
+            });
+
+            it("Should render pullerProps children instead of dropdown children", () => {
+                renderDropdown({
+                    pullerProps: { children: <div data-testid="mobile-content">Mobile content</div> },
+                });
+
+                expect(screen.getByRole("dialog")).toBeInTheDocument();
+                expect(screen.getByTestId("mobile-content")).toBeInTheDocument();
+                expect(screen.queryByTestId("dropdown-content")).not.toBeInTheDocument();
+            });
+
+            // У Puller по умолчанию tabindex="-1" ставится только при активной ловушке фокуса.
+            it.each([
+                { scenario: "the dropdown children", pullerProps: {} },
+                { scenario: "pullerProps.children", pullerProps: { children: <div>Mobile content</div> } },
+            ])("Should activate the Puller focus trap for $scenario", ({ pullerProps }) => {
+                renderDropdown({ pullerProps });
+
+                expect(screen.getByRole("dialog")).toHaveAttribute("tabindex", "-1");
+            });
+
+            it("Should render the dropdown children inside the Puller without its own focus trap", () => {
+                renderDropdown({ pullerProps: {} });
+
+                expect(screen.getByRole("dialog")).toContainElement(screen.getByTestId("dropdown-content"));
+                // Мок FocusTrap общий: одна ловушка в DOM — это ловушка Puller, собственной у дропдауна нет.
+                expect(screen.getAllByTestId("focus-trap")).toHaveLength(1);
+            });
+
+            it("Should not put its own focus trap into the Puller without any children", () => {
+                renderDropdown({ pullerProps: {}, children: undefined });
+
+                expect(screen.getByRole("dialog")).toBeInTheDocument();
+                expect(screen.getAllByTestId("focus-trap")).toHaveLength(1);
+            });
+
+            it("Should not apply focusTrapProps of the dropdown in the Puller", () => {
+                renderDropdown({
+                    pullerProps: {},
+                    // Опция-маркер: её не задаёт по умолчанию ни дропдаун, ни Puller.
+                    focusTrapProps: { focusTrapOptions: { allowOutsideClick: true } },
+                });
+
+                expect(getFocusTrapOptions()).not.toHaveProperty("allowOutsideClick");
+            });
+
+            it("Should disable the Puller focus trap via pullerProps.focusTrapProps.active", () => {
+                renderDropdown({ pullerProps: { focusTrapProps: { active: false } } });
+
+                expect(screen.getByRole("dialog")).not.toHaveAttribute("tabindex");
+            });
         });
     });
 

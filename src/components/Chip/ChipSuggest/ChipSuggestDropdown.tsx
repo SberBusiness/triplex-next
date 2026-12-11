@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useRef } from "react";
 import { EComponentSize } from "../../../enums/EComponentSize";
 import { FocusTrap } from "focus-trap-react";
 import { EVENT_KEY_CODES } from "../../../utils/keyboard";
@@ -9,11 +9,12 @@ import { Dropdown, DropdownList, DropdownListItem } from "../../Dropdown";
 import { ChipSuggestDesktopDropdownField } from "./desktop/ChipSuggestDesktopDropdownField";
 import { SuggestMobileDropdownContent } from "../../Suggest/SuggestMobileDropdownContent";
 import { setForwardedRef } from "../../../helpers/setForwardedRef";
+import { usePullerInitialFocus } from "../../Puller/usePullerInitialFocus";
 
 const KEY_CODES_SELECTABLE = [EVENT_KEY_CODES.ENTER];
 
 const ChipSuggestDropdownBase = <T extends ISuggestOption>(
-    { children, size, targetRef, focusTrapProps, ...restProps }: IChipSuggestDropdownProps<T>,
+    { children, size, targetRef, focusTrapProps, pullerProps, ...restProps }: IChipSuggestDropdownProps<T>,
     ref: React.ForwardedRef<HTMLDivElement>,
 ) => {
     const {
@@ -27,6 +28,11 @@ const ChipSuggestDropdownBase = <T extends ISuggestOption>(
         onSelect,
         setDropdownOpen,
     } = useSuggestContext<T>();
+
+    // Поле ввода в шапке шторки. Фокус на него ставит ловушка Puller при каждом открытии, а не autoFocus:
+    // при повторном открытии во время анимации закрытия содержимое ещё смонтировано, и autoFocus не сработал бы.
+    const mobileInputRef = useRef<HTMLInputElement>(null);
+    const pullerFocusTrapProps = usePullerInitialFocus(mobileInputRef, pullerProps?.focusTrapProps);
 
     const setRef = useCallback(
         (instance: HTMLDivElement | null) => {
@@ -89,8 +95,12 @@ const ChipSuggestDropdownBase = <T extends ISuggestOption>(
             targetRef={targetRef}
             opened={dropdownOpen}
             setOpened={handleDropdownOpen}
+            // pullerProps потребителя дополняют умолчания, а не заменяют их: иначе любое переданное свойство
+            // подменило бы мобильное наполнение десктопным.
             pullerProps={{
-                children: <SuggestMobileDropdownContent />,
+                children: <SuggestMobileDropdownContent inputRef={mobileInputRef} />,
+                ...pullerProps,
+                focusTrapProps: pullerFocusTrapProps,
             }}
             {...restProps}
             ref={setRef}

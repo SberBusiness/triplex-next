@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import { ISuggestFieldOption } from "../types";
 import { ISuggestFieldMobileDropdownProps } from "./types";
 import {
@@ -11,6 +11,7 @@ import {
     PullerList,
     PullerListItem,
 } from "../../Puller";
+import { usePullerInitialFocus } from "../../Puller/usePullerInitialFocus";
 import { SuggestFieldMobileDropdownHint } from "./SuggestFieldMobileDropdownHint";
 import styles from "../styles/SuggestFieldMobile.module.less";
 
@@ -30,15 +31,18 @@ const SuggestFieldMobileDropdownBase = <T extends ISuggestFieldOption = ISuggest
         onSelect,
         onFilter,
         onScrollEnd,
+        focusTrapProps,
         ...restProps
     }: ISuggestFieldMobileDropdownProps<T>,
     ref: React.ForwardedRef<HTMLDivElement>,
 ) => {
+    const inputRef = useRef<HTMLInputElement>(null);
+    const pullerFocusTrapProps = usePullerInitialFocus(inputRef, focusTrapProps);
     const valueLabel = value?.label ?? "";
     const [inputValue, setInputValue] = useState(valueLabel);
 
     // Поле ввода сбрасывается к label при смене value.id или opened: при повторном открытии
-    // во время анимации закрытия содержимое ещё смонтировано и автофокус не срабатывает.
+    // во время анимации закрытия содержимое ещё смонтировано, и начальное значение state не применяется.
     const [prev, setPrev] = useState({ valueId: value?.id, opened });
     if (value?.id !== prev.valueId || opened !== prev.opened) {
         setPrev({ valueId: value?.id, opened });
@@ -85,7 +89,15 @@ const SuggestFieldMobileDropdownBase = <T extends ISuggestFieldOption = ISuggest
     );
 
     return (
-        <Puller {...restProps} opened={opened} setOpened={setOpened} ref={ref}>
+        <Puller
+            {...restProps}
+            // Поле ввода получает фокус при каждом открытии через ловушку шторки, а не autoFocus: при повторном
+            // открытии во время анимации закрытия содержимое ещё смонтировано, и autoFocus не сработал бы.
+            focusTrapProps={pullerFocusTrapProps}
+            opened={opened}
+            setOpened={setOpened}
+            ref={ref}
+        >
             <PullerHeader
                 controlButtons={
                     <>
@@ -95,9 +107,9 @@ const SuggestFieldMobileDropdownBase = <T extends ISuggestFieldOption = ISuggest
                 }
             >
                 <PullerInput
+                    ref={inputRef}
                     value={inputValue}
                     placeholder={placeholder}
-                    autoFocus={true}
                     onFocus={handleInputFocus}
                     onChange={handleInputChange}
                 />

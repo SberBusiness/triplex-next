@@ -21,8 +21,12 @@ export interface IDatePickerExtendedProps
     dropdownTargetRef?: React.RefObject<HTMLElement>;
     /** Рендер-функция целевого элемента. */
     renderTarget: () => React.ReactNode;
-    /** Рендер-функция целевого элемента в заголовке Puller. */
-    renderDropdownHeaderTarget: () => React.ReactNode;
+    /**
+     * Рендер-функция целевого элемента в заголовке Puller.
+     * `focusRef` — ref для элемента, который получает фокус при каждом открытии шторки (например, поле ввода).
+     * Если его никуда не передать, фокус ставится на контейнер шторки.
+     */
+    renderDropdownHeaderTarget: (focusRef: React.RefCallback<HTMLElement>) => React.ReactNode;
     /** Callback на открытие Dropdown. */
     onDropdownOpen?: () => void;
     /** Callback на закрытие Dropdown. */

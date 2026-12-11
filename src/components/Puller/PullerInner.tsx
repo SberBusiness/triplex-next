@@ -1,11 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import clsx from "clsx";
+import { isKey } from "../../utils/keyboard";
+import { mergeRefs } from "../../utils/refs";
+import { FocusTrapExtended, IFocusTrapExtendedProps } from "../FocusTrapExtended";
 import { IOverlayChildrenProvideProps } from "../Overlay/OverlayBase";
 import { useToken } from "../ThemeProvider/useToken";
+import { usePullerFocusTrap } from "./usePullerFocusTrap";
 import styles from "./styles/Puller.module.less";
 
 /** Свойства компонента PullerInner. */
-export interface IPullerInnerProps extends IOverlayChildrenProvideProps, React.HTMLAttributes<HTMLDivElement> {}
+export interface IPullerInnerProps extends IOverlayChildrenProvideProps, React.HTMLAttributes<HTMLDivElement> {
+    /** Свойства ловушки фокуса. Ловушка включена по умолчанию, отключается через `{ active: false }`. */
+    focusTrapProps?: IFocusTrapExtendedProps;
+}
 
 /** Внутренняя разметка Puller: подложка и контент с анимацией открытия/закрытия. */
 export const PullerInner = React.forwardRef<HTMLDivElement, IPullerInnerProps>(
@@ -19,10 +26,20 @@ export const PullerInner = React.forwardRef<HTMLDivElement, IPullerInnerProps>(
             setOpened,
             setClosing,
             setOpening,
+            focusTrapProps,
+            tabIndex,
             ...restProps
         },
         ref,
     ) => {
+        // Внутренний ref нужен ловушке фокуса; наружу пробрасывается тот же узел.
+        const contentRef = useRef<HTMLDivElement | null>(null);
+        const setContentRef = useMemo(() => mergeRefs(contentRef, ref), [ref]);
+        const { focusTrapProps: trapProps, focusTrapEnabled } = usePullerFocusTrap({
+            opened: openedProps,
+            focusTrapProps,
+            contentRef,
+        });
         // Флаги догоняют props на следующем тике: без кадра в закрытом виде CSS-переход открытия не запустится.
         const [openingState, setOpeningState] = useState(false);
         const [openedState, setOpenedState] = useState(false);
@@ -58,6 +75,23 @@ export const PullerInner = React.forwardRef<HTMLDivElement, IPullerInnerProps>(
             }
         };
 
+        // После тапа mousedown приходит позже touchstart, когда ловушка уже вернула фокус: без preventDefault
+        // нажатие на нефокусируемую подложку увело бы его на body.
+        const handleBackdropMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+            event.preventDefault();
+            closePuller();
+        };
+
+        // Escape закрывает открытую шторку, когда фокус внутри неё. Всплытие останавливается: события портала идут
+        // по дереву React, и иначе закрылись бы и внешняя шторка, и модальное окно со слушателем на window.
+        // Во время анимации закрытия шторка уже закрыта, и Escape достаётся внешнему слою.
+        const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+            if (openedProps && isKey(event.key, "ESCAPE")) {
+                event.stopPropagation();
+                setOpened(false);
+            }
+        };
+
         if (!openingProps && !openedProps && !closing) {
             return null;
         }
@@ -68,17 +102,40 @@ export const PullerInner = React.forwardRef<HTMLDivElement, IPullerInnerProps>(
         };
 
         return (
-            <div className={clsx(styles.pullerWrapper, scopeClassName, className)}>
+            <FocusTrapExtended {...trapProps}>
                 <div
-                    className={clsx(styles.pullerBackdrop, animationClassNames)}
-                    onTransitionEnd={handleTransitionEnd}
-                    onTouchStart={closePuller}
-                    onMouseDown={closePuller}
-                />
-                <div className={clsx(styles.puller, animationClassNames)} {...restProps} ref={ref}>
-                    {children}
+                    // Обёртка принимает нажатия и во время анимации закрытия: подложка закрывает шторку по touchstart,
+                    // и иначе mousedown и click того же тапа достались бы элементу под ней.
+                    className={clsx(styles.pullerWrapper, scopeClassName, className)}
+                    onKeyDown={handleKeyDown}
+                >
+                    {/*
+                     * Скрыта от скринридера: для него это кнопка без подписи,
+                     * закрывать шторку — через PullerClose.
+                     */}
+                    <div
+                        aria-hidden="true"
+                        className={clsx(styles.pullerBackdrop, animationClassNames)}
+                        onTransitionEnd={handleTransitionEnd}
+                        onTouchStart={closePuller}
+                        onMouseDown={handleBackdropMouseDown}
+                    />
+                    <div
+                        // Шторка модальна: подложка перекрывает страницу. Имя (aria-label / aria-labelledby)
+                        // передаёт потребитель, role и aria-modal он же может переопределить.
+                        role="dialog"
+                        aria-modal="true"
+                        {...restProps}
+                        // tabIndex нужен, чтобы ловушка могла поставить фокус на контейнер
+                        // (initialFocus, fallbackFocus).
+                        tabIndex={tabIndex ?? (focusTrapEnabled ? -1 : undefined)}
+                        className={clsx(styles.puller, animationClassNames)}
+                        ref={setContentRef}
+                    >
+                        {children}
+                    </div>
                 </div>
-            </div>
+            </FocusTrapExtended>
         );
     },
 );

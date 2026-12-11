@@ -5,7 +5,6 @@ import { DatePickerExtendedContext } from "../DatePickerExtended/DatePickerExten
 import { TextField } from "../TextField/TextField";
 import { FormFieldClear } from "../FormField/components/FormFieldClear";
 import { ButtonIcon } from "../Button/ButtonIcon";
-import { useMobileView } from "../MobileView";
 import { isKey } from "../../utils/keyboard";
 import { EComponentSize } from "../../enums";
 import { EFormFieldStatus } from "../FormField/enums";
@@ -27,28 +26,22 @@ const SIZE_TO_CALENDAR_ICON_MAP = {
 };
 
 export const MonthYearFieldTarget = React.forwardRef<HTMLDivElement, IMonthYearFieldTargetProps>(
-    ({ className, size = EComponentSize.MD, postfix, onClear, inputProps, ...restProps }, ref) => {
+    ({ className, size = EComponentSize.MD, postfix, onClear, inputProps, active, ...restProps }, ref) => {
         const { dropdownOpen, setDropdownOpen } = useContext(DatePickerExtendedContext);
         const { status } = restProps;
         const {
             className: inputClassName,
             onKeyDown: onInputKeyDown,
-            onMouseDown: onInputMouseDown,
+            onClick: onInputClick,
             ...restInputProps
         } = inputProps;
-        const adaptive = useMobileView();
         const disabled = status === EFormFieldStatus.DISABLED;
 
-        const handleMouseDown: React.MouseEventHandler<HTMLInputElement> = (event) => {
-            if (!dropdownOpen) {
-                if (adaptive) {
-                    event.preventDefault();
-                }
-                // setTimeout для корректной работы label
-                setTimeout(() => setDropdownOpen(true));
-            }
-
-            onInputMouseDown?.(event);
+        // Открытие по click, а не по mousedown: к click поле уже в фокусе, и ловушка шторки вернёт его туда.
+        // Клик переключает календарь, как Enter / Space и кнопка-иконка: поле только для чтения и работает как select.
+        const handleInputClick: React.MouseEventHandler<HTMLInputElement> = (event) => {
+            setDropdownOpen(!dropdownOpen);
+            onInputClick?.(event);
         };
 
         const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => {
@@ -87,11 +80,14 @@ export const MonthYearFieldTarget = React.forwardRef<HTMLDivElement, IMonthYearF
                     ...restInputProps,
                     className: clsx(SIZE_TO_INPUT_CLASS_NAME_MAP[size], inputClassName),
                     readOnly: true,
-                    onMouseDown: handleMouseDown,
+                    onClick: handleInputClick,
                     onKeyDown: handleInputKeyDown,
                 }}
                 postfix={renderPostfixContent()}
                 {...restProps}
+                // Поле активно, пока открыт календарь: фокус в это время может быть в календаре или в шторке,
+                // и без этого лейбл опускался бы.
+                active={active || dropdownOpen}
                 ref={ref}
             />
         );

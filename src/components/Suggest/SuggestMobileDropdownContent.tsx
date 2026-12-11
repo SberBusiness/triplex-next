@@ -13,11 +13,19 @@ import {
 import { Text, EFontType, ETextSize } from "../Typography";
 import styles from "./styles/SuggestDropdown.module.less";
 
+/** Свойства компонента SuggestMobileDropdownContent. */
+export interface ISuggestMobileDropdownContentProps {
+    /** Ссылка на поле ввода в шапке шторки: на него ловушка Puller ставит фокус при открытии. */
+    inputRef?: React.Ref<HTMLInputElement>;
+}
+
 /**
  * Наполнение мобильного Dropdown (шторки Puller) внутри Suggest.
  * Данные и обработчики берёт из SuggestContext, поэтому рендерится только внутри Suggest.
  */
-export const SuggestMobileDropdownContent = <T extends ISuggestOption>() => {
+export const SuggestMobileDropdownContent = <T extends ISuggestOption>({
+    inputRef,
+}: ISuggestMobileDropdownContentProps) => {
     const {
         value,
         options,
@@ -74,9 +82,9 @@ export const SuggestMobileDropdownContent = <T extends ISuggestOption>() => {
                 }
             >
                 <PullerInput
+                    ref={inputRef}
                     value={inputValue}
                     placeholder={placeholder}
-                    autoFocus={true}
                     onFocus={handleInputFocus}
                     onChange={handleInputChange}
                 />

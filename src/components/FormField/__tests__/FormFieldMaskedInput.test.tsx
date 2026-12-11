@@ -84,18 +84,34 @@ describe("FormFieldMaskedInput", () => {
         expect(inputRef).toHaveBeenLastCalledWith(null);
     });
 
-    it("updates the mask hint when the format and controlled value change", () => {
+    it("updates the mask hint before layout effects when the controlled value or mask changes", () => {
         const { container, rerender } = renderMaskedInput({ value: "12", placeholderMask: "дд.мм.гггг" });
         expect(getMaskLayer(container)).toEqual({ mirror: "12.", rest: "мм.гггг" });
 
-        rerender(
-            <FormField>
-                <FormFieldMaskedInput mask={masks.time} placeholderMask="чч:мм" value="101" />
-            </FormField>,
-        );
+        const recordHint = vi.fn();
+        const HintObserver = () => {
+            // Снимаем подсказку до useEffect поля, пока act ещё не завершил обновление.
+            React.useLayoutEffect(() => {
+                recordHint(getMaskLayer(container));
+            });
+            return null;
+        };
+        const updateField = (value: string, mask: typeof masks.date, placeholderMask: string) =>
+            rerender(
+                <>
+                    <FormField>
+                        <FormFieldMaskedInput value={value} mask={mask} placeholderMask={placeholderMask} />
+                    </FormField>
+                    <HintObserver />
+                </>,
+            );
 
+        updateField("101", masks.date, "дд.мм.гггг");
+        expect(recordHint).toHaveBeenLastCalledWith({ mirror: "10.1", rest: "м.гггг" });
+
+        updateField("101", masks.time, "чч:мм");
+        expect(recordHint).toHaveBeenLastCalledWith({ mirror: "10:1", rest: "м" });
         expect(getInput()).toHaveValue("10:1");
-        expect(getMaskLayer(container)).toEqual({ mirror: "10:1", rest: "м" });
     });
 
     it("prefers the input placeholder over the mask hint in an empty focused field", async () => {

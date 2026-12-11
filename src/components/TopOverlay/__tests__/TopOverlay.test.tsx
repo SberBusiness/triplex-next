@@ -588,13 +588,15 @@ describe("TopOverlay", () => {
         it("should forward ref to the wrapper element", () => {
             const ref = React.createRef<HTMLDivElement>();
 
-            const { container } = render(
+            const { container, unmount } = render(
                 <TopOverlay opened={false} ref={ref}>
                     <TestContent />
                 </TopOverlay>,
             );
 
             expect(ref.current).toBe(container.querySelector(".topOverlayWrapper"));
+            unmount();
+            expect(ref.current).toBeNull();
         });
 
         it("should merge consumer className with own wrapper classes", () => {

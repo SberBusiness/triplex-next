@@ -8,11 +8,11 @@ import styles from "../styles/ImageGalleryExtendedMain.module.less";
 
 /** Свойства ImageGalleryExtendedMain. */
 export interface IImageGalleryExtendedMainProps extends React.HTMLAttributes<HTMLDivElement> {
-    /** Высота крупной картинки. `'auto'` — фиксированные значения по breakpoint. */
+    /** Высота области изображения. По умолчанию "auto" — высота из стилей для текущей ширины экрана. */
     height?: "auto" | number | string;
-    /** Показывать ли блюр-слой по краям. */
+    /** Показывать размытую копию изображения на фоне. По умолчанию false. */
     withBlur?: boolean;
-    /** Обработчик клика по картинке. Получает индекс активного изображения. */
+    /** Обработчик клика по картинке. Получает её индекс в массиве items. */
     onImageClick?: (index: number) => void;
     /** Накладываемое поверх картинки содержимое — например, `ImageGalleryExtended.Nav` со стрелками. */
     children?: React.ReactNode;
@@ -42,17 +42,21 @@ export const ImageGalleryExtendedMain = React.forwardRef<HTMLDivElement, IImageG
         const mainStyle: IImageGalleryExtendedMainStyle | undefined = heightValue
             ? { ...style, "--triplex-next-runtime-ImageGalleryExtended-Main_Height": heightValue }
             : style;
-        const handleImageClick = onImageClick ? () => onImageClick(selectedIndex) : undefined;
+        const slide = (
+            <ImageGalleryExtendedSlide
+                item={item}
+                withBlur={withBlur}
+                onClick={onImageClick ? () => onImageClick(selectedIndex) : undefined}
+            />
+        );
 
         return (
             <div {...rest} ref={ref} className={clsx(styles.main, className)} style={mainStyle}>
-                <MobileView
-                    fallback={<ImageGalleryExtendedSlide item={item} withBlur={withBlur} onClick={handleImageClick} />}
-                >
+                <MobileView fallback={slide}>
                     {items.length > 1 ? (
                         <ImageGalleryExtendedSwipeTrack withBlur={withBlur} onImageClick={onImageClick} />
                     ) : (
-                        <ImageGalleryExtendedSlide item={item} withBlur={withBlur} onClick={handleImageClick} />
+                        slide
                     )}
                 </MobileView>
 

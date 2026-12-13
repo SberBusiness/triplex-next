@@ -39,7 +39,7 @@ export const TopOverlay = React.forwardRef<HTMLDivElement, ITopOverlayProps>(
         // Позиция top обёртки оверлея, высчитывается исходя из scrollTop родителя. undefined — ещё не рассчитана.
         const [overlayWrapperTopPosition, setOverlayWrapperTopPosition] = useState<number | undefined>(undefined);
         // Предыдущее состояние открыт/закрыт.
-        const prevOpened = useRef(opened);
+        const [prevOpened, setPrevOpened] = useState(opened);
         // Флаг первого рендера. Отличает открытие на маунте от открытия переходом.
         const isFirstRender = useRef(true);
         // Ref контейнера.
@@ -78,18 +78,11 @@ export const TopOverlay = React.forwardRef<HTMLDivElement, ITopOverlayProps>(
             isFirstRender.current = false;
         }, []);
 
-        useEffect(() => {
-            // Флаг opened поменялся на false.
-            if (prevOpened.current && !opened) {
-                setClosing(true);
-
-                // Флаг opened поменялся на true.
-            } else if (!prevOpened.current && opened) {
-                updateTopPosition();
-            }
-
-            prevOpened.current = opened;
-        }, [opened]);
+        // closing выставляется в рендере, а не в эффекте: иначе на один рендер обёртка теряет и opened, и closing.
+        if (prevOpened !== opened) {
+            setPrevOpened(opened);
+            setClosing(!opened);
+        }
 
         const handleClose = () => {
             setClosing(false);
@@ -154,6 +147,7 @@ export const TopOverlay = React.forwardRef<HTMLDivElement, ITopOverlayProps>(
                         onClose={handleClose}
                         onClosing={handleClosing}
                         onOpen={handleOpen}
+                        onOpening={updateTopPosition}
                         opened={opened}
                         setOpened={noopSetOpened}
                         className={styles.topOverlay}

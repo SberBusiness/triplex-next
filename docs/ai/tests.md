@@ -267,6 +267,12 @@ afterEach(() => {
 });
 ```
 
+**Мобильная ширина экрана** (`MobileView`, `useMobileView`) — через
+`mockMobileWidth()` из `test-utils/mobileView.ts`, а не своим моком `matchMedia`.
+Вызывай в `it` или `beforeEach` (не в `beforeAll`): мок снимается сам по
+завершении теста или раньше, если вызвать возвращённую функцию. Десктопная
+ширина задана по умолчанию в `vitest.setup.ts`.
+
 ---
 
 ## Visual regression тесты (Storybook test-runner)

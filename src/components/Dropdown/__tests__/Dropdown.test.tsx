@@ -1,24 +1,8 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { Dropdown } from "../Dropdown";
-
-/** Подменяет matchMedia, чтобы MobileView отрендерил мобильную или десктопную ветку. */
-const setMobileView = (matches: boolean) => {
-    vi.spyOn(window, "matchMedia").mockImplementation(
-        (query: string) =>
-            ({
-                matches,
-                media: query,
-                onchange: null,
-                addEventListener: () => {},
-                removeEventListener: () => {},
-                addListener: () => {},
-                removeListener: () => {},
-                dispatchEvent: () => false,
-            }) as unknown as MediaQueryList,
-    );
-};
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 interface IDropdownProps extends Partial<React.ComponentProps<typeof Dropdown>> {
     dropdownRef?: React.Ref<HTMLDivElement>;
@@ -38,14 +22,6 @@ const DropdownWithTarget = ({ dropdownRef, children, ...props }: IDropdownProps)
 };
 
 describe("Dropdown", () => {
-    beforeEach(() => {
-        setMobileView(false);
-    });
-
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it("renders the desktop dropdown into document.body", () => {
         const { container } = render(<DropdownWithTarget />);
 
@@ -146,7 +122,7 @@ describe("Dropdown", () => {
         });
 
         it("renders the mobile version on a narrow screen", () => {
-            setMobileView(true);
+            mockMobileWidth();
 
             render(<DropdownWithTarget pullerProps={{ children: <span>Mobile content</span> }} />);
 
@@ -156,7 +132,7 @@ describe("Dropdown", () => {
         });
 
         it("falls back to children when pullerProps has no children", () => {
-            setMobileView(true);
+            mockMobileWidth();
 
             render(<DropdownWithTarget pullerProps={{}} />);
 
@@ -164,7 +140,7 @@ describe("Dropdown", () => {
         });
 
         it("renders the mobile version into pullerProps.renderContainer", () => {
-            setMobileView(true);
+            mockMobileWidth();
             const renderContainer = document.createElement("div");
 
             render(<DropdownWithTarget pullerProps={{ renderContainer }} />);
@@ -174,7 +150,7 @@ describe("Dropdown", () => {
         });
 
         it("renders the desktop version on a narrow screen without pullerProps", () => {
-            setMobileView(true);
+            mockMobileWidth();
 
             render(<DropdownWithTarget />);
 

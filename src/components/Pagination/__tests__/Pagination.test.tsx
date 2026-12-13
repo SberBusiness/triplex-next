@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PaginationNavigation } from "../components/PaginationNavigation";
 import { PaginationNavigationButton } from "../components/PaginationNavigationButton";
 import { PaginationPageButton } from "../components/PaginationPageButton";
@@ -9,7 +9,7 @@ import { PaginationSelect } from "../components/PaginationSelect";
 import { EPaginationNavigationIconDirection } from "../enums";
 import { Pagination } from "../Pagination";
 import { MasterTable } from "../../Table/MasterTable";
-import { EScreenWidth } from "../../../helpers/breakpoints";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 describe("Pagination", () => {
     const getPagination = () => screen.getByTestId("pagination");
@@ -313,35 +313,10 @@ describe("PaginationSelect", () => {
         expect(screen.getByText("Page size")).toBeInTheDocument();
     });
 
-    // В мобильном режиме выпадающий список рендерит заголовок mobileTitle. Мобильность определяется
-    // через window.matchMedia (MobileView → MediaMaxWidth → useMatchMedia), поэтому мокаем matchMedia.
+    // В мобильном режиме выпадающий список рендерит заголовок mobileTitle.
     describe("mobile view", () => {
-        const originalMatchMedia = window.matchMedia;
-
         beforeEach(() => {
-            Object.defineProperty(window, "matchMedia", {
-                configurable: true,
-                writable: true,
-                value: (query: string) =>
-                    ({
-                        matches: query === `(max-width: ${EScreenWidth.SM_MAX})`,
-                        media: query,
-                        onchange: null,
-                        addEventListener: () => {},
-                        removeEventListener: () => {},
-                        addListener: () => {},
-                        removeListener: () => {},
-                        dispatchEvent: () => false,
-                    }) as unknown as MediaQueryList,
-            });
-        });
-
-        afterEach(() => {
-            Object.defineProperty(window, "matchMedia", {
-                configurable: true,
-                writable: true,
-                value: originalMatchMedia,
-            });
+            mockMobileWidth();
         });
 
         it("Should use paginationLabel as mobileTitle by default", () => {

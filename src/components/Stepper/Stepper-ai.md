@@ -138,7 +138,7 @@ Stepper.Step_Color_Disabled
 - `StepperExtended` — база: `Stepper` рендерит его и наследует его интерфейс (`IStepperProps extends Omit<IStepperExtendedProps, "children">`). Туда же уходят, когда нужен нестандартный состав шага.
 - `StepperStep` — шаг ленты, доступен как `Stepper.Step` и `StepperExtended.Step`. Отдельного AI.md нет: через `Stepper` он настраивается полями элемента `steps`, вся его семантика описана выше.
 - `StepperStepIcon` — иконка статуса шага: маппинг значения `EStepperStepIconType` (`FILLED`, `SUCCESS`, `WARNING`, `ERROR`, `WAIT`) в иконку из `@sberbusiness/icons-next`. Отдельного AI.md нет — это тривиальная обёртка с единственным prop `type`.
-- `Step` — альтернативный визуальный паттерн шагов: нумерованный кружок с подписью и тултипом вместо ленты-стрелок.
+- `Step` подходит для собственной компоновки шагов. Каждый индикатор показывает номер и статус шага, при необходимости — подсказку по наведению.
 - `CarouselExtended` — прокручиваемая лента, которую `Stepper` рендерит сам; ему же передаётся величина прокрутки одним кликом.
 - `ButtonIcon` — кнопки прокрутки ленты, которые `Stepper` рендерит через render-props `buttonPrev` / `buttonNext` карусели.
 

@@ -1,8 +1,5 @@
 import { useMatchMedia } from "../MediaWidth/useMatchMedia";
-import { EScreenWidth } from "../../helpers/breakpoints";
-
-/** Медиа-запрос для проверки мобильного экрана. */
-const MOBILE_QUERY = `(max-width: ${EScreenWidth.SM_MAX})`;
+import { MOBILE_QUERY } from "./constants";
 
 /**
  * Хук для проверки, является ли устройство мобильным (экран <= SM_MAX).

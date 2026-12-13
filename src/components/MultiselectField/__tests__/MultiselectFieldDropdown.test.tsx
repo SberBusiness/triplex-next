@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MultiselectField } from "../MultiselectField";
 import { MultiselectFieldDropdown } from "../components/MultiselectFieldDropdown";
 import { MultiselectFieldDropdownHeader } from "../components/MultiselectFieldDropdownHeader";
@@ -8,6 +8,7 @@ import { MultiselectFieldDropdownContent } from "../components/MultiselectFieldD
 import { MultiselectFieldDropdownFooter } from "../components/MultiselectFieldDropdownFooter";
 import { MultiselectFieldContext, IMultiselectFieldContext } from "../MultiselectFieldContext";
 import { EComponentSize } from "../../../enums/EComponentSize";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 /**
  * Минимальный контракт FocusTrap, нужный тесту. Тип объявляется локально, а не берётся из
@@ -160,27 +161,6 @@ describe("MultiselectFieldDropdown", () => {
     });
 
     describe("mobile version", () => {
-        const originalMatchMedia = window.matchMedia;
-
-        /** Заставляет MobileView считать, что ширина экрана мобильная. */
-        const mockMobileWidth = () => {
-            window.matchMedia = ((query: string) =>
-                ({
-                    matches: true,
-                    media: query,
-                    onchange: null,
-                    addEventListener: () => {},
-                    removeEventListener: () => {},
-                    addListener: () => {},
-                    removeListener: () => {},
-                    dispatchEvent: () => false,
-                }) as unknown as MediaQueryList) as typeof window.matchMedia;
-        };
-
-        afterEach(() => {
-            window.matchMedia = originalMatchMedia;
-        });
-
         // Мобильную версию приходится искать по классу чужого компонента: у Puller
         // нет ни role, ни aria-атрибутов, ни data-testid. Переименование класса
         // puller в Puller/styles/Puller.module.less уронит эти тесты.

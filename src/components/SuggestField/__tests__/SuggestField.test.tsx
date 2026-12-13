@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SuggestField } from "../SuggestField";
 import { ISuggestFieldOption, ISuggestFieldProps } from "../types";
 import { FormFieldInput } from "../../FormField";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 const OPTIONS: ISuggestFieldOption[] = [
     { id: "a", label: "First option" },
@@ -22,23 +23,6 @@ const renderField = (props: Partial<ISuggestFieldProps> = {}) =>
             {...props}
         />,
     );
-
-/** Подменяет matchMedia так, чтобы MobileView считал экран мобильным. */
-const mockMobileScreen = () => {
-    vi.stubGlobal(
-        "matchMedia",
-        vi.fn().mockImplementation((query: string) => ({
-            matches: true,
-            media: query,
-            onchange: null,
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-            addListener: vi.fn(),
-            removeListener: vi.fn(),
-            dispatchEvent: vi.fn(),
-        })),
-    );
-};
 
 // Поведение платформенных вариантов проверяется в SuggestFieldDesktop.test.tsx и
 // SuggestFieldMobile.test.tsx. Здесь — только то, что делает сам SuggestField: выбор варианта
@@ -60,13 +44,8 @@ describe("SuggestField", () => {
     });
 
     describe("on mobile width", () => {
-        // useMatchMedia читает matchMedia на рендере, поэтому мока на этот describe достаточно.
-        beforeAll(() => {
-            mockMobileScreen();
-        });
-
-        afterAll(() => {
-            vi.unstubAllGlobals();
+        beforeEach(() => {
+            mockMobileWidth();
         });
 
         it("renders the mobile variant with a read-only input", () => {

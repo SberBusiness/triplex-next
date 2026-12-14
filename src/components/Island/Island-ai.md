@@ -156,7 +156,8 @@ Island.Type3_Shadow
 
 ## Инварианты
 
-- **`forwardRef`** у `Island`, `Island.Header`, `Island.Body` и `Island.Footer` ведёт на корневой `<div>`.
+- **`forwardRef`** у `Island`, `Island.Header`, `Island.Header.Description`, `Island.Body` и
+  `Island.Footer` ведёт на корневой `<div>`.
   У `Island.Header.Title` ref типизирован как `HTMLElement` и ведёт на DOM-элемент заголовка.
 - **Корневой элемент — `<div>`** у Island, Header, Body и Footer. Смена тега меняет дефолтный
   `display` и семантику, то есть ломает вёрстку потребителей (селекторы отступов

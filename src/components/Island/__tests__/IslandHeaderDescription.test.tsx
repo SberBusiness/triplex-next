@@ -21,10 +21,12 @@ describe("IslandHeaderDescription", () => {
         expect(screen.getByText("Description")).toHaveClass(textClassName, "regular", "secondary");
     });
 
-    it("uses the default typography and forwards attributes", () => {
+    it("uses the default typography and forwards attributes and ref to the root div", () => {
+        const ref = React.createRef<HTMLDivElement>();
+
         render(
             <Island.Header>
-                <Island.Header.Description className="custom" id="island-description">
+                <Island.Header.Description className="custom" id="island-description" ref={ref}>
                     Description
                 </Island.Header.Description>
             </Island.Header>,
@@ -34,5 +36,7 @@ describe("IslandHeaderDescription", () => {
 
         expect(description).toHaveClass("b3", "regular", "custom");
         expect(description).toHaveAttribute("id", "island-description");
+        expect(ref.current).toBeInstanceOf(HTMLDivElement);
+        expect(ref.current).toBe(description);
     });
 });

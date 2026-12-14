@@ -24,7 +24,9 @@ const SIZE_TO_FONT_WEIGHT_MAP: Record<EComponentSize, EFontWeightTitle> = {
 };
 
 /** Свойства компонента IslandHeaderTitle. */
-export interface IIslandHeaderTitleProps extends React.HTMLAttributes<HTMLDivElement> {}
+export interface IIslandHeaderTitleProps extends React.HTMLAttributes<HTMLDivElement> {
+    children?: React.ReactNode;
+}
 
 /** Заголовок шапки. */
 export const IslandHeaderTitle = React.forwardRef<HTMLElement, IIslandHeaderTitleProps>(

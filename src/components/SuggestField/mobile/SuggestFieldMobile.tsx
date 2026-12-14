@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { ISuggestFieldMobileProps } from "./types";
 import { ISuggestFieldOption } from "../types";
 import { EComponentSize } from "../../../enums";
@@ -8,10 +8,12 @@ import { DataTestId } from "../../../consts/DataTestId";
 import { FormFieldInput, FormFieldClear } from "../../FormField";
 import { LoaderSmall, ELoaderSmallTheme } from "../../Loader";
 import { useDropdownOpenCallbacks } from "../../Dropdown/useDropdownOpenCallbacks";
+import { isKey } from "../../../utils/keyboard";
 
 /**
  * Мобильный SuggestField.
- * Отображает поле ввода (target). При получении полем ввода фокуса - отображает мобильный Dropdown.
+ * Отображает поле ввода (target). По тапу или ArrowDown / ArrowUp на поле ввода
+ * отображает мобильный Dropdown; фокус поля его не открывает.
  */
 export const SuggestFieldMobile = <T extends ISuggestFieldOption = ISuggestFieldOption>({
     value,
@@ -31,6 +33,7 @@ export const SuggestFieldMobile = <T extends ISuggestFieldOption = ISuggestField
     onScrollEnd,
     renderInput,
     inputProps,
+    active,
     // Из настроек выпадающего списка мобильному варианту нужны только pullerProps и колбэки открытия,
     // остальное в restProps ушло бы в DOM.
     dropdownProps: { pullerProps, onOpen: onDropdownOpen, onClose: onDropdownClose } = {},
@@ -49,29 +52,37 @@ export const SuggestFieldMobile = <T extends ISuggestFieldOption = ISuggestField
 
     useDropdownOpenCallbacks(dropdownOpen, onDropdownOpen, handleDropdownClose);
 
-    const handleInputFocus = useCallback<React.FocusEventHandler<HTMLInputElement>>(
-        (event) => {
+    // Обработчики ниже без useCallback: Input и FormFieldClear не мемоизированы и перерисовываются вместе с полем.
+
+    // Шторка открывается тапом, а не фокусом: модальное окно по фокусу нарушает WCAG 3.2.1.
+    // Тап фокусирует поле, поэтому ловушка шторки при закрытии сама возвращает фокус в него.
+    const handleInputClick: React.MouseEventHandler<HTMLInputElement> = (event) => {
+        setDropdownOpen(true);
+        inputProps.onClick?.(event);
+    };
+
+    // Клавиатурный аналог handleInputClick. preventDefault — чтобы стрелки не прокручивали страницу.
+    const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => {
+        if (isKey(event.key, "ARROW_DOWN") || isKey(event.key, "ARROW_UP")) {
+            event.preventDefault();
             setDropdownOpen(true);
-            inputProps.onFocus?.(event);
-        },
-        [inputProps],
-    );
+        }
 
-    const handleClear = useCallback<React.MouseEventHandler<HTMLButtonElement>>(
-        (event) => {
-            if (value !== undefined) {
-                onSelect(undefined);
+        inputProps.onKeyDown?.(event);
+    };
 
-                // Поле-триггер показывает label значения, поэтому «поле не пустое» здесь равно «label не пустой».
-                if (value.label.length !== 0) {
-                    onFilter("");
-                }
+    const handleClear: React.MouseEventHandler<HTMLButtonElement> = (event) => {
+        if (value !== undefined) {
+            onSelect(undefined);
+
+            // Поле-триггер показывает label значения, поэтому «поле не пустое» здесь равно «label не пустой».
+            if (value.label.length !== 0) {
+                onFilter("");
             }
+        }
 
-            onClear?.(event);
-        },
-        [value, onSelect, onFilter, onClear],
-    );
+        onClear?.(event);
+    };
 
     return (
         <TextFieldBase
@@ -85,18 +96,22 @@ export const SuggestFieldMobile = <T extends ISuggestFieldOption = ISuggestField
                 </React.Fragment>
             }
             {...restProps}
+            // Поле активно, пока открыта шторка, как SelectExtendedField.Target: фокус в это время в шторке.
+            // Иначе после открытия со стрелок лейбл опускался бы, когда ловушка уводит фокус из поля.
+            active={active || dropdownOpen}
             ref={ref}
         >
             <Input
                 value={value?.label ?? ""}
                 placeholder={placeholder}
                 role="combobox"
-                aria-autocomplete="list"
+                aria-haspopup="dialog"
                 aria-expanded={dropdownOpen}
                 data-test-id={dataTestId && `${dataTestId}${DataTestId.Suggest.input}`}
                 {...inputProps}
                 readOnly={true}
-                onFocus={handleInputFocus}
+                onClick={handleInputClick}
+                onKeyDown={handleInputKeyDown}
             />
             <SuggestFieldMobileDropdown
                 {...pullerProps}

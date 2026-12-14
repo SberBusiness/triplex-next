@@ -102,7 +102,7 @@ const { context, activeDescendant, handleKeyDown } = useDropdownListKeyboard();
 
 - `DropdownList` в качестве `children` принимает `DropdownList.Item` — напрямую или в компоненте-обёртке (так работает `renderDropdownListItem` у `SuggestField`). `id`, `selected`, `onSelect` и `keyCodesForSelection` список читает из props прямого child: обёртка должна получать их сама и передавать вложенному `DropdownList.Item`, а `onSelect`, заданный только внутри обёртки, с клавиатуры не вызывается. Children без prop `id` в навигации не участвуют и рендерятся как есть. Пункты внутри `Fragment` не поддерживаются.
 - `DropdownList` использует `forwardRef`: `ref` указывает на корневой прокручиваемый `<div role="listbox">`.
-- Закрытие по `Escape`, `Tab` и клику вне меню `Dropdown` **не реализует**. Это ответственность потребителя либо `ButtonDropdownExtended`.
+- Закрытие по `Escape`, `Tab` и клику вне меню десктопный `Dropdown` **не реализует**. Это ответственность потребителя либо `ButtonDropdownExtended`. Мобильная шторка `Puller` закрывается по `Escape` (фокус внутри шторки) и по тапу на подложку сама.
 - Без `DropdownListContext.Provider` со значением из `useDropdownListKeyboard` клавиатурной навигации по списку нет: работают только клик и наведение.
 
 ---
@@ -152,7 +152,7 @@ DropdownList.Background_Selected
 - `aria-activedescendant` компонент сам на триггер **не выставляет**: `DropdownList` публикует id активного элемента через `DropdownListContext.setActiveDescendant`, а потребитель берёт его из `useDropdownListKeyboard().activeDescendant` (у `ButtonDropdownExtended` — из `activeDescendant` в `renderButton`, `SelectExtendedField.Target` выставляет его сам). Значение обновляется и тогда, когда опции подгрузились уже после открытия. Контекст сбрасывается, когда активного элемента нет (курсор ушёл с элемента), при закрытии и размонтировании списка.
 - Потребитель отвечает за атрибуты триггера: `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-activedescendant`.
 - Компонент не хардкодит текстовые строки: `aria-label` для `PullerClose` и заголовки мобильной версии передаёт потребитель (библиотека мультиязычная).
-- Фокус компонент не перехватывает и не возвращает. Если нужен focus trap, его добавляет потребитель (так делает `MultiselectField.Dropdown`).
+- Десктопное меню фокус не перехватывает и не возвращает. Если нужен focus trap, его добавляет потребитель. Мобильная шторка `Puller` удерживает фокус сама, поэтому свою ловушку лучше рендерить только вне шторки (так делает `MultiselectField.Dropdown`). Если потребитель всё же оборачивает `children` шторки в свою ловушку, ловушку шторки отключают через `pullerProps.focusTrapProps={{ active: false }}`: вложенные ловушки конфликтуют.
 
 ---
 
@@ -221,3 +221,4 @@ DropdownList.Background_Selected
 | 2026-11-17 | Добавлены ссылки на документацию `DropdownList` (TRI-187) и `DropdownListItem` (TRI-186). |
 | 2026-11-19 | **Breaking:** `DropdownList` переведён на `forwardRef`, prop `listRef` удалён. Ссылка на контейнер передаётся через `ref`. |
 | 2026-11-21 | Десктопное меню пересчитывает координаты после измерения соседних полей в одном кадре. Исправлено смещение меню в строке с несколькими MultiselectField. |
+| 2026-12-04 | TRIPLEX-1066: мобильная шторка `Puller` удерживает фокус и закрывается по `Escape`; ловушка отключается через `pullerProps.focusTrapProps`. |

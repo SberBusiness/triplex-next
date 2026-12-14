@@ -90,13 +90,13 @@ export const ChipDatePicker = React.forwardRef<HTMLDivElement, IChipDatePickerPr
         onDropdownClose?.();
     };
 
-    const renderDropdownHeaderTarget = () => (
+    const renderDropdownHeaderTarget = (focusRef: React.RefCallback<HTMLElement>) => (
         <PullerMaskedInput
             value={pickerValues.inputString}
             mask={PullerMaskedInput.presets.masks.date}
             placeholderMask={placeholderMask}
             onChange={handleInputChange}
-            autoFocus={true}
+            forwardedRef={focusRef}
         />
     );
 

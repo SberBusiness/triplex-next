@@ -21,9 +21,9 @@ export interface IMultiselectFieldProps extends ISelectExtendedFieldProps {
 export const MultiselectField = Object.assign(
     React.forwardRef<HTMLDivElement, IMultiselectFieldProps>(
         ({ children, className, size = EComponentSize.MD, onMouseDown, ...props }, ref) => {
-            // Признак того, что взаимодействие началось мышью. По нему выпадающий блок
-            // решает, возвращать ли фокус на поле при закрытии: после клика мышью
-            // возврат фокуса не нужен, после клавиатуры — нужен.
+            // Признак того, что взаимодействие началось мышью. По нему десктопный выпадающий блок решает,
+            // возвращать ли фокус на поле при закрытии: после клика мышью — нет, после клавиатуры — да.
+            // Шторка признак не учитывает: тап, включая двойной тап скринридера, тоже присылает mousedown.
             const mouseUsedRef = useRef(false);
 
             const handleMouseDown = useCallback(

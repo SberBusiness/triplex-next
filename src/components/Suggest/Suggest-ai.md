@@ -136,7 +136,8 @@ Headless-основа выпадающего списка с фильтраци�
 в `ChipSuggest` это решается `FocusTrap` вокруг содержимого дропдауна.
 
 Мобильное наполнение (`SuggestMobileDropdownContent`) рендерит список с `role="listbox"`
-и опциями `role="option"` с `aria-selected`, поле ввода получает автофокус при открытии.
+и опциями `role="option"` с `aria-selected`. Поле ввода принимает `inputRef`: по нему потребитель
+(`ChipSuggestDropdown`) задаёт `initialFocus` ловушки шторки, и поле получает фокус при каждом открытии.
 
 ---
 
@@ -189,3 +190,4 @@ Suggest headless: собственной разметки он не рендер
 | 2026-09-02 | Создан документ |
 | 2026-10-21 | **Breaking** (TRIPLEX-961): prop `mobileViewProps`, унаследованный `ISuggestDropdownProps` от `Dropdown`, переименован в `pullerProps`. Мобильное наполнение собрано из частей нижней шторки `Puller` (бывший `DropdownMobile*`). |
 | 2026-11-05 | Исправлено (TRIPLEX-1039): `activeDescendant` в `SuggestContext` заполняется — Suggest рендерит `DropdownListContext.Provider` и передаёт клавиши корневого `<div>` открытому `DropdownList` через `useDropdownListKeyboard`. Из значения контекста убран нетипизированный `setActiveDescendant`. |
+| 2026-12-04 | Изменено (TRIPLEX-1066): `SuggestMobileDropdownContent` принимает `inputRef` на поле ввода шторки, `autoFocus` у поля убран. Фокус в поле ставит потребитель через `initialFocus` ловушки `Puller` (так делает `ChipSuggestDropdown`): поле получает его при каждом открытии, в том числе повторном во время анимации закрытия. |

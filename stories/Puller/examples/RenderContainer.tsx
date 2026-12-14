@@ -36,7 +36,6 @@ export const RenderContainer = () => {
                     opened={opened}
                     setOpened={setOpened}
                     renderContainer={container}
-                    role="dialog"
                     aria-labelledby="puller-render-container-title"
                 >
                     <PullerHeader controlButtons={<PullerClose aria-label="Close" onClick={() => setOpened(false)} />}>

@@ -35,7 +35,7 @@ export const VisualTests = () => {
             >
                 Open
             </Button>
-            <Puller opened={opened} setOpened={setOpened} role="dialog" aria-label="Visual tests">
+            <Puller opened={opened} setOpened={setOpened} aria-label="Visual tests">
                 <PullerHeader
                     controlButtons={
                         <>

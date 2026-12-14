@@ -1,6 +1,6 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { describe, it, expect, onTestFinished, vi } from "vitest";
 import { Puller, IPullerProps } from "../Puller";
 import { PullerBody } from "../PullerBody";
 import { PullerFooter } from "../PullerFooter";
@@ -8,6 +8,7 @@ import { PullerHeader } from "../PullerHeader";
 import { PullerList } from "../PullerList";
 import { PullerListItem } from "../PullerListItem";
 import { PullerLoader } from "../PullerLoader";
+import { getPullerBackdrop, getPullerElement, mockVisibleLayout } from "../../../../test-utils/puller";
 
 const renderPuller = ({
     opened = true,
@@ -27,14 +28,46 @@ const renderPuller = ({
     };
 };
 
-const getBackdrop = () => {
-    const backdrop = document.querySelector(".pullerBackdrop");
+const getWrapper = () => getPullerElement(".pullerWrapper");
 
-    if (backdrop === null) {
-        throw new Error("Puller backdrop not found");
-    }
+const getContent = () => getPullerElement(".puller");
 
-    return backdrop;
+/**
+ * Включает фейковые таймеры до конца теста. focus-trap переносит фокус по таймеру:
+ * тест прогоняет таймеры, чтобы проверять фокус уже после возможного переноса.
+ */
+const enableFakeTimers = () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+        vi.useRealTimers();
+    });
+};
+
+/** Рендерит шторку с полем autoFocus, которое монтируется заново при каждом открытии. */
+const renderPullerWithAutoFocusInput = () => {
+    const renderTree = (opened: boolean) => (
+        <Puller opened={opened} setOpened={() => {}}>
+            {opened && <input aria-label="Search" autoFocus />}
+        </Puller>
+    );
+    const { rerender } = render(renderTree(true));
+
+    return {
+        open: () => rerender(renderTree(true)),
+        close: () => rerender(renderTree(false)),
+    };
+};
+
+const getSearchInput = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Search" });
+
+const getInsideButton = () => screen.getByRole("button", { name: "Inside" });
+
+/** Добавляет кнопку в document.body до конца теста. */
+const appendButton = () => {
+    const button = document.body.appendChild(document.createElement("button"));
+    onTestFinished(() => button.remove());
+
+    return button;
 };
 
 describe("Puller", () => {
@@ -54,7 +87,7 @@ describe("Puller", () => {
         const { container } = renderPuller();
 
         expect(container).toBeEmptyDOMElement();
-        expect(document.querySelector(".pullerWrapper")?.parentElement).toBe(document.body);
+        expect(getWrapper().parentElement).toBe(document.body);
     });
 
     it("renders into renderContainer instead of document.body", () => {
@@ -64,6 +97,20 @@ describe("Puller", () => {
 
         expect(renderContainer.querySelector(".pullerWrapper")).not.toBeNull();
         expect(document.querySelector(".pullerWrapper")).toBeNull();
+    });
+
+    it("marks the content element as a modal dialog by default", () => {
+        renderPuller({ "aria-label": "Puller" });
+
+        expect(screen.getByRole("dialog", { name: "Puller" })).toBe(getContent());
+        expect(getContent()).toHaveAttribute("aria-modal", "true");
+    });
+
+    it("lets the consumer override role and aria-modal of the content element", () => {
+        renderPuller({ role: "region", "aria-modal": false });
+
+        expect(getContent()).toHaveAttribute("role", "region");
+        expect(getContent()).toHaveAttribute("aria-modal", "false");
     });
 
     it("forwards ref and html attributes to the content element", () => {
@@ -80,7 +127,7 @@ describe("Puller", () => {
 
         renderPuller({ ref, className: "custom-class" });
 
-        expect(document.querySelector(".pullerWrapper")).toHaveClass("custom-class");
+        expect(getWrapper()).toHaveClass("custom-class");
         expect(ref.current).not.toHaveClass("custom-class");
     });
 
@@ -119,9 +166,27 @@ describe("Puller", () => {
 
         renderPuller({ setOpened });
 
-        fireEvent[eventName](getBackdrop());
+        fireEvent[eventName](getPullerBackdrop());
 
         expect(setOpened).toHaveBeenCalledWith(false);
+    });
+
+    // После тапа mousedown приходит, когда шторка уже закрывается, а фокус возвращён на прежний элемент.
+    it.each([false, true])("prevents the default action of backdrop mouseDown (closing: %s)", (closing) => {
+        const { close } = renderPuller();
+
+        if (closing) {
+            close();
+        }
+
+        // fireEvent возвращает false, если обработчик вызвал preventDefault: браузер не переносит фокус.
+        expect(fireEvent.mouseDown(getPullerBackdrop())).toBe(false);
+    });
+
+    it("hides the backdrop from assistive technologies", () => {
+        renderPuller();
+
+        expect(getPullerBackdrop()).toHaveAttribute("aria-hidden", "true");
     });
 
     it("does not call setOpened on backdrop interaction while closing", () => {
@@ -129,7 +194,7 @@ describe("Puller", () => {
         const { close } = renderPuller({ setOpened });
 
         close();
-        fireEvent.mouseDown(getBackdrop());
+        fireEvent.mouseDown(getPullerBackdrop());
 
         expect(setOpened).not.toHaveBeenCalled();
     });
@@ -154,7 +219,7 @@ describe("Puller", () => {
 
         await waitFor(() => expect(ref.current).toHaveClass("opening", "opened"));
 
-        fireEvent.transitionEnd(getBackdrop());
+        fireEvent.transitionEnd(getPullerBackdrop());
 
         await waitFor(() => expect(ref.current).not.toHaveClass("opening"));
         expect(ref.current).toHaveClass("opened");
@@ -168,9 +233,317 @@ describe("Puller", () => {
 
         expect(screen.getByText("Puller content")).toBeInTheDocument();
 
-        fireEvent.transitionEnd(getBackdrop());
+        fireEvent.transitionEnd(getPullerBackdrop());
 
         expect(screen.queryByText("Puller content")).toBeNull();
+    });
+
+    it("does not call a callback ref again on re-render", () => {
+        const ref = vi.fn();
+        const { rerender } = render(
+            <Puller opened setOpened={() => {}} ref={ref}>
+                Content
+            </Puller>,
+        );
+        const callsAfterMount = ref.mock.calls.length;
+
+        rerender(
+            <Puller opened setOpened={() => {}} ref={ref}>
+                Other content
+            </Puller>,
+        );
+
+        expect(ref).toHaveBeenCalledTimes(callsAfterMount);
+    });
+});
+
+describe("Puller focusTrapProps", () => {
+    it("does not make the content focusable when the trap is disabled", () => {
+        renderPuller({ focusTrapProps: { active: false } });
+
+        expect(getContent()).not.toHaveAttribute("tabindex");
+    });
+
+    it("does not move focus into the puller when the trap is disabled", async () => {
+        enableFakeTimers();
+
+        const ref = React.createRef<HTMLDivElement>();
+
+        renderPuller({ ref, focusTrapProps: { active: false } });
+        await act(() => vi.runAllTimersAsync());
+
+        expect(ref.current).not.toHaveFocus();
+    });
+
+    it("moves focus to the content element on open, not to the first tabbable node", async () => {
+        mockVisibleLayout();
+        const ref = React.createRef<HTMLDivElement>();
+
+        render(
+            <Puller ref={ref} opened setOpened={() => {}}>
+                <button type="button">Inside</button>
+            </Puller>,
+        );
+
+        await waitFor(() => expect(ref.current).toHaveFocus());
+        expect(getInsideButton()).not.toHaveFocus();
+    });
+
+    it("keeps focus on an element that is already focused inside the puller", async () => {
+        enableFakeTimers();
+        mockVisibleLayout();
+
+        render(
+            <Puller opened setOpened={() => {}}>
+                <button type="button">Before</button>
+                <input aria-label="Search" autoFocus />
+            </Puller>,
+        );
+
+        await act(() => vi.runAllTimersAsync());
+
+        expect(getSearchInput()).toHaveFocus();
+    });
+
+    it("keeps focus on an already focused element inside a puller rendered into an iframe", async () => {
+        enableFakeTimers();
+        const iframe = document.body.appendChild(document.createElement("iframe"));
+        onTestFinished(() => iframe.remove());
+        // У iframe, вставленного в документ, contentWindow всегда есть.
+        const iframeWindow = iframe.contentWindow as Window & typeof globalThis;
+        const iframeDocument = iframeWindow.document;
+        // Мок в окне iframe: без него ловушка сочла бы контейнер невидимым и не перенесла бы на него фокус,
+        // и тест прошёл бы, даже если шторка ищет activeElement во внешнем document.
+        mockVisibleLayout(iframeWindow);
+
+        render(
+            <Puller
+                opened
+                setOpened={() => {}}
+                renderContainer={iframeDocument.body}
+                focusTrapProps={{ focusTrapOptions: { document: iframeDocument } }}
+            >
+                <input aria-label="Search" autoFocus />
+            </Puller>,
+        );
+
+        await act(() => vi.runAllTimersAsync());
+
+        expect(within(iframeDocument.body).getByRole("textbox", { name: "Search" })).toHaveFocus();
+    });
+
+    it.each([
+        { scenario: "function", initialFocus: () => document.getElementById("puller-search") ?? undefined },
+        { scenario: "selector", initialFocus: "#puller-search" },
+    ])(
+        "focuses the element from a custom initialFocus $scenario without selecting its text",
+        async ({ initialFocus }) => {
+            mockVisibleLayout();
+
+            render(
+                <Puller opened setOpened={() => {}} focusTrapProps={{ focusTrapOptions: { initialFocus } }}>
+                    <button type="button">Before</button>
+                    <input id="puller-search" aria-label="Search" defaultValue="Moscow" />
+                </Puller>,
+            );
+
+            const input = getSearchInput();
+            await waitFor(() => expect(input).toHaveFocus());
+            expect(input.selectionStart).toBe(input.selectionEnd);
+        },
+    );
+
+    it.each([
+        { scenario: "with preventScroll: undefined", preventScroll: undefined, expected: true },
+        { scenario: "with preventScroll: false", preventScroll: false, expected: false },
+    ])("passes preventScroll to the custom initialFocus element $scenario", async ({ preventScroll, expected }) => {
+        mockVisibleLayout();
+        const focusSpy = vi.spyOn(HTMLElement.prototype, "focus");
+        onTestFinished(() => focusSpy.mockRestore());
+
+        render(
+            <Puller
+                opened
+                setOpened={() => {}}
+                focusTrapProps={{ focusTrapOptions: { initialFocus: "#puller-search", preventScroll } }}
+            >
+                <input id="puller-search" aria-label="Search" />
+            </Puller>,
+        );
+
+        const input = getSearchInput();
+        await waitFor(() => expect(input).toHaveFocus());
+        const inputFocusCalls = focusSpy.mock.calls.filter((_, index) => focusSpy.mock.contexts[index] === input);
+        expect(inputFocusCalls).toEqual([[{ preventScroll: expected }]]);
+    });
+
+    it.each([
+        { scenario: "undefined", value: undefined },
+        // Типы focus-trap не допускают null, но его возвращает `() => ref.current` в JS.
+        { scenario: "null", value: null as unknown as undefined },
+    ])("focuses the content element when a custom initialFocus returns $scenario", async ({ value }) => {
+        mockVisibleLayout();
+        const ref = React.createRef<HTMLDivElement>();
+
+        render(
+            <Puller
+                ref={ref}
+                opened
+                setOpened={() => {}}
+                focusTrapProps={{ focusTrapOptions: { initialFocus: () => value } }}
+            >
+                <button type="button">Inside</button>
+            </Puller>,
+        );
+
+        await waitFor(() => expect(ref.current).toHaveFocus());
+        expect(getInsideButton()).not.toHaveFocus();
+    });
+
+    it("returns focus to the trigger after reopening during closing with a remounted autoFocus field", async () => {
+        mockVisibleLayout();
+        const trigger = appendButton();
+
+        act(() => trigger.focus());
+        const { open, close } = renderPullerWithAutoFocusInput();
+        await waitFor(() => expect(getSearchInput()).toHaveFocus());
+
+        close();
+        await waitFor(() => expect(trigger).toHaveFocus());
+
+        // Повторное открытие до конца анимации закрытия: ловушка та же, поле монтируется заново.
+        open();
+        await waitFor(() => expect(getSearchInput()).toHaveFocus());
+
+        close();
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it("returns focus to the trigger after closing and reopening before the deferred focus return", async () => {
+        mockVisibleLayout();
+        const trigger = appendButton();
+
+        act(() => trigger.focus());
+        const { open, close } = renderPullerWithAutoFocusInput();
+        await waitFor(() => expect(getSearchInput()).toHaveFocus());
+
+        // Два коммита подряд: таймер возврата фокуса после первого закрытия ещё не сработал.
+        close();
+        open();
+        await act(() => new Promise((resolve) => setTimeout(resolve)));
+        expect(getSearchInput()).toHaveFocus();
+
+        close();
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it("returns focus to the trigger when an opened puller unmounts", async () => {
+        mockVisibleLayout();
+        const trigger = appendButton();
+
+        act(() => trigger.focus());
+        const { unmount } = renderPuller();
+        await waitFor(() => expect(getContent()).toHaveFocus());
+
+        unmount();
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it("prefers a custom setReturnFocus over the default return target", async () => {
+        mockVisibleLayout();
+        const trigger = appendButton();
+        const customTarget = appendButton();
+
+        act(() => trigger.focus());
+        const { close } = renderPuller({ focusTrapProps: { focusTrapOptions: { setReturnFocus: customTarget } } });
+        await waitFor(() => expect(getContent()).toHaveFocus());
+
+        close();
+        await waitFor(() => expect(customTarget).toHaveFocus());
+    });
+
+    it("focuses the content element when there are no tabbable nodes", async () => {
+        const ref = React.createRef<HTMLDivElement>();
+
+        // Без tabbable-узлов focus-trap бросает исключение, если не задан fallbackFocus.
+        renderPuller({ ref });
+
+        await waitFor(() => expect(ref.current).toHaveFocus());
+        expect(ref.current).toHaveAttribute("tabindex", "-1");
+    });
+
+    it.each([
+        { scenario: "enabled", focusTrapProps: undefined },
+        { scenario: "disabled", focusTrapProps: { active: false } },
+    ])("closes on Escape when the trap is $scenario", ({ focusTrapProps }) => {
+        const setOpened = vi.fn();
+
+        renderPuller({ setOpened, focusTrapProps });
+        fireEvent.keyDown(screen.getByText("Puller content"), { key: "Escape" });
+
+        expect(setOpened).toHaveBeenCalledWith(false);
+    });
+
+    // Слушатель на window — как у модального окна вокруг шторки. Во время анимации закрытия шторка уже закрыта.
+    it.each([false, true])(
+        "handles Escape and stops its propagation to window only while open (closing: %s)",
+        (closing) => {
+            const handleWindowKeyDown = vi.fn();
+            window.addEventListener("keydown", handleWindowKeyDown);
+            onTestFinished(() => window.removeEventListener("keydown", handleWindowKeyDown));
+            const setOpened = vi.fn();
+
+            const { close } = renderPuller({ setOpened });
+            if (closing) {
+                close();
+            }
+            fireEvent.keyDown(screen.getByText("Puller content"), { key: "Escape" });
+
+            expect(setOpened).toHaveBeenCalledTimes(closing ? 0 : 1);
+            expect(handleWindowKeyDown).toHaveBeenCalledTimes(closing ? 1 : 0);
+        },
+    );
+
+    it("does not close when a child stops the Escape propagation", () => {
+        const setOpened = vi.fn();
+
+        render(
+            <Puller opened setOpened={setOpened} focusTrapProps={{ active: false }}>
+                <span onKeyDown={(event) => event.stopPropagation()}>Puller content</span>
+            </Puller>,
+        );
+        fireEvent.keyDown(screen.getByText("Puller content"), { key: "Escape" });
+
+        expect(setOpened).not.toHaveBeenCalled();
+    });
+
+    it("closes only the inner puller on Escape inside a nested puller", () => {
+        const setOuterOpened = vi.fn();
+        const setInnerOpened = vi.fn();
+
+        render(
+            <Puller opened setOpened={setOuterOpened} focusTrapProps={{ active: false }}>
+                <Puller opened setOpened={setInnerOpened} focusTrapProps={{ active: false }}>
+                    <span>Inner content</span>
+                </Puller>
+            </Puller>,
+        );
+        fireEvent.keyDown(screen.getByText("Inner content"), { key: "Escape" });
+
+        expect(setInnerOpened).toHaveBeenCalledWith(false);
+        expect(setOuterOpened).not.toHaveBeenCalled();
+    });
+
+    it("keeps the content focusable for the trap when tabIndex is passed as undefined", () => {
+        renderPuller({ tabIndex: undefined });
+
+        expect(getContent()).toHaveAttribute("tabindex", "-1");
+    });
+
+    it("keeps the consumer tabIndex on the content", () => {
+        renderPuller({ tabIndex: 0 });
+
+        expect(getContent()).toHaveAttribute("tabindex", "0");
     });
 });
 

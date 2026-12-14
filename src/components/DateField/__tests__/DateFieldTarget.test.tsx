@@ -1,6 +1,6 @@
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
-import { vi, describe, it, expect, beforeEach, afterEach, type Mock } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { vi, describe, it, expect, beforeEach, type Mock } from "vitest";
 import { DateFieldTarget } from "../DateFieldTarget";
 import { DateFieldContext } from "../DateFieldContext";
 import { DatePickerExtendedContext } from "../../DatePickerExtended/DatePickerExtendedContext";
@@ -151,81 +151,52 @@ describe("DateFieldTarget", () => {
         });
     });
 
-    describe("mouse down on the input", () => {
-        beforeEach(() => {
-            vi.useFakeTimers();
-        });
+    describe("click on the input", () => {
+        // Клик только открывает: поле редактируемое, клик для установки курсора не закрывает календарь.
+        it.each([false, true])("opens the dropdown and never closes it (dropdownOpen: %s)", (dropdownOpen) => {
+            renderTarget({ dropdownOpen });
 
-        afterEach(() => {
-            vi.useRealTimers();
-        });
-
-        /** Выполняет отложенное открытие выпадающего календаря. */
-        const runOpenTimeout = () =>
-            act(() => {
-                vi.runAllTimers();
-            });
-
-        it("opens the dropdown when it is closed", () => {
-            renderTarget({ dropdownOpen: false });
-
-            fireEvent.mouseDown(getInput());
-            runOpenTimeout();
+            fireEvent.click(getInput());
 
             expect(setDropdownOpen).toHaveBeenCalledTimes(1);
             expect(setDropdownOpen).toHaveBeenCalledWith(true);
         });
 
-        it("does not open the dropdown when it is already open", () => {
-            renderTarget({ dropdownOpen: true });
+        // Открывает только click: mousedown приходит и от правой кнопки мыши, и до того, как поле получит фокус.
+        it.each([0, 2])("does not open the dropdown on mousedown (button: %s)", (button) => {
+            renderTarget({ dropdownOpen: false });
 
-            fireEvent.mouseDown(getInput());
-            runOpenTimeout();
+            fireEvent.mouseDown(getInput(), { button });
 
             expect(setDropdownOpen).not.toHaveBeenCalled();
         });
 
-        it("does not prevent focusing the input on desktop", () => {
+        // Тап фокусирует поле и на мобильных: туда ловушка шторки вернёт фокус при закрытии.
+        it.each([false, true])("does not prevent focusing the input (mobile: %s)", (mobile) => {
+            useMobileViewMock.mockReturnValue(mobile);
             renderTarget({ dropdownOpen: false });
 
             // fireEvent возвращает результат dispatchEvent: true — значит preventDefault не вызывался.
             expect(fireEvent.mouseDown(getInput())).toBe(true);
-            runOpenTimeout();
-
-            expect(setDropdownOpen).toHaveBeenCalledWith(true);
         });
 
-        it("prevents focusing the input on mobile and still opens the dropdown", () => {
-            useMobileViewMock.mockReturnValue(true);
-            renderTarget({ dropdownOpen: false });
+        it("calls the passed onClick after the internal handler", () => {
+            const handleClick = vi.fn();
+            renderTarget({ dropdownOpen: false, maskedInputProps: { onClick: handleClick } });
 
-            // fireEvent возвращает результат dispatchEvent: false — значит был preventDefault.
-            expect(fireEvent.mouseDown(getInput())).toBe(false);
-            runOpenTimeout();
+            fireEvent.click(getInput());
 
-            expect(setDropdownOpen).toHaveBeenCalledWith(true);
+            expect(handleClick).toHaveBeenCalledTimes(1);
+            expect(setDropdownOpen.mock.invocationCallOrder[0]).toBeLessThan(handleClick.mock.invocationCallOrder[0]);
         });
 
-        it("does not prevent focusing the input on mobile when the dropdown is already open", () => {
-            useMobileViewMock.mockReturnValue(true);
-            renderTarget({ dropdownOpen: true });
-
-            expect(fireEvent.mouseDown(getInput())).toBe(true);
-        });
-
-        it("calls the passed onMouseDown after the internal handler", () => {
-            useMobileViewMock.mockReturnValue(true);
-            const handleMouseDown = vi.fn((event: React.MouseEvent<HTMLInputElement>) => {
-                // Внутренний обработчик уже вызвал preventDefault.
-                expect(event.defaultPrevented).toBe(true);
-            });
-            renderTarget({ dropdownOpen: false, maskedInputProps: { onMouseDown: handleMouseDown } });
+        it("passes the onMouseDown through to the input", () => {
+            const handleMouseDown = vi.fn();
+            renderTarget({ maskedInputProps: { onMouseDown: handleMouseDown } });
 
             fireEvent.mouseDown(getInput());
-            runOpenTimeout();
 
             expect(handleMouseDown).toHaveBeenCalledTimes(1);
-            expect(setDropdownOpen).toHaveBeenCalledWith(true);
         });
     });
 
@@ -372,6 +343,28 @@ describe("DateFieldTarget", () => {
 
             expect(screen.getByTestId("custom-postfix")).toBeInTheDocument();
             expect(screen.getByTestId("calendar-icon")).toBeInTheDocument();
+        });
+    });
+
+    describe("state", () => {
+        // На мобильных дату вводят в поле шторки: поле на странице только открывает её и не поднимает клавиатуру.
+        it.each([false, true])("is read-only only on mobile (mobile: %s)", (mobile) => {
+            useMobileViewMock.mockReturnValue(mobile);
+            renderTarget();
+
+            expect(getInput()).toHaveProperty("readOnly", mobile);
+        });
+
+        it.each([
+            { scenario: "while the dropdown is open", props: { dropdownOpen: true }, active: true },
+            { scenario: "with the active prop", props: { active: true }, active: true },
+            { scenario: "while the dropdown is closed", props: {}, active: false },
+        ])("active state $scenario: $active", ({ props, active }) => {
+            const ref = React.createRef<HTMLDivElement>();
+
+            renderTarget({ ...props, targetRef: ref });
+
+            expect(ref.current?.classList.contains("active")).toBe(active);
         });
     });
 });

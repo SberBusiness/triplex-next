@@ -9,7 +9,7 @@ const itemStyle: React.CSSProperties = { width: "300px" };
 
 /**
  * Набор состояний для скриншот-тестов, не покрытых документационными стори.
- * Проверяет поведение маски при фокусе, сетку размеров и отображение маски-плейсхолдера.
+ * Проверяет поведение маски при фокусе и в активном поле без фокуса, сетку размеров и отображение маски-плейсхолдера.
  */
 export const VisualTests = () => (
     <div style={{ display: "flex", alignItems: "flex-start", gap: "24px", flexWrap: "wrap" }}>
@@ -59,6 +59,22 @@ export const VisualTests = () => (
                 status={EFormFieldStatus.DISABLED}
                 label="Label"
                 maskedInputProps={{ mask: masks.phone, value: "+7 (900)", onChange: action("onChange") }}
+            />
+        </div>
+
+        {/* Проверяет маску-подсказку в пустом поле, активном без фокуса: лейбл активного поля MD скрыт. */}
+        <div style={itemStyle}>
+            <div style={captionStyle}>ACTIVE WITHOUT FOCUS | MD</div>
+            <MaskedField
+                size={EComponentSize.MD}
+                active
+                label="Label"
+                maskedInputProps={{
+                    mask: masks.date,
+                    value: "",
+                    placeholderMask: "дд.мм.гггг",
+                    onChange: action("onChange"),
+                }}
             />
         </div>
     </div>

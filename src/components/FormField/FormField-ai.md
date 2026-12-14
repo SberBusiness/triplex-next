@@ -53,7 +53,7 @@ version: "1.0"
 |---|---|---|---|
 | `size` | `EComponentSize` | `EComponentSize.LG` | Размер поля: `SM` / `MD` / `LG`. Влияет на скругление корневого элемента и через контекст — на размеры лейбла, элемента ввода и плейсхолдера маски. |
 | `status` | `EFormFieldStatus` | `EFormFieldStatus.DEFAULT` | Визуальное состояние: `DEFAULT` / `ERROR` / `WARNING` / `DISABLED`. `DISABLED` дополнительно проставляет `disabled` вложенным `input`/`textarea` и `aria-disabled` + `tabIndex={-1}` у `FormFieldTarget`. |
-| `active` | `boolean` | `false` | Принудительно активное состояние (например, когда фокус визуально принадлежит связанному dropdown). Итоговая активность = `active \|\| focused`. |
+| `active` | `boolean` | `false` | Принудительно активное состояние (например, когда фокус визуально принадлежит связанному dropdown). Итоговая активность = `active \|\| focused`. В активном поле даже без фокуса видны `placeholder` элементов ввода, а у `FormFieldMaskedInput` без `placeholder` — маска-подсказка. |
 
 Остальные props — стандартные атрибуты `div` и `data-*`, они пробрасываются на корневой элемент.
 
@@ -130,7 +130,7 @@ FormField.Target_PlaceholderColor_Default
 - [FormFieldLabel](FormFieldLabel-ai.md) связывает подпись с элементом ввода. В плавающем состоянии текст поднимается в LG и скрывается в SM и MD.
 - [FormFieldInput](FormFieldInput-ai.md) поддерживает однострочный ввод и передаёт собственному элементу через `render` идентификатор, классы, обработчики и ref.
 - `FormFieldTextarea` — многострочный ввод. Высота по размеру задана как `min-height`.
-- `FormFieldMaskedInput` — маскированный ввод на базе `react-text-mask`; содержит пресеты масок (`FormFieldMaskedInput.presets`).
+- `FormFieldMaskedInput` — маскированный ввод на базе `react-text-mask`; содержит пресеты масок (`FormFieldMaskedInput.presets`). У пустого поля с заданным `placeholder` показывается он, а не маска-подсказка, даже в активном поле.
 - [FormFieldTarget](FormFieldTarget-ai.md) показывает выбранное значение или подсказку и передаёт состояние фокуса в контекст.
 - [FormFieldPrefix](FormFieldPrefix-ai.md) и `FormFieldPostfix` размещают элементы слева и справа. Хук `useFormFieldAffixWidth` измеряет каждую сторону для соответствующего отступа поля.
 - [`FormFieldClear`](FormFieldClear-ai.md) — кнопка очистки в постфиксе. При нажатии мышью сохраняет текущий фокус, очистку выполняет переданный `onClick`.
@@ -178,3 +178,4 @@ FormField.Target_PlaceholderColor_Default
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны имена без строки в `docs/ai/ROADMAP.md` (`FormFieldLabel`, `FormFieldInput`, `FormFieldTextarea`, `FormFieldTarget`, `FormFieldMaskedInput`, `FormFieldPrefix`, `FormFieldPostfix`, `FormFieldClear`, `FormFieldDescription`, `FormFieldCounter`). Пояснения к убранным именам сохранены прозой в «Связанные компоненты»; публичный API и поведение не затронуты. |
 | 2026-11-10 | Добавлена ссылка на контракт `FormFieldClear` (TRI-196). |
 | 2026-11-10 | Добавлены ссылки на контракты `FormFieldCounter` и `FormFieldDescription` (TRI-194, TRI-195). |
+| 2026-12-10 | `FormFieldMaskedInput` показывает маску-подсказку, когда поле активно (`active` из `FormFieldContext`), а не только при фокусе — как `placeholder` у остальных полей `FormField`. Раньше пустое поле SM/MD, активное без фокуса, оставалось без подсказки: лейбл активного поля в этих размерах скрыт. |

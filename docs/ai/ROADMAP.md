@@ -271,8 +271,8 @@ Agent-native требует AI-Ready как предусловие: MCP-серв
 | FormFieldPrefix | ✅ | ✅ |
 | FormFieldTarget | ✅ | ✅ |
 | FormFieldTextarea | ⬜ | ◐ |
-| ImageGalleryExtendedMain | ⬜ | ◐ |
-| ImageGalleryExtendedNav | ⬜ | ◐ |
+| ImageGalleryExtendedMain | ✅ | ✅ |
+| ImageGalleryExtendedNav | ✅ | ✅ |
 | ImageGalleryExtendedPageIndicators | ⬜ | ◐ |
 | ImageGalleryExtendedThumbnails | ⬜ | ◐ |
 | IslandAccordionItem | ⬜ | ◐ |
@@ -334,6 +334,8 @@ Agent-native требует AI-Ready как предусловие: MCP-серв
 | UploadZoneInput | ⬜ | ◐ |
 
 Задачи по атомам: DropdownDesktop (TRI-189),
+ImageGalleryExtendedMain ([TRI-206](https://linear.app/triplex-next/issue/TRI-206)),
+ImageGalleryExtendedNav ([TRI-207](https://linear.app/triplex-next/issue/TRI-207)),
 FormFieldClear (TRI-196),
 FormFieldInput ([TRI-197](https://linear.app/triplex-next/issue/TRI-197)),
 FormFieldLabel ([TRI-199](https://linear.app/triplex-next/issue/TRI-199)),

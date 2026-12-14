@@ -1,7 +1,7 @@
 ---
 component: ImageGalleryExtended
 category: ImageGalleryExtended
-related: [ImageGallery, MobileView, PageIndicators]
+related: [ImageGalleryExtendedMain, ImageGalleryExtendedNav, ImageGallery, MobileView, PageIndicators]
 tokens:
   - ImageGallery.Accent_Color
   - ImageGallery.Arrow_Background_Default
@@ -210,6 +210,10 @@ Runtime CSS-переменные (задаются компонентом чер
 
 ## Связанные компоненты
 
+- [ImageGalleryExtended.Main](ImageGalleryExtendedMain-ai.md) показывает выбранное изображение.
+  На мобильных устройствах при нескольких изображениях отображается лента со свайпом,
+  при одном изображении — одиночный слайд.
+- [ImageGalleryExtended.Nav](ImageGalleryExtendedNav-ai.md) передаёт состояние и обработчики для стрелок или собственной панели навигации.
 - `ImageGallery` — тонкая обёртка-пресет над `ImageGalleryExtended`: задаёт
   стандартную раскладку (`.Main` + стрелки + миниатюры/индикаторы страниц через `MobileView`) и
   добавляет uncontrolled-режим (`defaultId`). Используй её, если кастомная
@@ -247,8 +251,8 @@ API (экспортируются из barrel ради композиции, н�
 | `MainOnly` | `MainOnly.tsx` | Только крупная картинка со стрелками (без миниатюр/индикаторов), с блюром |
 | `CustomLayout` | `CustomLayout.tsx` | Render-функции: панель навигации через `.Nav` вместо стрелок, миниатюры с собственным `aria-label` через `.Thumbnails` |
 | `ManyThumbnails` | `ManyThumbnails.tsx` | Большой набор (20 изображений): горизонтальный скролл и автоцентровка ленты миниатюр |
-| `OpenFromAvatar` | `OpenFromAvatar.tsx` | Открытие изображения в `LightBox` по клику (интеграция `onImageClick`) |
-| `VisualTests` | `VisualTests.tsx` | Скриншот-регрессия: стрелки на границах диапазона (disabled) |
+| `OpenFromAvatar` | `OpenFromAvatar.tsx` | Открытие `LightBox` из аватара с крупным изображением внутри. |
+| `VisualTestsArrows` | `VisualTests.tsx` | Стрелки на границах диапазона. |
 
 ---
 

@@ -2,33 +2,34 @@ import React, { useContext, useMemo, useLayoutEffect, useCallback } from "react"
 import clsx from "clsx";
 import { uniqueId } from "lodash-es";
 import { FormFieldContext } from "../FormFieldContext";
-import { EFormFieldStatus } from "@sberbusiness/triplex-next/components/FormField/enums";
+import { EFormFieldStatus } from "../enums";
 import { createSizeToClassNameMap } from "../../../utils/classNameMaps";
 import styles from "../styles/FormFieldTarget.module.less";
 
 /** Свойства компонента FormFieldTarget. */
 export interface IFormFieldTargetProps extends React.HTMLAttributes<HTMLDivElement> {
-    /** Текст, или компонент отображающий выбранное placeholder. Отличие от children в том, что placeholder отображается только когда нет children и более бледным цветом. */
+    /** Подсказка для пустого поля. Видна при фокусе или активном состоянии FormField. */
     placeholder?: React.ReactNode;
 }
 
 const sizeToClassNameMap = createSizeToClassNameMap(styles);
 
-/** Компонент, отображающий нередактируемое значение. */
+/** Фокусируемый элемент для отображения выбранного значения. Синхронизирует фокус и заполненность с FormField. */
 export const FormFieldTarget = React.forwardRef<HTMLDivElement, IFormFieldTargetProps>(
     ({ children, id: idProp, className, placeholder, onFocus, onBlur, ...restProps }, ref) => {
         const { size, status, active, labelId, setFilled, setFocused } = useContext(FormFieldContext);
         const id = useMemo(() => (idProp === undefined ? uniqueId("target_") : idProp), [idProp]);
-        const childrenExist = useMemo(() => React.Children.toArray(children).length !== 0, [children]);
+        const hasValue = useMemo(() => React.Children.toArray(children).length > 0, [children]);
+        const disabled = status === EFormFieldStatus.DISABLED;
         const classNames = clsx(styles.formFieldTarget, sizeToClassNameMap[size], className, {
-            [styles.disabled]: status === EFormFieldStatus.DISABLED,
-            [styles.placeholder]: !!placeholder && !childrenExist && status !== EFormFieldStatus.DISABLED,
+            [styles.disabled]: disabled,
+            [styles.placeholder]: Boolean(placeholder) && !hasValue && !disabled,
             [styles.active]: active,
         });
 
         useLayoutEffect(() => {
-            setFilled(childrenExist);
-        }, [childrenExist, setFilled]);
+            setFilled(hasValue);
+        }, [hasValue, setFilled]);
 
         const handleFocus = useCallback<React.FocusEventHandler<HTMLDivElement>>(
             (event) => {
@@ -51,14 +52,14 @@ export const FormFieldTarget = React.forwardRef<HTMLDivElement, IFormFieldTarget
                 {...restProps}
                 id={id}
                 className={classNames}
-                tabIndex={status === EFormFieldStatus.DISABLED ? -1 : 0}
+                tabIndex={disabled ? -1 : 0}
                 aria-labelledby={labelId}
-                aria-disabled={status === EFormFieldStatus.DISABLED}
+                aria-disabled={disabled}
                 onBlur={handleBlur}
                 onFocus={handleFocus}
                 ref={ref}
             >
-                {childrenExist ? children : <span className={styles.placeholderWrapper}>{placeholder}</span>}
+                {hasValue ? children : <span className={styles.placeholderWrapper}>{placeholder}</span>}
             </div>
         );
     },

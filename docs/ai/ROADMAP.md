@@ -1,4 +1,4 @@
-# AI-Ready Design System — Roadmap
+ # AI-Ready Design System — Roadmap
 
 Документ отслеживает прогресс перехода Triplex-Next к AI-Ready дизайн-системе.
 Обновляй этот файл при завершении каждого этапа.
@@ -266,10 +266,10 @@ Agent-native требует AI-Ready как предусловие: MCP-серв
 | FormFieldDescription | ✅ | ✅ |
 | FormFieldInput | ✅ | ✅ |
 | FormFieldLabel | ✅ | ✅ |
-| FormFieldMaskedInput | ⬜ | ◐ |
-| FormFieldPostfix | ⬜ | ◐ |
-| FormFieldPrefix | ⬜ | ◐ |
-| FormFieldTarget | ⬜ | ◐ |
+| FormFieldMaskedInput | ✅ | ✅ |
+| FormFieldPostfix | ✅ | ✅ |
+| FormFieldPrefix | ✅ | ✅ |
+| FormFieldTarget | ✅ | ✅ |
 | FormFieldTextarea | ⬜ | ◐ |
 | ImageGalleryExtendedMain | ✅ | ✅ |
 | ImageGalleryExtendedNav | ✅ | ✅ |
@@ -338,7 +338,12 @@ ImageGalleryExtendedMain ([TRI-206](https://linear.app/triplex-next/issue/TRI-20
 ImageGalleryExtendedNav ([TRI-207](https://linear.app/triplex-next/issue/TRI-207)),
 FormFieldClear (TRI-196),
 FormFieldInput ([TRI-197](https://linear.app/triplex-next/issue/TRI-197)),
-FormFieldLabel ([TRI-199](https://linear.app/triplex-next/issue/TRI-199)).
+FormFieldLabel ([TRI-199](https://linear.app/triplex-next/issue/TRI-199)),
+FormFieldPrefix ([TRI-201](https://linear.app/triplex-next/issue/TRI-201)),
+FormFieldTarget ([TRI-203](https://linear.app/triplex-next/issue/TRI-203)).
+
+FormFieldMaskedInput — [TRI-198](https://linear.app/triplex-next/issue/TRI-198),
+FormFieldPostfix — [TRI-200](https://linear.app/triplex-next/issue/TRI-200).
 
 ### Фаза 2: MCP-сервер для потребителей (в разработке)
 Цель: AI-агенты, использующие дизайн-систему в своих проектах, смогут получать

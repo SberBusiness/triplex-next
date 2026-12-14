@@ -1,7 +1,7 @@
 ---
 component: Island
 category: Layout
-related: [IslandAccordion, IslandWidget, LoaderScreen, ModalWindow]
+related: [IslandAccordion, IslandWidget, LoaderScreen, Title, Text, ModalWindow]
 tokens:
   - Island.Type1_Background
   - Island.Type1_Shadow
@@ -98,6 +98,16 @@ version: "1.0"
 собственных props нет. Их единственная задача — нести класс, по которому Island расставляет
 вертикальные отступы. Использовать их все необязательно: у карточки может быть только Body.
 
+`Island.Header.Title` выбирает типографику по размеру ближайшего `Island`. Для `SM` и `MD`
+используется H3-M (`ETitleSize.H3`, `EFontWeightTitle.MEDIUM`), для `LG` — H2-S
+(`ETitleSize.H2`, `EFontWeightTitle.SEMIBOLD`). Вне `Island` применяется типографика `MD`.
+
+`Island.Header.Description` рендерит описание отдельным блоком с цветом `Typography.Secondary_Color`.
+Для `SM` и `MD` используется B3-R, для `LG` — B2-R. Размер текста определяется ближайшим
+`Island`, вне него применяется типографика `MD`.
+Когда `Description` следует сразу за `Title`, отступ между ними составляет 2 px для `SM`
+и 4 px для `MD` и `LG`.
+
 ### Ограничения
 
 - **Части должны идти соседними элементами в порядке Header → Body → Footer.**
@@ -146,8 +156,9 @@ Island.Type3_Shadow
 
 ## Инварианты
 
-- **`forwardRef`** — обязателен у `Island` и всех трёх частей, `ref` идёт на корневой `<div>`.
-- **Корневой элемент — `<div>`** у Island и у каждой части. Смена тега меняет дефолтный
+- **`forwardRef`** у `Island`, `Island.Header`, `Island.Body` и `Island.Footer` ведёт на корневой `<div>`.
+  У `Island.Header.Title` ref типизирован как `HTMLElement` и ведёт на DOM-элемент заголовка.
+- **Корневой элемент — `<div>`** у Island, Header, Body и Footer. Смена тега меняет дефолтный
   `display` и семантику, то есть ломает вёрстку потребителей (селекторы отступов
   класс-базированные и тег не проверяют).
 - **Имена CSS-классов `islandHeader` / `islandBody` / `islandFooter` совпадают в четырёх
@@ -160,10 +171,10 @@ Island.Type3_Shadow
 - **У классов `.islandHeader` / `.islandBody` / `.islandFooter` должно оставаться хотя бы одно
   CSS-свойство** (сейчас `position: relative` / `display: block`), иначе класс не попадёт в сборку
   и отступы перестанут работать. В LESS-файлах об этом есть комментарии — не удаляй.
-- **Публичный API:** `Island`, `IslandHeader`, `IslandBody`, `IslandFooter`, `EIslandType`,
-  `IIslandProps`, `IIslandHeaderProps`, `IIslandBodyProps`, `IIslandFooterProps` экспортируются из
+- **Публичный API:** `Island`, `IslandHeader`, `IslandHeaderTitle`, `IslandHeaderDescription`,
+  `IslandBody`, `IslandFooter`, `EIslandType` и их интерфейсы props экспортируются из
   `src/components/Island/index.ts`. Значения `EIslandType` — строки `type_1` / `type_2` / `type_3`.
-- **Части типизированы через `React.HTMLProps<HTMLDivElement>`** (не `HTMLAttributes`). Сужение
+- **Header, Body и Footer типизированы через `React.HTMLProps<HTMLDivElement>`.** Сужение
   типа — breaking change для потребителей.
 - **`mapTypeToClassName` (`utils.ts`) — внутренняя утилита**, в barrel не экспортируется.
 
@@ -180,9 +191,8 @@ Island — неинтерактивный контейнер: не выстав�
 `role="status"` от `LoaderMiddle`. Если загрузку карточки должен озвучивать скринридер, потребитель
 передаёт `aria-busy="true"` в `Island` — как и у `Button` с prop `loading`.
 
-Важно: `Island.Header` — это `<div>`, а не заголовок. Если нужен семантический заголовок карточки,
-положи внутрь `Title` с нужным тегом или собственный `<h*>`. Текстовые строки компонент не
-хардкодит (библиотека мультиязычная).
+Для семантического заголовка карточки положи `Island.Header.Title` внутрь `Island.Header`.
+Он рендерит `<h3>` для `SM` и `MD` и `<h2>` для `LG`.
 
 ---
 
@@ -201,6 +211,8 @@ Island — неинтерактивный контейнер: не выстав�
 
 - `LoaderScreen` — экран загрузки, который Island рендерит при `loading` (всегда `type="middle"`).
   Настраивается через `loaderScreenProps` (`ILoaderScreenMiddleProps`).
+- `Title` — типографика `Island.Header.Title`. Размер текста и начертание задаёт Island.
+- `Text` — типографика `Island.Header.Description`. Размер текста задаёт Island.
 - `ModalWindow` — `IModalWindowBodyProps` наследует `IIslandProps` через
   `Omit<IIslandProps, "loading" | "loaderScreenProps">`, поэтому `type` и `size` в
   `ModalWindowBody` доступны, а состояние загрузки — нет: тело модалки скроллируется, лоадер
@@ -220,6 +232,10 @@ Island — неинтерактивный контейнер: не выстав�
 
 - `IslandHeader` (`components/IslandHeader.tsx`, он же `Island.Header`) — шапка карточки.
   Тривиальная `<div>`-обёртка без собственных props.
+- `IslandHeaderTitle` (`components/IslandHeaderTitle.tsx`, он же `Island.Header.Title`) —
+  заголовок шапки с типографикой по размеру карточки.
+- `IslandHeaderDescription` (`components/IslandHeaderDescription.tsx`, он же
+  `Island.Header.Description`) — описание шапки с типографикой по размеру карточки.
 - `IslandBody` (`components/IslandBody.tsx`, он же `Island.Body`) — основное содержимое.
   Тривиальная `<div>`-обёртка без собственных props.
 - `IslandFooter` (`components/IslandFooter.tsx`, он же `Island.Footer`) — подвал карточки.
@@ -246,6 +262,7 @@ Island — неинтерактивный контейнер: не выстав�
 | `Default` | `DefaultExample.tsx` | Минимальная карточка: Header + Body + Footer |
 | `Types` | `TypesExample.tsx` | Все значения `EIslandType` рядом |
 | `Sizes` | `SizesExample.tsx` | Размеры SM / MD / LG: скругление, паддинги, отступы между частями |
+| `With Title` | `WithTitle.tsx` | Заголовок и описание шапки во всех трёх размерах, с телом и футером |
 | `Loading` | `Loading.tsx` | `loading`: `LoaderScreen` поверх контента карточки |
 | `WithoutPaddings` | `WithoutPaddings.tsx` | `withoutPaddings` во всех размерах: внутренние отступы убраны, скругление и отступы между Header / Body / Footer сохраняются |
 
@@ -262,3 +279,4 @@ Island — неинтерактивный контейнер: не выстав�
 | 2026-08-11 | Prop состояния загрузки переименован `isLoading` → `loading` — по преобладающей в библиотеке конвенции boolean-props без префикса `is` (`loading` у `Button`, `List`, `Dropdown`, `Suggest`, `Table`). Prop ещё не выпускался, поэтому breaking change нет; `Omit` в `IModalWindowBodyProps` обновлён на `"loading"`. Поведение не изменилось. |
 | 2026-08-06 | `related` приведён к правилу `docs/ai/CONTEXT.md` → «Как заполнять `related` в AI.md»: убраны потребители (`BodyPage`, `HeaderPage`, `FooterPage`, `Confirm`), `ModalWindowBody` заменён родителем `ModalWindow`, добавлен `LoaderScreen`. Раздел «Связанные компоненты» разбит по типам связи. Добавлено состояние загрузки: props `isLoading` и `loaderScreenProps` — при `isLoading` поверх контента карточки рендерится `LoaderScreen` типа `middle`. Подложка наследует скругление карточки, `z-index` понижен до локального. `ModalWindowBody` эти props не наследует (`Omit`) — его тело скроллируется, лоадер там задаётся на `ModalWindowContent`. Добавлены story `Loading` и unit-тесты. Остальной публичный API не изменён. |
 | 2026-08-04 | Создан документ. AI-рефакторинг: JSDoc на props, значениях `EIslandType` и субкомпонентах, `displayName` у `IslandHeader` / `IslandBody` / `IslandFooter`, unit-тесты на все типы и размеры, части острова и `mapTypeToClassName`. Исправлено: `className` в `IslandHeader` и `IslandFooter` больше не затирает базовый класс компонента; побочный отступ в `IslandAccordion` погашен в стилях аккордеона, вид библиотечных компонентов не изменился. Публичный API не изменён. |
+| 2026-12-09 | Добавлен `Island.Header.Title` с типографикой H3-M для `SM` и `MD` и H2-S для `LG`. Добавлен `Island.Header.Description` с типографикой B3-R для `SM` и `MD` и B2-R для `LG`. Отступ от заголовка составляет 2 px для `SM` и 4 px для `MD` и `LG`. |

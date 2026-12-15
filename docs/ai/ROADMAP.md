@@ -276,8 +276,8 @@ Agent-native требует AI-Ready как предусловие: MCP-серв
 | ImageGalleryExtendedPageIndicators | ✅ | ✅ |
 | ImageGalleryExtendedThumbnails | ✅ | ✅ |
 | IslandAccordionItem | ⬜ | ◐ |
-| IslandWidgetExtraFooter | ⬜ | ◐ |
-| IslandWidgetWrapper | ⬜ | ◐ |
+| IslandWidgetExtraFooter | ✅ | ✅ |
+| IslandWidgetWrapper | ✅ | ✅ |
 | LightBoxClose | ⬜ | ◐ |
 | LightBoxContent | ⬜ | ◐ |
 | LightBoxLeftSidebar | ⬜ | ◐ |
@@ -345,7 +345,9 @@ FormFieldPrefix ([TRI-201](https://linear.app/triplex-next/issue/TRI-201)),
 FormFieldTarget ([TRI-203](https://linear.app/triplex-next/issue/TRI-203)).
 
 FormFieldMaskedInput — [TRI-198](https://linear.app/triplex-next/issue/TRI-198),
-FormFieldPostfix — [TRI-200](https://linear.app/triplex-next/issue/TRI-200).
+FormFieldPostfix — [TRI-200](https://linear.app/triplex-next/issue/TRI-200),
+IslandWidgetExtraFooter — [TRI-211](https://linear.app/triplex-next/issue/TRI-211),
+IslandWidgetWrapper — [TRI-216](https://linear.app/triplex-next/issue/TRI-216).
 
 ### Фаза 2: MCP-сервер для потребителей (в разработке)
 Цель: AI-агенты, использующие дизайн-систему в своих проектах, смогут получать

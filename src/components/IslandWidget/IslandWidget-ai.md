@@ -1,7 +1,7 @@
 ---
 component: IslandWidget
 category: Layout
-related: [IslandAccordion, Island, ExpandAnimation, Text, Title]
+related: [IslandWidgetExtraFooter, IslandWidgetWrapper, IslandAccordion, Island, ExpandAnimation, Text, Title]
 tokens:
   - IslandWidget.ExtraFooter_Background
   - IslandWidget.ExtraFooter_Shadow
@@ -240,6 +240,11 @@ IslandWidget.ExtraFooter_Shadow
 
 ## Связанные компоненты
 
+### Дополнительный подвал
+
+- [IslandWidget.ExtraFooter](IslandWidgetExtraFooter-ai.md) раскрывает содержимое под карточкой по внешнему `open`.
+- [IslandWidgetWrapper](IslandWidgetWrapper-ai.md) объединяет карточку с дополнительными подвалами. Для независимых карточек используй отдельные обёртки.
+
 ### Альтернативы (в `related`)
 
 - `IslandAccordion` — раскрывающиеся секции на `Island`. Путать легко: оба сворачивают контент
@@ -264,13 +269,11 @@ IslandWidget.ExtraFooter_Shadow
 - `MobileView` — виджет использует его хук `useMobileView()`, но сам компонент не рендерит.
   Порог адаптива у них общий, менять его нужно синхронно.
 
-### Части виджета (своего AI.md не имеют)
+### Части виджета без отдельного AI.md
 
-Все части описаны выше в разделе «Составные части»: `IslandWidgetHeader` с
+В разделе «Составные части» описаны `IslandWidgetHeader` с
 `Title` / `Description` / `Controls`, `IslandWidgetBody`, `IslandWidgetFooter` с
-`Content` / `Controls`, `IslandWidgetExtraFooter`, `IslandWidgetWrapper` и
-`IslandWidgetHeaderContent`. Собственных props сверх `className + ...rest` у них нет,
-кроме `open` у `ExtraFooter`.
+`Content` / `Controls` и `IslandWidgetHeaderContent`.
 
 ---
 
@@ -288,6 +291,7 @@ IslandWidget.ExtraFooter_Shadow
 | `WithFooterAndExtraFooter` | `WithFooterAndExtraFooterExample.tsx` | `ExtraFooter` рядом с подвалом внутри `IslandWidgetWrapper`, тень под карточкой |
 | `WithoutFooterAndWithExtraFooter` | `WithoutFooterAndWithExtraFooterExample.tsx` | `ExtraFooter` без подвала |
 | `WithExtraFooterAndIslandWidgetHeight` | `WithExtraFooterAndIslandWidgetHeightExample.tsx` | Фиксированная высота задаётся на `IslandWidgetWrapper` |
+| `VisualTests` | `WithFooterAndExtraFooterExample.tsx` | Раскрытый дополнительный подвал и тень под карточкой после нажатия кнопки |
 
 Файлы примеров с постфиксом `Example` — локальный legacy-паттерн папки.
 

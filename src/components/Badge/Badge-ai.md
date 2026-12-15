@@ -78,7 +78,7 @@ version: "1.0"
 ### Цвет и текст
 
 - Фон обоих компонентов — единственный токен `Badge.Background`
-  (`ColorWarning.70` в обеих темах). Вариантов/статусов у компонента нет.
+  (`ColorAster.60` в обеих темах). Вариантов/статусов у компонента нет.
 - Цвет и размер текста задаёт потребитель, вкладывая внутрь `Text` / `Caption`
   с нужным `type` (в примерах — `EFontType.PRIMARY_INVERT`). Своей типографики
   `Badge` не задаёт — только высоту, скругление и отступы.
@@ -99,7 +99,7 @@ Badge.Background
 
 Один токен на всё семейство: фон `Badge` (`styles/Badge.module.less`) и цвет точки
 `Badge.Dot` (`styles/BadgeDot.module.less`). Объявлен в
-`src/components/DesignTokens/components/Badge.ts` (`ColorWarning.70` в светлой и тёмной
+`src/components/DesignTokens/components/Badge.ts` (`ColorAster.60` в светлой и тёмной
 темах). Геометрия (высоты, радиусы, диаметры точки, горизонтальные отступы контента)
 задана литералами в LESS и снаружи не настраивается.
 
@@ -171,8 +171,7 @@ Badge.Background
 - `TabsLineItem` (`src/components/TabsLine/components/TabsLineItem.tsx:78`),
   `TabsExtendedTabButton` (`src/components/TabsExtended/components/TabsExtendedTabButton.tsx:51`)
   — то же самое для вкладок.
-- `Text`, `Caption` — типографика содержимого: `B4`/`C1` для SM–MD, `B3` для LG,
-  `type={EFontType.PRIMARY_INVERT}` для читаемости на цветной подложке.
+- `Text`, `Caption` — типографика содержимого: `B4`/`C1` для SM–MD, `B3` для LG.
 - `MarkerStatus`, `TagColor` — альтернативы, когда нужен статус с собственной палитрой.
 
 ### Внутренние субкомпоненты (собственного AI.md не имеют)
@@ -216,3 +215,4 @@ Badge.Background
 | 2026-08-12 | Создан документ. AI-рефакторинг: JSDoc на всех props `IBadgeProps` / `IBadgeDotProps` / `IBadgeContentProps` с указанием размеров в px, в `IBadgeProps` добавлен явный `children` (тип совпадает с унаследованным из `React.HTMLAttributes`), расширены JSDoc компонентов и внутренних обёрток. Unit-тесты расширены с 12 до 45 кейсов: `Badge.test.tsx` вырос с 12 до 23 кейсов, рядом добавлены `BadgeDot.test.tsx` (7), `BadgeContent.test.tsx` (9) и `BadgeAffixes.test.tsx` (6) — покрыты логика снятия отступов контента, нерендеринг частей с falsy-значением, порядок частей разметки, проброс `...rest` и `ref`. Публичный API, DOM-разметка и визуальное поведение не изменены. |
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны имена без строки в `docs/ai/ROADMAP.md` (`DropdownListItem`, `DropdownMobileListItem`, `TabsLineItem`, `TabsExtendedTabButton`); из `related` убраны несимметричные имена (`Text`, `Caption`) и потребитель `Chip` — он рендерит `Badge.Dot`, ссылка стоит с его стороны. Пояснения к убранным именам сохранены прозой в «Связанные компоненты»; публичный API и поведение не затронуты. |
 | 2026-10-21 | Переход на `Puller` (TRIPLEX-961): `DropdownMobileListItem` переименован в `PullerListItem`. |
+| 2026-12-15 | Для фона `Badge` и `Badge.Dot` в светлой и тёмной темах токен `Badge.Background` теперь ссылается на `ColorAster.60` (TRIPLEX-1037). |

@@ -13,5 +13,5 @@ export type TDesignTokensComponentsBadge = { Badge: TDesignTokensComponentsBadge
 
 // Токены компонента Badge в светлой и темной темах.
 export const Badge_Tokens: TDesignTokensComponentsBadgeValues = {
-    Background: [{ ref: "ColorWarning.70" }, { ref: "ColorWarning.70" }], // var(--triplex-next-Badge-Background)
+    Background: [{ ref: "ColorAster.60" }, { ref: "ColorAster.60" }], // var(--triplex-next-Badge-Background)
 };

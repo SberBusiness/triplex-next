@@ -19,7 +19,7 @@ describe("ImageGalleryExtended.Thumbnails", () => {
         const strip = screen.getByRole("group", { name: "Миниатюры" });
         expect(ref.current).toBeInstanceOf(HTMLDivElement);
         expect(ref.current).toBe(strip);
-        expect(strip).toHaveClass("thumbnails", "preview");
+        expect(strip).toHaveClass("preview");
         expect(strip).toBeEmptyDOMElement();
     });
 

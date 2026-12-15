@@ -7,8 +7,8 @@ import styles from "../styles/IslandWidgetWrapper.module.less";
 export interface IIslandWidgetWrapperProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 /**
- * Объединяет виджет и его дополнительные подвалы. Виджет показывает тень,
- * пока в этой обёртке раскрыт хотя бы один IslandWidget.ExtraFooter.
+ * Объединяет виджет и его дополнительный подвал. Виджет показывает тень,
+ * пока в этой обёртке раскрыт IslandWidget.ExtraFooter.
  */
 export const IslandWidgetWrapper = React.forwardRef<HTMLDivElement, IIslandWidgetWrapperProps>(
     ({ children, className, ...rest }, ref) => {

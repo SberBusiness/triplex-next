@@ -34,7 +34,7 @@
         "generateMcpData": "tsx scripts/generateMcpData.ts",
         "syncAiMdTokens": "tsx scripts/syncAiMdTokens.ts",
         "copyLessHelpers": "tsx scripts/copyLessHelpers.ts",
-        "test-visual:ci": "test-storybook --url http://localhost:6006 --maxWorkers=1",
+        "test-visual:ci": "test-storybook --url http://localhost:6006 --maxWorkers=4",
         "test-visual:debug": "cross-env PWDEBUG=1 test-storybook --url http://localhost:6006 --maxWorkers=1",
         "test-visual:ci:update": "test-storybook --url http://localhost:6006 --maxWorkers=1 --updateSnapshot",
         "test-visual:docker": "docker compose -f docker-compose.visual.yml run --rm test",

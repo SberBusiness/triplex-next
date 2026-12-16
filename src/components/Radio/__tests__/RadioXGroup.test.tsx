@@ -9,6 +9,37 @@ import { RadioXGroup } from "../RadioXGroup";
 const INDENTS = [12, 16, 20, 24, 28, 32] satisfies TIndentSize[];
 
 describe("RadioXGroup", () => {
+    it("describes the invalid group with an error message after the options", () => {
+        const { rerender } = render(
+            <>
+                <span id="hint">Group hint</span>
+                <RadioXGroup aria-describedby="hint" errorText="Choose an option">
+                    <Radio>Option</Radio>
+                </RadioXGroup>
+            </>,
+        );
+        const option = screen.getByRole("radio");
+        const group = screen.getByRole("radiogroup");
+
+        expect(group).toHaveAttribute("aria-invalid", "true");
+        expect(group).toHaveAccessibleDescription("Choose an option");
+        expect(group.lastElementChild).toBe(screen.getByText("Choose an option"));
+
+        rerender(
+            <>
+                <span id="hint">Group hint</span>
+                <RadioXGroup aria-describedby="hint" errorText="">
+                    <Radio>Option</Radio>
+                </RadioXGroup>
+            </>,
+        );
+
+        expect(group).not.toHaveAttribute("aria-invalid");
+        expect(group).toHaveAccessibleDescription("Group hint");
+        expect(screen.queryByText("Choose an option")).not.toBeInTheDocument();
+        expect(screen.getByRole("radio")).toBe(option);
+    });
+
     it("renders its children in a radio group with the default indent", () => {
         render(
             <RadioXGroup aria-label="Способ оплаты">

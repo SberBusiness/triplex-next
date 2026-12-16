@@ -13,7 +13,7 @@ export interface ICheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInput
     labelAttributes?: React.LabelHTMLAttributes<HTMLLabelElement>;
     /** Признак частичного типа выбора: вместо галочки используется bulk-иконка. Её видимость, как и у галочки, определяется checked. По умолчанию false. */
     bulk?: boolean;
-    /** Признак ошибки валидации. */
+    /** Состояние ошибки. */
     error?: boolean;
     /** Текст ошибки под чекбоксом. */
     errorText?: string;

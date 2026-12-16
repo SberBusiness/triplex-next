@@ -11,6 +11,8 @@ tokens:
   - Radio.Background_Hover
   - Radio.Background_Disabled
   - Radio.BorderColor_Disabled
+  - Radio.Background_Error
+  - Radio.BorderColor_Error
   - Radio.Background_Checked_Disabled
   - Radio.BorderColor_Checked_Disabled
   - Radio.Dot_Disabled
@@ -55,6 +57,8 @@ version: "1.0"
 | `checked` | — | Управляемый выбор; обновляй его в ответ на `onChange` либо передавай `readOnly` для фиксированного состояния |
 | `defaultChecked` | — | Начальный выбор в неуправляемом режиме |
 | `disabled` | `false` | Нативно блокирует выбор, исключает из Tab-навигации и меняет оформление; выбранность сохраняется |
+| `error` | `false` | Помечает input как невалидный и включает рамку ошибки для доступной радио-кнопки. |
+| `errorText` | — | Помечает input как невалидный и выводит сообщение под радио-кнопкой с отступом 8px во всех размерах. |
 | `name`, `value` | — | Общий `name` связывает варианты в нативную группу, `value` определяет значение в событии и форме |
 | `onChange` | — | Нативный React change-event; выбранный вариант доступен через `event.target.value` и `event.target.checked` |
 | Остальные input-атрибуты | — | `id`, `required`, `aria-*`, обработчики и другие стандартные атрибуты уходят на input; `type` и HTML `size` исключены из API |
@@ -89,6 +93,8 @@ Radio.BorderColor_Checked_Default
 Radio.Background_Hover
 Radio.Background_Disabled
 Radio.BorderColor_Disabled
+Radio.Background_Error
+Radio.BorderColor_Error
 Radio.Background_Checked_Disabled
 Radio.BorderColor_Checked_Disabled
 Radio.Dot_Disabled
@@ -96,9 +102,8 @@ Radio.BorderColor_Focused
 Radio.Background_Checked_Hover
 ```
 
-Несмотря на имя `BorderColor`, соответствующие токены содержат готовое значение
-`box-shadow`, а не отдельный цвет. `BorderColor_Focused` оформляет клавиатурный
-фокус через `:focus-visible`.
+`Background_Error` и `BorderColor_Error` задают фон и рамку ошибки для доступного невыбранного варианта. Цвет сообщения задаёт `Typography.Error_Color`.
+Токены `BorderColor` содержат готовое значение `box-shadow`. `BorderColor_Focused` задаёт рамку клавиатурного фокуса через `:focus-visible`.
 
 ---
 
@@ -121,6 +126,8 @@ Radio.Background_Checked_Hover
 ---
 
 ## Accessibility
+
+- `error` и непустой `errorText` выставляют `aria-invalid="true"` на нативном input. Для непустого `errorText` атрибут `aria-describedby` указывает на сообщение, которое читается отдельно от лейбла.
 
 - Роль `radio` и состояние выбранности обеспечивает нативный input. Вложенный
   label связывает видимую подпись с input и делает её кликабельной.
@@ -154,10 +161,10 @@ Radio.Background_Checked_Hover
 
 | Story | Example file | Что демонстрирует |
 |---|---|---|
-| `Playground` | `Playground.tsx` | Controls для подписи, размера, выбранности и disabled; выбор синхронизируется с Controls |
+| `Playground` | `Playground.tsx` | Controls для подписи, размера, выбранности, disabled, ошибки и её текста |
 | `Default` | `Default.tsx` | Минимальная радио-кнопка с размером MD |
 | `Sizes` | `Sizes.tsx` | Подписанные размеры SM / MD / LG |
-| `States` | `States.tsx` | Controlled-выбор через `checked` и `onChange` с общим `name`; выбранный и невыбранный disabled-варианты |
+| `States` | `States.tsx` | Управляемый выбор с общим `name`, отключённые варианты и ошибка до выбора |
 | `WithoutLabel` | `WithoutLabel.tsx` | Все размеры и комбинации checked / disabled без видимой подписи, с aria-label |
 | `VisualTests` | `VisualTests.tsx` | Клавиатурный фокус через play, hover невыбранного варианта, checked / disabled всех размеров и длинная подпись |
 | `VisualTestsCheckedHover` | — | Тот же renderer, hover выбранного варианта |
@@ -182,3 +189,4 @@ CI / Docker; локальные macOS-скриншоты не публикуют
 | Дата | Изменение |
 |---|---|
 | 2026-10-07 | Создан документ. Проведён AI-рефакторинг Radio, уточнён JSDoc, расширены тесты публичных контрактов; stories переведены на modern pattern (Default, Sizes, States, WithoutLabel) с визуальным покрытием размеров, checked / disabled, пустой и длинной подписи, клавиатурного фокуса и настоящего hover. |
+| 2026-12-16 | Добавлены props `error` и `errorText` для состояния ошибки, текста под радио-кнопкой и связи с input через ARIA. |

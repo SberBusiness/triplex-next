@@ -1,7 +1,9 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
 import { Title, Description, Primary, Stories, ArgTypes, Controls, Heading } from "@storybook/addon-docs/blocks";
-import { CheckboxXGroup } from "@sberbusiness/triplex-next";
+import { CheckboxXGroup, EComponentSize } from "@sberbusiness/triplex-next";
+import { ErrorExample } from "./examples/ErrorExample";
+import ErrorExampleSource from "./examples/ErrorExample?raw";
 import {
     DefaultExample,
     DefaultExampleSource,
@@ -42,10 +44,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof CheckboxXGroup>;
 
-export const Playground: Story = {
+export const Playground: StoryObj<typeof PlaygroundExample> = {
     tags: ["!autodocs"],
     args: {
         indent: 16,
+        size: EComponentSize.MD,
+        error: false,
+        errorText: "Error text.",
     },
     argTypes: {
         indent: {
@@ -54,9 +59,23 @@ export const Playground: Story = {
             description: "Размер отступа между чекбоксами",
             table: { type: { summary: "TIndentSize" }, defaultValue: { summary: "12" } },
         },
+        size: {
+            control: "select",
+            options: Object.values(EComponentSize),
+            description: "Размер чекбоксов в группе",
+        },
+        error: {
+            control: "boolean",
+            description: "Показать ошибку на невыбранных чекбоксах и сообщение под группой",
+        },
+        errorText: {
+            control: "text",
+            if: { arg: "error", truthy: true },
+            description: "Сообщение об ошибке под группой",
+        },
     },
     parameters: {
-        controls: { include: ["indent"] },
+        controls: { include: ["indent", "size", "error", "errorText"] },
         testRunner: { skip: true },
         docs: { canvas: { sourceState: "none" }, codePanel: false },
     },
@@ -70,6 +89,17 @@ export const Default: Story = {
         docs: {
             description: { story: "Группа чекбоксов с направлением по оси X" },
             source: { code: DefaultExampleSource, language: "tsx" },
+        },
+    },
+};
+
+export const Error: Story = {
+    render: ErrorExample,
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            description: { story: "Сообщение об ошибке под группой." },
+            source: { code: ErrorExampleSource, language: "tsx" },
         },
     },
 };

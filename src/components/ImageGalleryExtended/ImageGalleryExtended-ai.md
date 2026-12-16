@@ -1,7 +1,7 @@
 ---
 component: ImageGalleryExtended
 category: ImageGalleryExtended
-related: [ImageGalleryExtendedMain, ImageGalleryExtendedNav, ImageGallery, MobileView, PageIndicators]
+related: [ImageGalleryExtendedMain, ImageGalleryExtendedNav, ImageGalleryExtendedPageIndicators, ImageGalleryExtendedThumbnails, ImageGallery, MobileView, PageIndicators]
 tokens:
   - ImageGallery.Accent_Color
   - ImageGallery.Arrow_Background_Default
@@ -20,7 +20,7 @@ version: "1.0"
 ## Назначение
 
 Базовый (controlled) compound-компонент галереи изображений. Изображения задаются
-массивом `items`, контейнер хранит активный индекс, обрабатывает стрелочную
+массивом `items`, контейнер вычисляет активный индекс по `selectedId`, обрабатывает стрелочную
 навигацию с клавиатуры и раздаёт данные составным частям через React-контекст.
 Раскладка задаётся декларативно — потребитель сам собирает нужные части
 (`.Main`, `.Thumbnails`, `.PageIndicators`, `.Nav`, `.Arrow`, `.Thumb`) в любом порядке.
@@ -214,6 +214,8 @@ Runtime CSS-переменные (задаются компонентом чер
   На мобильных устройствах при нескольких изображениях отображается лента со свайпом,
   при одном изображении — одиночный слайд.
 - [ImageGalleryExtended.Nav](ImageGalleryExtendedNav-ai.md) передаёт состояние и обработчики для стрелок или собственной панели навигации.
+- [ImageGalleryExtended.PageIndicators](ImageGalleryExtendedPageIndicators-ai.md) связывает горизонтальный ряд индикаторов с выбором изображения в галерее.
+- [ImageGalleryExtended.Thumbnails](ImageGalleryExtendedThumbnails-ai.md) показывает миниатюры и при смене индекса прокручивает ленту к выбранной кнопке.
 - `ImageGallery` — тонкая обёртка-пресет над `ImageGalleryExtended`: задаёт
   стандартную раскладку (`.Main` + стрелки + миниатюры/индикаторы страниц через `MobileView`) и
   добавляет uncontrolled-режим (`defaultId`). Используй её, если кастомная

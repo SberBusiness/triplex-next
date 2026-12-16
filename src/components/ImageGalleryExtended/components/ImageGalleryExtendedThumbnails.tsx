@@ -11,7 +11,7 @@ import styles from "../styles/ImageGalleryExtendedThumbnails.module.less";
 export interface IImageGalleryThumbRenderState {
     /** Изображение, миниатюру которого нужно отрисовать. */
     item: IImageGalleryItemProps;
-    /** Индекс изображения. */
+    /** Индекс изображения в items, начиная с нуля. */
     index: number;
     /** Активна ли миниатюра. */
     isActive: boolean;
@@ -19,20 +19,19 @@ export interface IImageGalleryThumbRenderState {
     ariaLabel?: string;
     /** Выбрать это изображение. */
     onSelect: () => void;
-    /** Ref на корневой `<button>` миниатюры — нужен для автоцентровки активной. */
+    /** Ссылка на кнопку миниатюры для её центрирования и переноса фокуса при смене выбора. */
     ref: React.Ref<HTMLButtonElement>;
 }
 
-/** Свойства ImageGalleryExtendedThumbnails. */
+/** HTML-атрибуты корневого div ленты и способ отрисовки миниатюр. */
 export interface IImageGalleryExtendedThumbnailsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
     /**
      * Render-функция миниатюры. По умолчанию рисует `ImageGalleryExtended.Thumb`.
-     * Чтобы автоцентровка активной миниатюры работала, проброси `ref` на корневой `<button>`.
+     * Передай кнопке миниатюры `ref` и `onClick={onSelect}` из аргумента функции.
      */
     children?: (state: IImageGalleryThumbRenderState) => React.ReactNode;
 }
 
-/** Дефолтная отрисовка миниатюры — стандартная `ImageGalleryExtended.Thumb`. */
 const renderDefaultThumb = ({ item, isActive, ariaLabel, onSelect, ref }: IImageGalleryThumbRenderState) => (
     <ImageGalleryExtendedThumb ref={ref} item={item} isActive={isActive} aria-label={ariaLabel} onClick={onSelect} />
 );
@@ -59,11 +58,9 @@ export const ImageGalleryExtendedThumbnails = React.forwardRef<HTMLDivElement, I
                 return;
             }
 
-            // Если фокус остался на ранее выбранной миниатюре (клик мышью + навигация стрелками),
-            // переносим его на активную — иначе кольцо :focus-visible осталось бы на старой
-            // миниатюре одновременно с кольцом .active новой.
-            const focusedThumb = thumbRefs.current.find((thumbEl) => thumbEl && thumbEl === document.activeElement);
-            if (focusedThumb && focusedThumb !== thumb) {
+            // Переносим фокус только с другой миниатюры, сохраняя его на остальных элементах ленты.
+            const focused = document.activeElement;
+            if (focused && focused !== thumb && thumbRefs.current.some((button) => button === focused)) {
                 thumb.focus({ preventScroll: true });
             }
 

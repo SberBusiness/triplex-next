@@ -1,24 +1,7 @@
 import React from "react";
-import { render, cleanup } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
 import { Dropdown } from "../Dropdown";
-
-/** Подменяет matchMedia, чтобы MobileView отрендерил десктопную ветку. */
-const setDesktopView = () => {
-    vi.spyOn(window, "matchMedia").mockImplementation(
-        (query: string) =>
-            ({
-                matches: false,
-                media: query,
-                onchange: null,
-                addEventListener: () => {},
-                removeEventListener: () => {},
-                addListener: () => {},
-                removeListener: () => {},
-                dispatchEvent: () => false,
-            }) as unknown as MediaQueryList,
-    );
-};
 
 interface IDropdownWithTargetProps extends Partial<React.ComponentProps<typeof Dropdown>> {}
 
@@ -36,15 +19,6 @@ const DropdownWithTarget = ({ children, ...props }: IDropdownWithTargetProps) =>
 };
 
 describe("Dropdown — StrictMode", () => {
-    beforeEach(() => {
-        setDesktopView();
-    });
-
-    afterEach(() => {
-        cleanup();
-        vi.restoreAllMocks();
-    });
-
     // React 18 StrictMode (dev) монтирует эффекты дважды: create → destroy → create.
     // Эффект onOpen/onClose должен сравнивать предыдущее значение opened, а не флаг
     // "уже смонтирован" — иначе на втором прогоне колбэк вызывается на пустом месте.

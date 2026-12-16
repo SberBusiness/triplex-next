@@ -71,6 +71,66 @@ describe("FormFieldMaskedInput", () => {
         expect(getInput()).toHaveValue("12.12.2024");
     });
 
+    it("forwards ref to the wrapper and forwardedRef to the editable input", () => {
+        const wrapperRef = React.createRef<HTMLDivElement>();
+        const inputRef = vi.fn();
+        const { unmount } = renderMaskedInput({ ref: wrapperRef, forwardedRef: inputRef, className: "masked" });
+
+        expect(wrapperRef.current).toBeInstanceOf(HTMLDivElement);
+        expect(wrapperRef.current).toHaveClass("masked");
+        expect(wrapperRef.current).toContainElement(getInput());
+        expect(inputRef).toHaveBeenLastCalledWith(getInput());
+        unmount();
+        expect(inputRef).toHaveBeenLastCalledWith(null);
+    });
+
+    it("updates the mask hint before layout effects when the controlled value or mask changes", () => {
+        const { container, rerender } = renderMaskedInput({ value: "12", placeholderMask: "дд.мм.гггг" });
+        expect(getMaskLayer(container)).toEqual({ mirror: "12.", rest: "мм.гггг" });
+
+        const recordHint = vi.fn();
+        const HintObserver = () => {
+            // Снимаем подсказку до useEffect поля, пока act ещё не завершил обновление.
+            React.useLayoutEffect(() => {
+                recordHint(getMaskLayer(container));
+            });
+            return null;
+        };
+        const updateField = (value: string, mask: typeof masks.date, placeholderMask: string) =>
+            rerender(
+                <>
+                    <FormField>
+                        <FormFieldMaskedInput value={value} mask={mask} placeholderMask={placeholderMask} />
+                    </FormField>
+                    <HintObserver />
+                </>,
+            );
+
+        updateField("101", masks.date, "дд.мм.гггг");
+        expect(recordHint).toHaveBeenLastCalledWith({ mirror: "10.1", rest: "м.гггг" });
+
+        updateField("101", masks.time, "чч:мм");
+        expect(recordHint).toHaveBeenLastCalledWith({ mirror: "10:1", rest: "м" });
+        expect(getInput()).toHaveValue("10:1");
+    });
+
+    it("prefers the input placeholder over the mask hint in an empty focused field", async () => {
+        const user = userEvent.setup();
+        const { container, rerender } = renderMaskedInput({ value: "", placeholderMask: "дд.мм.гггг" });
+        await user.click(getInput());
+        expect(getMaskLayer(container)).toEqual({ mirror: "", rest: "дд.мм.гггг" });
+
+        rerender(
+            <FormField>
+                <FormFieldMaskedInput mask={masks.date} value="" placeholderMask="дд.мм.гггг" placeholder="Дата" />
+            </FormField>,
+        );
+
+        expect(getInput()).toHaveFocus();
+        expect(getInput()).toHaveAttribute("placeholder", "Дата");
+        expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument();
+    });
+
     it("does not accept defaultValue and ignores it at runtime", () => {
         const consoleError = spyOnConsoleError();
         const props: React.ComponentProps<typeof FormFieldMaskedInput> = {

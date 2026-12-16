@@ -14,8 +14,8 @@ export interface IFormFieldInputProvideProps extends React.InputHTMLAttributes<H
 /** Свойства компонента FormFieldInput. */
 export interface IFormFieldInputProps extends Omit<IFormFieldInputProvideProps, "disabled"> {
     /**
-     * Рендер-функция, в которую можно передать любой инпут с нужным функционалом (валидация ввода, маска).
-     * Через аргумент props инпуту передаётся нужная стилизация, идентификатор и обработчики событий.
+     * Заменяет стандартный input. Передай полученные props и ref элементу ввода,
+     * чтобы сохранить связь с подписью, стилизацию и обработчики поля.
      */
     render?: (props: IFormFieldInputProvideProps, ref?: React.Ref<HTMLInputElement>) => React.ReactNode;
 }
@@ -133,13 +133,7 @@ export const FormFieldInput = React.forwardRef<HTMLInputElement, IFormFieldInput
             onChange: handleChange,
         };
 
-        if (render) {
-            // Рендер инпута, переданного снаружи.
-            return render(commonProps, ref);
-        }
-
-        // Рендер текстового инпута по умолчанию.
-        return <input {...commonProps} ref={ref} />;
+        return render ? render(commonProps, ref) : <input {...commonProps} ref={ref} />;
     },
 );
 

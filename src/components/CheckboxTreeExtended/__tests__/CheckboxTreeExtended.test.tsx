@@ -1,25 +1,9 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { CheckboxTreeExtended } from "../CheckboxTreeExtended";
 import { EComponentSize } from "../../../enums/EComponentSize";
-
-/** Подменяет matchMedia, чтобы useMobileView вернул мобильное или десктопное представление. */
-const setMobileView = (matches: boolean) => {
-    vi.spyOn(window, "matchMedia").mockImplementation(
-        (query: string) =>
-            ({
-                matches,
-                media: query,
-                onchange: null,
-                addEventListener: () => {},
-                removeEventListener: () => {},
-                addListener: () => {},
-                removeListener: () => {},
-                dispatchEvent: () => false,
-            }) as unknown as MediaQueryList,
-    );
-};
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 /** Корневой label чекбокса с указанной подписью — размер Checkbox выставляет именно на нём. */
 const getCheckboxLabel = (label: string) => screen.getByLabelText(label).closest("label");
@@ -44,10 +28,6 @@ const renderTree = (props: Partial<React.ComponentProps<typeof CheckboxTreeExten
     );
 
 describe("CheckboxTreeExtended", () => {
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it("renders tree with nested nodes", () => {
         renderTree();
 
@@ -80,7 +60,7 @@ describe("CheckboxTreeExtended", () => {
     });
 
     it("forces MD size in mobile view", () => {
-        setMobileView(true);
+        mockMobileWidth();
         renderTree({ size: EComponentSize.SM });
 
         expect(getCheckboxLabel("Группа 1")).toHaveClass("md");
@@ -88,7 +68,6 @@ describe("CheckboxTreeExtended", () => {
     });
 
     it("keeps requested size when view is not mobile", () => {
-        setMobileView(false);
         renderTree({ size: EComponentSize.SM });
 
         expect(getCheckboxLabel("Группа 1")).toHaveClass("sm");

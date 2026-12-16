@@ -8,3 +8,5 @@ export * from "./Loading";
 export { default as LoadingSource } from "./Loading?raw";
 export * from "./WithoutPaddings";
 export { default as WithoutPaddingsSource } from "./WithoutPaddings?raw";
+export * from "./WithTitle";
+export { default as WithTitleSource } from "./WithTitle?raw";

@@ -183,4 +183,25 @@ describe("LightBoxSideOverlay", () => {
         // Во время анимации закрытия ловушка фокуса отключена.
         expect(focusTrapMock.mock.calls.at(-1)?.[0].active).toBe(false);
     });
+
+    it("does not activate focus trap before the opening transition ends", () => {
+        const { rerender } = render(
+            <LightBoxSideOverlay opened={false}>
+                <div>Content</div>
+            </LightBoxSideOverlay>,
+        );
+        focusTrapMock.mockClear();
+
+        rerender(
+            <LightBoxSideOverlay opened>
+                <div>Content</div>
+            </LightBoxSideOverlay>,
+        );
+
+        expect(focusTrapMock.mock.calls.map(([props]) => props.active)).toEqual([false]);
+
+        fireEvent.transitionEnd(getContent());
+
+        expect(focusTrapMock.mock.calls.at(-1)?.[0].active).toBe(true);
+    });
 });

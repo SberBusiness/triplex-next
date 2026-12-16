@@ -87,19 +87,19 @@ describe("FormFieldLabel", () => {
         expect(screen.getByTestId("label")).toHaveClass("floating");
 
         rerender(
-            <FormField>
+            <FormField active>
                 <FormFieldLabel data-testid="label" floating={false}>
                     Label
                 </FormFieldLabel>
-                <FormFieldInput defaultValue="value" />
+                <FormFieldInput />
             </FormField>,
         );
 
         expect(screen.getByTestId("label")).not.toHaveClass("floating");
     });
 
-    it("binds htmlFor to the id of the nested input", () => {
-        render(
+    it("keeps the label associated when the generated input id is replaced", () => {
+        const { rerender } = render(
             <FormField>
                 <FormFieldLabel data-testid="label">Label</FormFieldLabel>
                 <FormFieldInput />
@@ -110,6 +110,16 @@ describe("FormFieldLabel", () => {
 
         expect(input.id).toBeTruthy();
         expect(screen.getByTestId("label")).toHaveAttribute("for", input.id);
+
+        rerender(
+            <FormField>
+                <FormFieldLabel data-testid="label">Label</FormFieldLabel>
+                <FormFieldInput id="updated-id" />
+            </FormField>,
+        );
+
+        expect(screen.getByRole("textbox", { name: "Label" })).toHaveAttribute("id", "updated-id");
+        expect(screen.getByTestId("label")).toHaveAttribute("for", "updated-id");
     });
 
     it("renders a span instead of a label when the field value is rendered by FormFieldTarget", () => {

@@ -1,7 +1,7 @@
 ---
 component: FormField
 category: FormField
-related: [FormFieldClear, FormFieldCounter, FormFieldDescription, FormGroup, TextField, TextareaField, MaskedField, SelectField, SuggestField, DateField]
+related: [FormFieldClear, FormFieldCounter, FormFieldDescription, FormFieldInput, FormFieldLabel, FormFieldMaskedInput, FormFieldPostfix, FormFieldPrefix, FormFieldTarget, FormGroup, TextField, TextareaField, MaskedField, SelectField, SuggestField, DateField]
 tokens:
   - FormField.Background_Default
   - FormField.Background_Hover
@@ -127,12 +127,12 @@ FormField.Target_PlaceholderColor_Default
 
 ## Связанные компоненты
 
-- `FormFieldLabel` — плавающий лейбл; поднимается над полем, когда поле заполнено или активно (можно форсировать props `floating`).
-- `FormFieldInput` — однострочный ввод; поддерживает render-prop `render` для подмены инпута с сохранением стилизации.
+- [FormFieldLabel](FormFieldLabel-ai.md) связывает подпись с элементом ввода. В плавающем состоянии текст поднимается в LG и скрывается в SM и MD.
+- [FormFieldInput](FormFieldInput-ai.md) поддерживает однострочный ввод и передаёт собственному элементу через `render` идентификатор, классы, обработчики и ref.
 - `FormFieldTextarea` — многострочный ввод. Высота по размеру задана как `min-height`.
-- `FormFieldMaskedInput` — маскированный ввод на базе `react-text-mask`; содержит пресеты масок (`FormFieldMaskedInput.presets`).
-- `FormFieldTarget` — нередактируемое значение с `placeholder`, используется select-подобными полями.
-- `FormFieldPrefix` / `FormFieldPostfix` — контейнеры слева/справа; их измеренная ширина становится внутренним отступом поля. Общая логика измерения и проброса ref вынесена во внутренний хук `components/useFormFieldAffixWidth.ts` (в barrel не экспортируется).
+- [FormFieldMaskedInput](FormFieldMaskedInput-ai.md) форматирует ввод по маске и показывает оставшиеся позиции. Готовые маски доступны в `FormFieldMaskedInput.presets`.
+- [FormFieldTarget](FormFieldTarget-ai.md) показывает выбранное значение или подсказку и передаёт состояние фокуса в контекст.
+- [FormFieldPrefix](FormFieldPrefix-ai.md) и [FormFieldPostfix](FormFieldPostfix-ai.md) размещают элементы слева и справа. Хук `useFormFieldAffixWidth` измеряет каждую сторону для соответствующего отступа поля.
 - [`FormFieldClear`](FormFieldClear-ai.md) — кнопка очистки в постфиксе. При нажатии мышью сохраняет текущий фокус, очистку выполняет переданный `onClick`.
 - [`FormFieldDescription`](FormFieldDescription-ai.md) размещает подсказку под полем и переключает раскладку при регистрации счётчика.
 - [`FormFieldCounter`](FormFieldCounter-ai.md) размещает переданное значение счётчика справа от подсказки.

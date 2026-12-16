@@ -1,8 +1,9 @@
 import React from "react";
-import { describe, it, expect, vi, beforeAll } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { HelpBox } from "../HelpBox";
 import { ETooltipSize } from "../../Tooltip/enums";
+import { mockMobileWidth } from "../../../../test-utils/mobileView";
 
 vi.mock("focus-trap-react", () => {
     const FocusTrap = ({ children }: { children?: React.ReactNode }) => <div data-testid="focus-trap">{children}</div>;
@@ -14,26 +15,9 @@ vi.mock("@sberbusiness/icons-next", () => ({
     CrossStrokeSrvIcon16: () => <div data-testid="cross-icon">Cross Icon</div>,
 }));
 
-/** Подменяет matchMedia так, чтобы MobileView считал экран мобильным. */
-const mockMobileScreen = () => {
-    Object.defineProperty(window, "matchMedia", {
-        writable: true,
-        value: vi.fn().mockImplementation((query: string) => ({
-            matches: true,
-            media: query,
-            onchange: null,
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-            addListener: vi.fn(),
-            removeListener: vi.fn(),
-            dispatchEvent: vi.fn(),
-        })),
-    });
-};
-
 describe("HelpBox (мобильная версия)", () => {
-    beforeAll(() => {
-        mockMobileScreen();
+    beforeEach(() => {
+        mockMobileWidth();
     });
 
     it("renders mobileHeaderContent in the mobile tooltip", () => {

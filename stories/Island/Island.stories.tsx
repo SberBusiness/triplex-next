@@ -13,6 +13,8 @@ import {
     LoadingSource,
     WithoutPaddings as WithoutPaddingsRender,
     WithoutPaddingsSource,
+    WithTitle as WithTitleRender,
+    WithTitleSource,
 } from "./examples";
 
 interface IIslandPlaygroundProps extends React.ComponentProps<typeof Island> {
@@ -172,7 +174,6 @@ export const Playground: StoryObj<IIslandPlaygroundProps> = {
 };
 
 export const Default: StoryObj<typeof Island> = {
-    name: "Default",
     render: DefaultExample,
     parameters: {
         controls: { disable: true },
@@ -186,7 +187,6 @@ export const Default: StoryObj<typeof Island> = {
 };
 
 export const Types: StoryObj<typeof Island> = {
-    name: "Types",
     render: TypesExample,
     parameters: {
         controls: { disable: true },
@@ -200,7 +200,6 @@ export const Types: StoryObj<typeof Island> = {
 };
 
 export const Sizes: StoryObj<typeof Island> = {
-    name: "Sizes",
     render: SizesExample,
     parameters: {
         controls: { disable: true },
@@ -213,8 +212,20 @@ export const Sizes: StoryObj<typeof Island> = {
     },
 };
 
+export const WithTitle: StoryObj<typeof Island> = {
+    render: WithTitleRender,
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            source: {
+                code: WithTitleSource,
+                language: "tsx",
+            },
+        },
+    },
+};
+
 export const Loading: StoryObj<typeof Island> = {
-    name: "Loading",
     render: LoadingRender,
     parameters: {
         controls: { disable: true },
@@ -228,7 +239,6 @@ export const Loading: StoryObj<typeof Island> = {
 };
 
 export const WithoutPaddings: StoryObj<typeof Island> = {
-    name: "WithoutPaddings",
     render: WithoutPaddingsRender,
     parameters: {
         controls: { disable: true },

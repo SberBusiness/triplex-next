@@ -8,7 +8,7 @@ import { StepperStep } from "./StepperStep";
 import { createSizeToClassNameMap, scrollSmoothHorizontally } from "../../utils";
 import { IStepperProps } from "./types";
 import { EComponentSize } from "../../enums";
-import { EScreenWidth } from "../../helpers/breakpoints";
+import { MOBILE_QUERY } from "../MobileView/constants";
 import styles from "./styles/Stepper.module.less";
 
 /** Внутренние составляющие Stepper. */
@@ -112,7 +112,7 @@ const alignStep = (carousel: HTMLDivElement, step: HTMLLIElement): void => {
     const carouselCenter = carouselLeft + carouselWidth / 2;
     const stepCenter = stepLeft + stepWidth / 2;
 
-    if (window.matchMedia(`(max-width: ${EScreenWidth.SM_MAX})`).matches) {
+    if (window.matchMedia(MOBILE_QUERY).matches) {
         alignStepCenter(carousel, stepCenter - carouselCenter);
     } else if (carouselCenter > stepCenter) {
         alignStepLeft(carousel, step, stepLeft - carouselLeft, stepLeft);

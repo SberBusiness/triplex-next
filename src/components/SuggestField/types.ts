@@ -38,7 +38,7 @@ export interface ISuggestFieldProps<T extends ISuggestFieldOption = ISuggestFiel
     renderInput?: (props: IFormFieldInputProps) => React.ReactElement;
     /**
      * Свойства выпадающего списка.
-     * `children`, `opened`, `setOpened`, `targetRef`, `size` и `onSelect` компонент задаёт сам.
+     * `children`, `opened`, `setOpened`, `targetRef`, `size`, `onSelect` и `onScrollEnd` компонент задаёт сам.
      * На мобильной ширине применяются только `pullerProps`, `onOpen` и `onClose`: список открывается в шторке Puller.
      */
     dropdownProps?: ISuggestFieldDropdownProps;
@@ -47,7 +47,7 @@ export interface ISuggestFieldProps<T extends ISuggestFieldOption = ISuggestFiel
 /** Свойства выпадающего списка SuggestField. */
 export interface ISuggestFieldDropdownProps extends Omit<
     IDropdownProps,
-    "children" | "opened" | "setOpened" | "targetRef" | "size" | "onSelect" | "pullerProps"
+    "children" | "opened" | "setOpened" | "targetRef" | "size" | "onSelect" | "onScrollEnd" | "pullerProps"
 > {
     /** Свойства шторки Puller на мобильной ширине. Обработчик конца списка задаётся через SuggestField.onScrollEnd. */
     pullerProps?: Omit<IPullerProps, "children" | "opened" | "setOpened" | "onSelect" | "onScrollEnd">;

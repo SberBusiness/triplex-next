@@ -105,6 +105,7 @@ function readPackageVersion(): string {
 const EXCLUDED_STORIES = new Set([
     "Playground",
     "VisualTests",
+    "VisualTestsArrows",
     "VisualTestsOpen",
     "VisualTestsSquircle",
     "VisualTestsCircle",

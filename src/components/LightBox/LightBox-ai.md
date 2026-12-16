@@ -132,6 +132,8 @@ css-переменную `--lightBox-scroll-width`, которую вычита�
   (`MutableRefObject`) — не менять на `React.forwardRef` (breaking change);
   `LightBoxSideOverlay`, `LightBoxLeftSidebar`, `LightBoxRightSidebar` обёрнуты в
   `React.forwardRef` — не убирать.
+- `LightBox.SideOverlay` передаёт во внешний ref корневой `div` с ролью `dialog`. На React 19
+  при замене ref или размонтировании вызывается функция очистки, если её вернул callback.
 - **Экспортируемые константы** `lightBoxMountNodeIdDefault` (`LightBox-next-mount-node`) и
   `lightBoxViewManagerNodeIdDefault` (`LightBox-next-view-manager-node`) — часть публичного API.
 - **`data-lightbox-component="controls"`** на контейнере `LightBox.Controls` — по нему
@@ -249,3 +251,4 @@ css-переменную `--lightBox-scroll-width`, которую вычита�
 | 2026-11-25 | На экранах до 767px добавлен нижний отступ 8px у `LightBox.Controls`; минимальная высота 64px сохраняет отступ при наличии только кнопки закрытия. Описаны расчёт отступа контента и различие порогов адаптива |
 | 2026-12-08 | `LightBox.SideOverlay` выставляет `opening` / `closing` в том же рендере, что и смену `opened`: ловушка фокуса не активируется в начале открытия, а обёртка не скрывается в начале закрытия (TRIPLEX-1070). |
 | 2026-12-08 | AI-рефакторинг: из `LightBox.SideOverlay` убрана обёртка `OverlayBase`, подложка `OverlayMask` рендерится напрямую; публичный API и поведение не изменены (TRIPLEX-1070). |
+| 2026-12-16 | TRI-283. На React 19 `LightBox.SideOverlay` вызывает функцию очистки callback-ref при замене ref или размонтировании панели. |

@@ -1,41 +1,39 @@
-import React, { createRef, useLayoutEffect } from "react";
+import React, { createRef, version } from "react";
 import { render } from "@testing-library/react";
 import { useMergedElementRef } from "../useMergedElementRef";
 
 describe("useMergedElementRef", () => {
-    it("keeps the ref stable until the forwarded ref changes, then cleans up the old attachment", () => {
-        const element = document.createElement("div");
+    it("keeps the node attached across renders and detaches the old ref when replaced", () => {
         const localRef = createRef<HTMLDivElement>();
         const cleanup = vi.fn();
-        const callback = vi.fn(() => cleanup);
-        const refs = vi.fn<(ref: ReturnType<typeof useMergedElementRef<HTMLDivElement>>) => void>();
+        const callback = vi.fn((node: HTMLDivElement | null) => (node ? cleanup : undefined));
 
         function Probe({ forwarded }: { forwarded: React.RefCallback<HTMLDivElement> }) {
             const merged = useMergedElementRef(localRef, forwarded);
-            useLayoutEffect(() => {
-                refs(merged);
-            });
-            return null;
+            return <div ref={merged} />;
         }
 
-        const { rerender } = render(<Probe forwarded={callback} />);
-        const firstRef = refs.mock.calls[0][0];
-        const detach = firstRef(element);
+        const { container, rerender, unmount } = render(<Probe forwarded={callback} />);
+        const element = container.firstElementChild;
         rerender(<Probe forwarded={callback} />);
-        expect(refs.mock.calls[1][0]).toBe(firstRef);
         expect(localRef.current).toBe(element);
+        expect(callback).toHaveBeenCalledExactlyOnceWith(element);
         expect(cleanup).not.toHaveBeenCalled();
 
         const nextCallback = vi.fn();
         rerender(<Probe forwarded={nextCallback} />);
-        const nextRef = refs.mock.calls[2][0];
-        expect(nextRef).not.toBe(firstRef);
-        detach?.();
-        expect(cleanup).toHaveBeenCalledTimes(1);
-        expect(localRef.current).toBeNull();
+        if (version.startsWith("19.")) {
+            expect(callback).toHaveBeenCalledTimes(1);
+            expect(cleanup).toHaveBeenCalledTimes(1);
+        } else {
+            expect(callback.mock.calls).toEqual([[element], [null]]);
+            expect(cleanup).not.toHaveBeenCalled();
+        }
+        expect(nextCallback).toHaveBeenCalledExactlyOnceWith(element);
+        expect(localRef.current).toBe(element);
 
-        nextRef(element);
-        nextRef(null);
+        unmount();
+        expect(localRef.current).toBeNull();
         expect(nextCallback.mock.calls).toEqual([[element], [null]]);
     });
 });

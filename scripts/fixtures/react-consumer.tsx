@@ -1,4 +1,4 @@
-import { useRef, useState, version } from "react";
+import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
     Button,
@@ -8,6 +8,7 @@ import {
     Dropdown,
     EButtonTheme,
     EComponentSize,
+    LightBox,
     ModalWindow,
     Suggest,
     type ISuggestFieldDropdownProps,
@@ -23,7 +24,7 @@ function recordRef(name: string) {
 
     return (node: HTMLDivElement | null) => {
         record(node ? "attach" : "null");
-        if (node && version.startsWith("19.")) {
+        if (node) {
             return () => record("cleanup");
         }
     };
@@ -33,6 +34,10 @@ const modalRef = recordRef("modal");
 const pickerRef = recordRef("picker");
 const buttonRef = recordRef("button");
 const overlayRef = recordRef("overlay");
+const sideOverlayRef = recordRef("sideOverlay");
+
+// @ts-expect-error Обработчик догрузки задаётся на SuggestField, а не в настройках Dropdown.
+export type DropdownScrollEnd = ISuggestFieldDropdownProps["onScrollEnd"];
 
 // @ts-expect-error Обработчик догрузки задаётся на SuggestField, а не в настройках Puller.
 export type PullerScrollEnd = NonNullable<ISuggestFieldDropdownProps["pullerProps"]>["onScrollEnd"];
@@ -90,6 +95,7 @@ function Consumer() {
                 {opened && (
                     <>
                         <TopOverlay opened={false} ref={overlayRef} />
+                        <LightBox.SideOverlay opened={false} hidden ref={sideOverlayRef} />
                         <DatePickerExtended
                             ref={pickerRef}
                             pickedDate={null}

@@ -11,9 +11,9 @@ export interface IImageGalleryNavState {
     isFirst: boolean;
     /** Активна последняя картинка (переход «вперёд» недоступен). */
     isLast: boolean;
-    /** Индекс активного изображения. */
+    /** Индекс активного изображения в items, начиная с нуля. */
     selectedIndex: number;
-    /** Всего изображений в галерее. */
+    /** Длина текущего массива items. При пустой галерее равна нулю. */
     itemsCount: number;
 }
 

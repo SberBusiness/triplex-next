@@ -1,6 +1,12 @@
 import { createRef } from "react";
 import { mergeRefs } from "../refs";
 
+// Проверяем очистку React 19 независимо от версии React в окружении тестов.
+vi.mock("react", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("react")>()),
+    version: "19.0.0",
+}));
+
 describe("mergeRefs", () => {
     it("detaches each ref according to the result of its own attachment", () => {
         const element = document.createElement("div");

@@ -60,10 +60,10 @@ version: "1.0"
 | `loading` | `boolean` | — | Лоадер в постфиксе поля (десктоп) и в шапке дропдауна (мобильный) |
 | `dropdownListLoading` | `boolean` | — | Догрузка списка: лоадер под уже загруженными опциями. Пока `true`, `onScrollEnd` не вызывается |
 | `clearInputOnFocus` | `boolean` | `false` | Очищать поле ввода при получении фокуса (на мобильном — поле ввода шторки) и вызывать `onFilter("")`, если поле было непустым |
-| `onScrollEnd` | `() => void` | — | Список прокручен до конца — грузи следующую страницу опций |
+| `onScrollEnd` | `() => void` | — | Для догрузки следующей страницы на обеих платформах передавай обработчик самому `SuggestField` |
 | `onClear` | `React.MouseEventHandler<HTMLButtonElement>` | — | Обработчик очистки. **Кнопка очистки рендерится, только если он передан** |
 | `renderInput` | `(props: IFormFieldInputProps) => React.ReactElement` | `FormFieldInput` | Замена поля ввода |
-| `dropdownProps` | `ISuggestFieldDropdownProps` | — | Props `Dropdown`, кроме задаваемых компонентом (`children`, `opened`, `setOpened`, `targetRef`, `size`, `onSelect`), плюс `pullerProps` — props мобильной шторки `Puller`. На мобильной ширине применяются только `pullerProps`, `onOpen` и `onClose` (подробнее — в разделе «Инварианты») |
+| `dropdownProps` | `ISuggestFieldDropdownProps` | — | Props `Dropdown`, кроме задаваемых компонентом (`children`, `opened`, `setOpened`, `targetRef`, `size`, `onSelect`, `onScrollEnd`), плюс `pullerProps` — props мобильной шторки `Puller`. На мобильной ширине применяются только `pullerProps`, `onOpen` и `onClose` (подробнее — в разделе «Инварианты») |
 
 Только десктопный `SuggestFieldDesktop` дополнительно принимает `renderDropdown`,
 `renderDropdownList`, `renderDropdownListItem`.
@@ -225,7 +225,7 @@ version: "1.0"
 - `FormField` — источник `FormFieldInput` (поле ввода и `SuggestField.Input`), `FormFieldClear`
   (кнопка очистки) и статусов `EFormFieldStatus`.
 - `Dropdown` — выпадающий список: `DropdownDesktop` + `DropdownList` + `DropdownListItem` на
-  десктопе. `ISuggestFieldDesktopDropdownProps` наследует `IDropdownDesktopProps`.
+  десктопе. `ISuggestFieldDesktopDropdownProps` наследует `Omit<IDropdownDesktopProps, "onSelect" | "onScrollEnd">`.
 - `Puller` — нижняя шторка мобильного варианта (`PullerHeader`, `PullerInput`, `PullerList`, …).
   `ISuggestFieldMobileDropdownProps` наследует `Omit<IPullerProps, "onSelect" | "onScrollEnd">`.
 - `LoaderSmall` — индикатор подгрузки подсказок: `SuggestFieldDesktop` и `SuggestFieldMobile`
@@ -275,3 +275,4 @@ version: "1.0"
 | 2026-11-19 | Для размера LG выпадающий блок и список используют MD; размер управляющего элемента остаётся LG. |
 | 2026-11-20 | Обновлены типы для совместимости с React 19. |
 | 2026-12-10 | Для догрузки списка на мобильном экране передавай `onScrollEnd` самому полю. Тип `dropdownProps.pullerProps` исключает одноимённый DOM-обработчик. |
+| 2026-12-16 | TRI-283. Тип `dropdownProps` исключает `onScrollEnd`. На десктопе догрузкой списка управляет `SuggestField.onScrollEnd`. |

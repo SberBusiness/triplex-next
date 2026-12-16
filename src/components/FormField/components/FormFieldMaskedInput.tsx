@@ -1,4 +1,4 @@
-import React, { useEffect, useContext, useRef, useState, useCallback } from "react";
+import React, { useContext, useMemo, useRef, useCallback } from "react";
 import MaskedInputTextMask, { conformToMask, MaskedInputProps, PipeConfig } from "react-text-mask";
 import clsx from "clsx";
 import { useMergedElementRef } from "../../../helpers/useMergedElementRef";
@@ -16,7 +16,7 @@ export interface IFormFieldMaskedInputProps
     extends Omit<MaskedInputProps, "disabled" | "guide" | "mask" | "render" | "defaultValue">, DataAttributes {
     /** Значение поля. Поле контролируемое, поэтому начальное значение задаётся через него, а не через defaultValue. */
     value: string;
-    /** Ссылка на поле ввода. */
+    /** Ссылка на внутренний input. Обычный ref указывает на div-обёртку. */
     forwardedRef?: React.Ref<HTMLInputElement>;
     /**
      * Маска. Каждый элемент массива должен быть либо строкой, либо регулярным выражением. Каждая строка — это фиксированный символ в маске, а каждое регулярное выражение — это заполнитель, который принимает пользовательский ввод.
@@ -90,9 +90,6 @@ const FormFieldMaskedInputBase = React.forwardRef<HTMLDivElement, IFormFieldMask
         },
         ref,
     ) => {
-        // Значение инпута, отображающего часть введенного значения и оставшуюся маску.
-        const [placeholderValue, setPlaceholderValue] = useState("");
-        const [filledLength, setFilledLength] = useState(0);
         const pasted = useRef(false);
         const { filled, focused, size, status } = useContext(FormFieldContext);
 
@@ -104,57 +101,29 @@ const FormFieldMaskedInputBase = React.forwardRef<HTMLDivElement, IFormFieldMask
          */
         const normalizedValue = mask === presets.masks.phone ? normalizePhoneText(value).text : value;
 
-        useEffect(() => {
-            /** Возвращает значение placeholderValue. */
-            const calculatePlaceholderValue = (): string => {
-                // Массив символов placeholderValue.
-                let nextPlaceholderValue: string[] = [];
+        const placeholderValue = useMemo(() => {
+            if (!normalizedValue && placeholderMask) {
+                return placeholderMask;
+            }
 
-                // Значение инпута остутствует.
-                if (!normalizedValue) {
-                    // Передан props placeholderMask, например дд.мм.гггг
-                    if (placeholderMask) {
-                        // При наличии маски плейсхолдера, placeholderValue равен маски плейсхолдера.
-                        nextPlaceholderValue = placeholderMask.split("");
-                    } else {
-                        // Маска с символами заполнения, например 00.00.00
-                        const { conformedValue } = conformToMask("", mask, { guide: true, placeholderChar });
-                        nextPlaceholderValue = conformedValue.split("");
+            const { conformedValue } = conformToMask(normalizedValue, mask, { guide: true, placeholderChar });
+            if (!normalizedValue) {
+                return conformedValue;
+            }
+
+            // Подменяем заполнители подсказкой только в ещё не введённых позициях маски.
+            return mask
+                .map((slot, index) => {
+                    if (
+                        typeof slot !== "string" &&
+                        conformedValue[index] === placeholderChar &&
+                        !normalizedValue[index]
+                    ) {
+                        return placeholderMask?.[index] || placeholderChar;
                     }
-                    setFilledLength(0);
-                }
-                // Инпут имеет value.
-                else {
-                    // Value с маской, например: 22.00.00
-                    const { conformedValue } = conformToMask(normalizedValue, mask, { guide: true, placeholderChar });
-                    // Нам нужна точная длина того, что уже ввел пользователь
-                    const conformed = conformToMask(normalizedValue, mask, {
-                        guide: false,
-                        placeholderChar,
-                    }).conformedValue;
-                    setFilledLength(conformed.length);
-
-                    // Символы placeholderValue собираются из введенного пользователем значения и оставшейся части из placeholderMask или placeholderChar.
-                    for (let i = 0; i < mask.length; i++) {
-                        // Не редактируемый символ маски.
-                        if (typeof mask[i] === "string") {
-                            // Символ из маски.
-                            nextPlaceholderValue[i] = conformedValue[i];
-                        } else {
-                            // Не введенный пользователем символ заполняется символом placeholderMask или placeholderChar.
-                            if (conformedValue[i] === placeholderChar && !normalizedValue[i]) {
-                                nextPlaceholderValue[i] = placeholderMask?.[i] || placeholderChar;
-                            } else {
-                                nextPlaceholderValue[i] = conformedValue[i];
-                            }
-                        }
-                    }
-                }
-
-                return nextPlaceholderValue.join("");
-            };
-
-            setPlaceholderValue(calculatePlaceholderValue());
+                    return conformedValue[index];
+                })
+                .join("");
         }, [normalizedValue, mask, placeholderChar, placeholderMask]);
 
         const handlePaste = () => {
@@ -217,16 +186,12 @@ const FormFieldMaskedInputBase = React.forwardRef<HTMLDivElement, IFormFieldMask
             [inputValue, onChange],
         );
 
-        const getPlaceholderValue = () => {
-            if ((!filled && !focused) || (!value && placeholder)) {
-                return "";
-            }
-            return placeholderValue;
-        };
+        const showMask = (filled || focused) && (Boolean(value) || !placeholder) && Boolean(placeholderValue);
+        const filledLength = normalizedValue ? maskedValue.length : 0;
 
         return (
             <div className={clsx(styles.formFieldMaskedInputWrapper, className)} ref={ref}>
-                {getPlaceholderValue() && (
+                {showMask && (
                     <div className={clsx(styles.maskLayout, SIZE_TO_CLASS_NAME_MAP[size])} aria-hidden="true">
                         <span className={styles.valueMirror}>{placeholderValue.slice(0, filledLength)}</span>
                         <span

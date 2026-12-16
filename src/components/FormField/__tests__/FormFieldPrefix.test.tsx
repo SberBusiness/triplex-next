@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, act } from "@testing-library/react";
-import { FormField, FormFieldInput, FormFieldPrefix } from "@sberbusiness/triplex-next/components";
+import { FormField, FormFieldInput, FormFieldPostfix, FormFieldPrefix } from "@sberbusiness/triplex-next/components";
 import {
     getActiveResizeObserverCount,
     resetResizeObservers,
@@ -85,26 +85,25 @@ describe("FormFieldPrefix", () => {
         expect(screen.getByTestId("form-field")).toHaveStyle({ paddingLeft: "48px", paddingRight: "12px" });
     });
 
-    it("resets the left padding to the default value on unmount", () => {
-        const { rerender } = render(
+    it("resets only the left padding when the prefix is removed", () => {
+        const field = (withPrefix: boolean) => (
             <FormField data-testid="form-field">
-                <FormFieldPrefix data-testid="prefix">₽</FormFieldPrefix>
+                {withPrefix && <FormFieldPrefix data-testid="prefix">₽</FormFieldPrefix>}
                 <FormFieldInput />
-            </FormField>,
+                <FormFieldPostfix data-testid="postfix">%</FormFieldPostfix>
+            </FormField>
         );
+        const { rerender } = render(field(true));
 
         act(() => {
             resizeElement(screen.getByTestId("prefix"), 48);
+            resizeElement(screen.getByTestId("postfix"), 32);
         });
-        expect(screen.getByTestId("form-field")).toHaveStyle({ paddingLeft: "48px" });
+        expect(screen.getByTestId("form-field")).toHaveStyle({ paddingLeft: "48px", paddingRight: "32px" });
 
-        rerender(
-            <FormField data-testid="form-field">
-                <FormFieldInput />
-            </FormField>,
-        );
+        rerender(field(false));
 
-        expect(screen.getByTestId("form-field")).toHaveStyle({ paddingLeft: "12px" });
+        expect(screen.getByTestId("form-field")).toHaveStyle({ paddingLeft: "12px", paddingRight: "32px" });
     });
 
     it("disconnects the observer on unmount", () => {

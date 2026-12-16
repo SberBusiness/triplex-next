@@ -1,0 +1,30 @@
+import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
+
+<Meta title="release-notes/v1/1.60.0" />
+
+<Title>v1.60.0</Title>
+
+<Heading>Изменения</Heading>
+
+**ImageGalleryExtended.PageIndicators, ImageGalleryExtended.Thumbnails**
+
+- Проведён AI-рефакторинг.
+
+**Island**
+
+- Добавлен компонент `Island.Header.Title`.
+- Добавлен компонент `Island.Header.Description`.
+
+**ModalWindow**
+
+- Анимация открытия и закрытия использует DOM-ссылку на контейнер. Это устраняет предупреждение о `findDOMNode` в StrictMode и ошибку при открытии на React 19.
+
+**SuggestField**
+
+- Для догрузки при прокрутке списка передавайте `onScrollEnd` самому полю. Типы `dropdownProps` и `dropdownProps.pullerProps` исключают одноимённый DOM-обработчик.
+
+**Совместимость с React**
+
+- Пакет поддерживает React 18 и 19. Для проектов на TypeScript добавлены необязательные peer-зависимости `@types/react` и `@types/react-dom`. Для React 18 минимальная версия обоих пакетов типов — 18.3.4. Декларации для `big.js`, `react-text-mask` и `react-transition-group` устанавливаются вместе с Triplex.
+- На React 19 компоненты, объединяющие внутренний и внешний ref, вызывают возвращённую потребителем функцию очистки при замене ref или размонтировании узла. Это касается в том числе `Suggest`, `ChipSuggest`, `ChipSuggestDropdown`, `TopOverlay` и `LightBox.SideOverlay`.
+- На React 18 при отсоединении объединённого ref обработчик получает `null`, даже если вернул функцию очистки при подключении.

@@ -173,11 +173,19 @@ const LightBoxBase: React.FC<ILightBoxProps> = ({
                     {...focusTrapProps}
                     focusTrapOptions={{
                         initialFocus: () => FocusTrapUtils.getFirstInteractionElementByDataAttr(containerRef.current),
+                        fallbackFocus: () => containerRef.current!,
                         preventScroll: true,
                         ...focusTrapProps?.focusTrapOptions,
                     }}
                 >
-                    <div className={classNames} role="dialog" aria-modal="true" {...htmlDivAttributes} ref={setRef}>
+                    <div
+                        className={classNames}
+                        role="dialog"
+                        aria-modal="true"
+                        tabIndex={-1}
+                        {...htmlDivAttributes}
+                        ref={setRef}
+                    >
                         <div className={styles.lightBoxBackdrop} />
                         {children}
                         <span ref={tempButtonRef} className={styles.tempElSafariBug} />

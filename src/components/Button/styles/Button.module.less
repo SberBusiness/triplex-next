@@ -134,7 +134,8 @@
         align-items: center;
 
         &.hidden {
-            visibility: hidden;
+            // visibility: hidden оставляет анимации точек активными.
+            display: none;
         }
     }
 }

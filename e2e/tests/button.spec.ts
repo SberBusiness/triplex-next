@@ -1,10 +1,17 @@
-import { Page } from "@playwright/test";
+import { Locator, Page } from "@playwright/test";
 import { test, expect } from "../fixtures";
 
 async function getButtons(page: Page, url: string) {
     await page.goto(url);
     const buttons = page.getByRole("button");
     return buttons;
+}
+
+async function expectIdleLoader(button: Locator) {
+    const loader = button.getByRole("status", { includeHidden: true });
+    await expect(loader).toBeAttached();
+    await expect(loader).toBeHidden();
+    expect(await loader.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
 }
 
 test.describe("Button", () => {
@@ -65,52 +72,45 @@ test.describe("Button", () => {
     });
 
     test("should be disabled when prop is set", async ({ page }) => {
-        const buttons = await getButtons(
-            page,
-            "http://localhost:6006/iframe.html?id=components-buttons-button--disabled",
-        );
-        const count = await buttons.count();
-
-        for (let i = 0; i < count; i++) {
-            const currentButton = buttons.nth(i);
-            await expect(currentButton).toBeDisabled();
+        await page.goto("/iframe.html?id=components-buttons-button--states");
+        const buttons = page.getByRole("button", { disabled: true });
+        await expect(buttons).toHaveCount(6);
+        for (const button of await buttons.all()) {
+            await expect(button).toBeDisabled();
+            await expectIdleLoader(button);
         }
     });
 
     test("should change box-shadow on focus", async ({ page }) => {
-        const buttons = await getButtons(
-            page,
-            "http://localhost:6006/iframe.html?id=components-buttons-button--different-themes",
-        );
+        const buttons = await getButtons(page, "/iframe.html?id=components-buttons-button--themes");
+        await expect(buttons).toHaveCount(5);
 
-        const count = await buttons.count();
-
-        for (let i = 0; i < count; i++) {
-            const currentButton = buttons.nth(i);
+        for (const currentButton of await buttons.all()) {
             await expect(currentButton).toBeVisible();
             await currentButton.focus();
-            const focusShadow = await currentButton.evaluate((el) => getComputedStyle(el).boxShadow);
-            expect(focusShadow).not.toBe("none");
+            await expect(currentButton).not.toHaveCSS("box-shadow", "none");
+            await expectIdleLoader(currentButton);
         }
     });
 
-    test("should be disabled when loading", async ({ page }) => {
-        const buttons = await getButtons(
-            page,
-            "http://localhost:6006/iframe.html?id=components-buttons-button--loading",
-        );
+    test("should keep the hidden loader mounted without running animations", async ({ page }) => {
+        await page.goto("/iframe.html?id=components-buttons-button--default");
+        await expectIdleLoader(page.getByRole("button"));
+    });
 
-        const count = await buttons.count();
+    test("should block interaction and animate all three dots when loading", async ({ page }) => {
+        await page.goto("/iframe.html?id=components-buttons-button--states");
+        const buttons = page.getByRole("button").filter({ has: page.getByRole("status") });
+        await expect(buttons).toHaveCount(5);
 
-        for (let i = 0; i < count; i++) {
-            const currentButton = buttons.nth(i);
+        for (const currentButton of await buttons.all()) {
             await expect(currentButton).toBeVisible();
             await expect(currentButton).toHaveCSS("pointer-events", "none");
             await expect(currentButton).toHaveClass(/loading/);
 
-            const loadingDots = currentButton.locator("div");
-            await expect(loadingDots).toHaveClass(/loader/);
-            await expect(loadingDots).toBeVisible();
+            const loader = currentButton.getByRole("status");
+            await expect(loader).toBeVisible();
+            expect(await loader.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(3);
         }
     });
 

@@ -65,6 +65,7 @@ React 17 совместимость, modern story pattern, формат комм
 | `take-task` | skill | Взять задачу `TRI-XXX` из Linear: план → In Progress → ветка → агент → автокоммит + PR |
 | `finish-task` | skill | Финализация задачи Linear: резюме, линковка PR (автоматически в финале задач Linear) |
 | `create-task` | skill | Создать оформленную задачу в Linear из короткого описания |
+| `performance-review` | skill | Замеры производительности семейства и обновление [реестра](docs/ai/PERFORMANCE.md) |
 | `sync-roadmap` | skill | Сверка `docs/ai/ROADMAP.md` с проектом «AI-Ready Phase 1» в Linear |
 
 **Подробности и сценарии вызова:** [`.claude/README.md`](./.claude/README.md).

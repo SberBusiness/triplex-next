@@ -128,9 +128,9 @@ Loader: `Element_Background_Brand` использует также `LoaderMiddle
 - `LoaderScreen` (`src/components/LoaderScreen/LoaderScreen.tsx`) — оверлей с лоадером,
   подписью и кнопками; при `type="small"` рендерит `LoaderSmall` с темой `BRAND`.
 - `Button` (`src/components/Button/Button.tsx`) — рендерит `LoaderSmall` **всегда**, а вне
-  состояния `loading` прячет обёртку классом (`Button.tsx:156`). Класс задаёт
-  `visibility: hidden` (`Button.module.less:136-138`), то есть в браузере узел выпадает
-  из дерева доступности, но остаётся в DOM. Unit-тесты идут в jsdom, который LESS не
+  состояния `loading` скрывает обёртку через `display: none` в `Button.module.less`.
+  Индикатор остаётся в DOM, исключается из дерева доступности и не анимируется.
+  Unit-тесты идут в jsdom, который LESS не
   применяет, поэтому там `role="status"` находится и у обычной кнопки — не пиши тест
   вида `queryByRole("status")` → `null`.
   Тему выбирает по теме кнопки (`SECONDARY` / `SECONDARY_LIGHT` → `BRAND`,

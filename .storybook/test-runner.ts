@@ -15,8 +15,8 @@ import { VISUAL_TEST_VIEWPORTS } from "./visualTestViewports.ts";
  *
  * Порядок:
  * 1. Emit "forceRemount" → Storybook перемонтирует компонент
- * 2. Ждём "storyRendered" → компонент отрисован, play-функция начала выполнение
- * 3. MutationObserver ждёт 500ms тишины DOM → play-функция завершена, анимации отыграли
+ * 2. Ждём "storyRendered" после отрисовки и выполнения play-функции
+ * 3. MutationObserver ждёт 500 мс без изменений DOM. CSS-анимации он не отслеживает.
  * 4. Fallback 10s — reject с ошибкой если storyRendered не придёт
  */
 const remountAndSettle = async (page: Page, storyId: string) => {

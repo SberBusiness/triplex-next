@@ -127,12 +127,8 @@ Loader: `Element_Background_Brand` использует также `LoaderMiddle
   вариант без props, из того же barrel `src/components/Loader/index.ts`.
 - `LoaderScreen` (`src/components/LoaderScreen/LoaderScreen.tsx`) — оверлей с лоадером,
   подписью и кнопками; при `type="small"` рендерит `LoaderSmall` с темой `BRAND`.
-- `Button` (`src/components/Button/Button.tsx`) — рендерит `LoaderSmall` **всегда**, а вне
-  состояния `loading` скрывает обёртку через `display: none` в `Button.module.less`.
-  Индикатор остаётся в DOM, исключается из дерева доступности и не анимируется.
-  Unit-тесты идут в jsdom, который LESS не
-  применяет, поэтому там `role="status"` находится и у обычной кнопки — не пиши тест
-  вида `queryByRole("status")` → `null`.
+- `Button` (`src/components/Button/Button.tsx`) — монтирует `LoaderSmall` и его обёртку
+  только при `loading`. Тесты кнопки проверяют наличие и удаление `role="status"`.
   Тему выбирает по теме кнопки (`SECONDARY` / `SECONDARY_LIGHT` → `BRAND`,
   остальные → `NEUTRAL`), размер — по размеру кнопки.
 - `Dropdown` (`DropdownList`), `Puller` (`PullerList`, `PullerLoader`), `SuggestField`,

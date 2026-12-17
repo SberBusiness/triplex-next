@@ -1,5 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
+import { within } from "storybook/test";
 import {
     ArgTypes,
     Controls,
@@ -208,6 +209,14 @@ const openModalPlay = async ({
 }: Parameters<NonNullable<StoryObj<typeof ModalWindow>["play"]>>[0]) => {
     const trigger = await canvas.findByRole("button", { name: VISUAL_TESTS_TRIGGER_LABEL });
     await userEvent.click(trigger);
+
+    // Окно открывается в портале. До паузы Storybook в конце play ждём завершения
+    // анимаций открытия, исключая бесконечную анимацию индикатора загрузки.
+    const dialog = await within(trigger.ownerDocument.body).findByRole("dialog");
+    const animations = dialog
+        .getAnimations({ subtree: true })
+        .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
+    await Promise.all(animations.map((animation) => animation.finished));
 };
 
 export const VisualTestsDefaultSize: StoryObj<typeof ModalWindow> = {

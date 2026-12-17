@@ -15,6 +15,8 @@ import {
     WithMediaOnlySource,
     Example as ExampleRender,
     ExampleSource,
+    WithAnimatedIconRender,
+    WithAnimatedIconSource,
     VisualTests as VisualTestsRender,
 } from "./examples";
 
@@ -153,6 +155,17 @@ export const Example: Story = {
                 story: "Полная композиция: медиа, заголовок с суммой, группа статусов с предупреждением и футер с действиями.",
             },
             source: { code: ExampleSource, language: "tsx" },
+        },
+    },
+};
+
+export const WithAnimatedIcon: Story = {
+    render: WithAnimatedIconRender,
+    parameters: {
+        controls: { disable: true },
+        testRunner: { skip: true },
+        docs: {
+            source: { code: WithAnimatedIconSource, language: "tsx" },
         },
     },
 };

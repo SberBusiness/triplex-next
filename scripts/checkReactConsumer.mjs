@@ -50,6 +50,13 @@ try {
         replacementRef: lifecycle,
         dropdownRef: lifecycle,
     });
+    for (const panel of ["side", "top"]) {
+        await page.getByRole("button", { name: "Mount " + panel + " panel" }).click();
+        const wrapper = page.getByTestId(panel);
+        await expect(wrapper).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(wrapper).toHaveCount(0);
+    }
     expect(errors).toEqual([]);
 } finally {
     await browser.close();

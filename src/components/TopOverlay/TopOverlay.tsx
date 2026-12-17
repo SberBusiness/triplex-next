@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef, useImperativeHandle } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import clsx from "clsx";
 import { FocusTrapExtended, IFocusTrapExtendedProps } from "../FocusTrapExtended";
+import { FocusTrapContainer } from "../FocusTrapExtended/FocusTrapContainer";
 import { Overlay, IOverlayProps } from "../Overlay/Overlay";
 import { EOverlayDirection, IOverlayChildrenProvideProps } from "../Overlay/OverlayBase";
 import { getLightBoxScreenTop, getNextTopPosition } from "./utils";
@@ -91,9 +92,6 @@ export const TopOverlay = React.forwardRef<HTMLDivElement, ITopOverlayProps>(
 
         const handleClosing = () => setActiveFocusTrap(false);
 
-        // FocusTrap уже записал DOM-узел в overlayWrapperRef к моменту вызова layout-хука.
-        useImperativeHandle(ref, () => overlayWrapperRef.current!, []);
-
         const renderOverlay = (overlayProps: IOverlayChildrenProvideProps) => (
             <>
                 <Overlay.Mask opened={overlayProps.opened} className={styles.topOverlayMask} />
@@ -129,11 +127,12 @@ export const TopOverlay = React.forwardRef<HTMLDivElement, ITopOverlayProps>(
                     ...focusTrapProps?.focusTrapOptions,
                 }}
             >
-                <div
+                <FocusTrapContainer
                     className={classNameOverlayWrapper}
                     {...htmlDivAttributes}
                     style={wrapperStyle}
                     ref={overlayWrapperRef}
+                    elementRef={ref}
                 >
                     <Overlay
                         onClose={handleClose}
@@ -147,7 +146,7 @@ export const TopOverlay = React.forwardRef<HTMLDivElement, ITopOverlayProps>(
                     >
                         {renderOverlay}
                     </Overlay>
-                </div>
+                </FocusTrapContainer>
             </FocusTrapExtended>
         );
     },

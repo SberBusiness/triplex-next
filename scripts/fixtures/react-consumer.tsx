@@ -71,6 +71,33 @@ function Suggestions() {
     );
 }
 
+function OverlayFallback() {
+    const [panel, setPanel] = useState<"side" | "top">();
+    const panelRef = useRef<HTMLDivElement>(null);
+    const Panel = panel === "side" ? LightBox.SideOverlay : TopOverlay;
+    const focusTrapOptions = {
+        // При активации ловушки ref уже должен указывать на обёртку панели.
+        fallbackFocus: () => panelRef.current!,
+        onDeactivate: () => setPanel(undefined),
+    };
+
+    return (
+        <>
+            <button onClick={() => setPanel("side")}>Mount side panel</button>
+            <button onClick={() => setPanel("top")}>Mount top panel</button>
+            {panel && (
+                <Panel
+                    opened
+                    ref={panelRef}
+                    tabIndex={-1}
+                    data-testid={panel}
+                    focusTrapProps={panel === "top" ? { active: true, focusTrapOptions } : { focusTrapOptions }}
+                />
+            )}
+        </>
+    );
+}
+
 function Consumer() {
     const scopeRef = useRef<HTMLDivElement>(null);
     const targetRef = useRef<HTMLButtonElement>(null);
@@ -89,6 +116,7 @@ function Consumer() {
                 >
                     Open
                 </Button>
+                <OverlayFallback />
                 {showSuggestions && <Suggestions />}
                 <button onClick={() => setShowSuggestions(false)}>Unmount suggestions</button>
                 <Dropdown opened={false} setOpened={() => {}} targetRef={targetRef} />

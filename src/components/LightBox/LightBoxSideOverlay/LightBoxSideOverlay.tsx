@@ -1,6 +1,7 @@
-import React, { useImperativeHandle, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import clsx from "clsx";
 import { FocusTrapExtended, IFocusTrapExtendedProps } from "../../FocusTrapExtended";
+import { FocusTrapContainer } from "../../FocusTrapExtended/FocusTrapContainer";
 import { IOverlayBaseProps } from "../../Overlay/OverlayBase";
 import { OverlayMask } from "../../Overlay/OverlayMask";
 import { ILoaderScreenMiddleProps } from "../../LoaderScreen/LoaderScreen";
@@ -60,11 +61,7 @@ const LightBoxSideOverlayBase = React.forwardRef<HTMLDivElement, ILightBoxSideOv
         const [opening, setOpening] = useState(false);
         // Предыдущее состояние открыт/закрыт.
         const [prevOpened, setPrevOpened] = useState(opened);
-        const wrapperRef = useRef<HTMLDivElement>(null);
         const contentRef = useRef<HTMLDivElement>(null);
-
-        // FocusTrap записывает узел до layout-хуков, но теряет возвращённую callback-ref функцию очистки.
-        useImperativeHandle(ref, () => wrapperRef.current!, []);
 
         // Флаги обновляются в рендере, а не в эффекте: иначе на один рендер при открытии активируется ловушка фокуса,
         // а при закрытии скрывается обёртка. Противоположный флаг сбрасывается: opened может смениться посреди другой
@@ -112,12 +109,12 @@ const LightBoxSideOverlayBase = React.forwardRef<HTMLDivElement, ILightBoxSideOv
                     ...focusTrapProps?.focusTrapOptions,
                 }}
             >
-                <div
+                <FocusTrapContainer
                     className={classNameOverlayWrapper}
                     role="dialog"
                     aria-modal="true"
                     {...htmlDivAttributes}
-                    ref={wrapperRef}
+                    elementRef={ref}
                 >
                     <div
                         className={clsx(styles.lightBoxSideOverlay, {
@@ -140,7 +137,7 @@ const LightBoxSideOverlayBase = React.forwardRef<HTMLDivElement, ILightBoxSideOv
                             {isLoading && <LightBoxSideOverlayLoader loaderScreenProps={loaderScreenProps} />}
                         </div>
                     </div>
-                </div>
+                </FocusTrapContainer>
             </FocusTrapExtended>
         );
     },

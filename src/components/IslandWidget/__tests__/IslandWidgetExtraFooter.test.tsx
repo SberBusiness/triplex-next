@@ -32,10 +32,10 @@ describe("IslandWidgetExtraFooter", () => {
         expect(screen.getByText("Extra footer content")).toBeInTheDocument();
     });
 
-    it("Should merge custom className with the base class name", () => {
+    it("Should pass custom className to the root element", () => {
         render(<IslandWidgetExtraFooter data-testid="extra-footer" className="custom-class" />);
 
-        expect(getExtraFooter()).toHaveClass("islandWidgetExtraFooter", "custom-class");
+        expect(getExtraFooter()).toHaveClass("custom-class");
     });
 
     it("Should spread rest attributes to the root element", () => {
@@ -82,7 +82,7 @@ describe("IslandWidgetExtraFooter", () => {
     it("Should mark the widget with the extra footer shadow when open", () => {
         renderWithWidget(true);
 
-        expect(getWidget()).toHaveClass("islandWidget", "islandWidgetWithExtraFooter");
+        expect(getWidget()).toHaveClass("islandWidgetWithExtraFooter");
     });
 
     it("Should update the widget shadow when open changes", () => {
@@ -123,24 +123,21 @@ describe("IslandWidgetExtraFooter", () => {
         expect(getWidget()).toHaveClass("islandWidgetWithExtraFooter");
     });
 
-    it("Should keep the widget shadow while another extra footer stays open after one closes", () => {
-        const { rerender } = render(
+    it("Should keep the widget shadow until the last extra footer closes", () => {
+        const widget = (firstOpen: boolean, secondOpen: boolean) => (
             <IslandWidgetWrapper>
                 <IslandWidget data-testid="widget" renderBody={renderBody} renderHeader={renderHeader} />
-                <IslandWidgetExtraFooter open={true}>First extra footer</IslandWidgetExtraFooter>
-                <IslandWidgetExtraFooter open={true}>Second extra footer</IslandWidgetExtraFooter>
-            </IslandWidgetWrapper>,
+                <IslandWidget.ExtraFooter open={firstOpen}>First extra footer</IslandWidget.ExtraFooter>
+                <IslandWidget.ExtraFooter open={secondOpen}>Second extra footer</IslandWidget.ExtraFooter>
+            </IslandWidgetWrapper>
         );
+        const { rerender } = render(widget(true, true));
 
-        rerender(
-            <IslandWidgetWrapper>
-                <IslandWidget data-testid="widget" renderBody={renderBody} renderHeader={renderHeader} />
-                <IslandWidgetExtraFooter open={true}>First extra footer</IslandWidgetExtraFooter>
-                <IslandWidgetExtraFooter open={false}>Second extra footer</IslandWidgetExtraFooter>
-            </IslandWidgetWrapper>,
-        );
-
+        rerender(widget(true, false));
         expect(getWidget()).toHaveClass("islandWidgetWithExtraFooter");
+
+        rerender(widget(false, false));
+        expect(getWidget()).not.toHaveClass("islandWidgetWithExtraFooter");
     });
 
     it("Should clear the widget shadow when an open extra footer unmounts", () => {

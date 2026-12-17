@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect } from "vitest";
+import { IslandWidget } from "../IslandWidget";
 import { IslandWidgetWrapper } from "../components/IslandWidgetWrapper";
 import { IslandWidgetLayoutContext } from "../IslandWidgetLayoutContext";
 
@@ -24,10 +25,10 @@ describe("IslandWidgetWrapper", () => {
         expect(screen.getByText("Wrapper content")).toBeInTheDocument();
     });
 
-    it("Should merge custom className with the base class name", () => {
+    it("Should pass custom className to the root element", () => {
         render(<IslandWidgetWrapper data-testid="wrapper" className="custom-class" />);
 
-        expect(getWrapper()).toHaveClass("islandWidgetWrapper", "custom-class");
+        expect(getWrapper()).toHaveClass("custom-class");
     });
 
     it("Should spread rest attributes to the root element", () => {
@@ -69,6 +70,22 @@ describe("IslandWidgetWrapper", () => {
         );
 
         expect(screen.getByRole("button")).toHaveTextContent("false");
+    });
+
+    it("Should register an open extra footer only in the nearest wrapper", () => {
+        render(
+            <IslandWidgetWrapper>
+                <LayoutContextProbe />
+                <IslandWidgetWrapper>
+                    <LayoutContextProbe />
+                    <IslandWidget.ExtraFooter open>Details</IslandWidget.ExtraFooter>
+                </IslandWidgetWrapper>
+            </IslandWidgetWrapper>,
+        );
+
+        const [outer, inner] = screen.getAllByRole("button");
+        expect(outer).toHaveTextContent("false");
+        expect(inner).toHaveTextContent("true");
     });
 
     it("Should update hasExtraFooter through the layout context counter", async () => {

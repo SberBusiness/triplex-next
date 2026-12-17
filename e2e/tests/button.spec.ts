@@ -7,11 +7,8 @@ async function getButtons(page: Page, url: string) {
     return buttons;
 }
 
-async function expectIdleLoader(button: Locator) {
-    const loader = button.getByRole("status", { includeHidden: true });
-    await expect(loader).toBeAttached();
-    await expect(loader).toBeHidden();
-    expect(await loader.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+async function expectNoLoader(button: Locator) {
+    await expect(button.getByRole("status", { includeHidden: true })).toHaveCount(0);
 }
 
 test.describe("Button", () => {
@@ -77,7 +74,7 @@ test.describe("Button", () => {
         await expect(buttons).toHaveCount(6);
         for (const button of await buttons.all()) {
             await expect(button).toBeDisabled();
-            await expectIdleLoader(button);
+            await expectNoLoader(button);
         }
     });
 
@@ -89,13 +86,15 @@ test.describe("Button", () => {
             await expect(currentButton).toBeVisible();
             await currentButton.focus();
             await expect(currentButton).not.toHaveCSS("box-shadow", "none");
-            await expectIdleLoader(currentButton);
+            await expectNoLoader(currentButton);
         }
     });
 
-    test("should keep the hidden loader mounted without running animations", async ({ page }) => {
+    test("should omit the loader when idle", async ({ page }) => {
         await page.goto("/iframe.html?id=components-buttons-button--default");
-        await expectIdleLoader(page.getByRole("button"));
+        const button = page.getByRole("button");
+        await expect(button).toBeVisible();
+        await expectNoLoader(button);
     });
 
     test("should block interaction and animate all three dots when loading", async ({ page }) => {

@@ -7,7 +7,6 @@ import { EButtonTheme } from "../enums";
 import { EComponentSize } from "@sberbusiness/triplex-next/enums/EComponentSize";
 
 const getButton = () => screen.getByRole("button");
-/** Лоадер рендерится всегда и скрывается классом hidden на обёртке — role="status" доступен и вне loading. */
 const getLoader = () => screen.getByRole("status");
 
 describe("Button", () => {
@@ -113,6 +112,28 @@ describe("Button", () => {
             </Button>,
         );
         expect(getButton()).not.toHaveAttribute("tabindex");
+    });
+
+    it("mounts the loader only while loading and preserves focus and content", () => {
+        const view = (loading: boolean) => (
+            <Button theme={EButtonTheme.GENERAL} loading={loading}>
+                Save
+            </Button>
+        );
+        const { rerender } = render(view(false));
+        const button = getButton();
+        const content = screen.getByText("Save");
+        button.focus();
+
+        expect(screen.queryByRole("status", { hidden: true })).not.toBeInTheDocument();
+        for (const loading of [true, false, true, false]) {
+            rerender(view(loading));
+
+            expect(button).toHaveFocus();
+            expect(button).toContainElement(content);
+            expect(button.tabIndex).toBe(loading ? -1 : 0);
+            expect(screen.queryAllByRole("status", { hidden: true })).toHaveLength(loading ? 1 : 0);
+        }
     });
 
     it.each<[Exclude<EButtonTheme, EButtonTheme.LINK>, string]>([

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     Title as DocsTitle,
     Description,
@@ -97,7 +97,7 @@ const meta = {
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof IslandWidget>;
 
 export const Playground: Story = {
     tags: ["!autodocs"],
@@ -259,5 +259,21 @@ export const WithExtraFooterAndIslandWidgetHeight: StoryObj<typeof IslandWidget>
                 language: "tsx",
             },
         },
+    },
+};
+
+/** Раскрытый дополнительный подвал и тень под карточкой. */
+export const VisualTests: Story = {
+    tags: ["!autodocs", "visual-test"],
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            canvas: { sourceState: "none" },
+            codePanel: false,
+        },
+    },
+    render: WithFooterAndExtraFooterExample,
+    play: async ({ canvas, userEvent }) => {
+        await userEvent.click(canvas.getByRole("button", { name: "Open Extra Footer" }));
     },
 };

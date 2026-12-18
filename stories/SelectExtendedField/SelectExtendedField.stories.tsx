@@ -3,7 +3,7 @@ import { Meta, StoryObj } from "@storybook/react";
 import {
     Title,
     Description,
-    Primary,
+    Canvas,
     Controls,
     Stories,
     ArgTypes,
@@ -68,7 +68,7 @@ const meta = {
                     <Subheading>SelectExtendedField.Dropdown</Subheading>
                     <ArgTypes of={SelectExtendedField.Dropdown} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

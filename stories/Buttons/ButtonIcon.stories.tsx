@@ -1,7 +1,7 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
 import { action } from "storybook/actions";
-import { Title, Description, Primary, Controls, Stories, Heading, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, Heading, ArgTypes } from "@storybook/addon-docs/blocks";
 import { ButtonIcon, EButtonIconShape } from "@sberbusiness/triplex-next";
 import {
     DefaultExample,
@@ -37,7 +37,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={ButtonIcon} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Primary, Stories, ArgTypes, Controls, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Stories, ArgTypes, Controls, Heading } from "@storybook/addon-docs/blocks";
 import { CheckboxXGroup, EComponentSize } from "@sberbusiness/triplex-next";
 import { ErrorExample } from "./examples/ErrorExample";
 import ErrorExampleSource from "./examples/ErrorExample?raw";
@@ -32,7 +32,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={CheckboxXGroup} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

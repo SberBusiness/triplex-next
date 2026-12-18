@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Controls, Stories, ArgTypes, Primary, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Controls, Stories, ArgTypes, Canvas, Heading } from "@storybook/addon-docs/blocks";
 import { DateField, EComponentSize, EFormFieldStatus } from "@sberbusiness/triplex-next";
 import {
     PlaygroundExample,
@@ -29,7 +29,7 @@ export default {
                     <Heading>Props</Heading>
                     <ArgTypes of={DateField} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

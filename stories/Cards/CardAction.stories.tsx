@@ -4,7 +4,7 @@ import { CardAction, ECardTheme, ECardRoundingSize, ECardContentPaddingSize } fr
 import {
     Title as DocsTitle,
     Description,
-    Primary,
+    Canvas,
     Controls,
     Stories,
     Heading,
@@ -42,7 +42,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={CardAction} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Primary, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
 import { EComponentSize, ETabsExtendedType, Tabs } from "@sberbusiness/triplex-next";
 import {
     Default as DefaultRender,
@@ -58,7 +58,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={Tabs} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

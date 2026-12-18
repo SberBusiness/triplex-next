@@ -31,6 +31,7 @@ version: "1.0"
 
 | Prop | Тип | По умолчанию | Описание |
 |---|---|---|---|
+| `errorText` | `string` | — | Сообщение об ошибке под всеми вариантами. Оформление отдельных вариантов задаёт их prop `error`. |
 | `children` | `React.ReactNode` | — | Обычно несколько `Radio` с общим `name` и разными `value` |
 | `className` | `string` | — | Добавляется к классу корневого контейнера через `clsx` |
 | `role` | `React.AriaRole` | `radiogroup` | Стандартный HTML-prop; позволяет переопределить роль |
@@ -58,12 +59,14 @@ version: "1.0"
   вокруг каждого `Radio` разрывает соседство `label`-элементов.
 - `aria-disabled` на контейнере не отключает дочерние контролы: для блокировки
   взаимодействия нужен `disabled` у каждого `Radio`.
+- Отступ перед сообщением об ошибке зависит от размера непосредственно предшествующего `Radio`: SM — 8px, MD — 12px, LG — 16px.
 
 ---
 
 ## Дизайн-токены
 
 Собственных дизайн-токенов у `RadioYGroup` нет: его LESS задаёт только раскладку.
+Цвет сообщения об ошибке задаёт `Typography.Error_Color`.
 Цвета, hover, focus и disabled вложенных радио-кнопок используют токены группы
 `Radio` из `src/components/DesignTokens/components/Radio.ts`; их переопределяют
 через `ThemeProvider` по общим правилам темизации.
@@ -90,6 +93,8 @@ version: "1.0"
 ---
 
 ## Accessibility
+
+- При непустом `errorText` контейнер получает `aria-invalid="true"`, а `aria-describedby` указывает на сообщение об ошибке. Без ошибки используется переданное описание.
 
 - `role="radiogroup"` описывает набор вариантов одного выбора. Потребитель
   передаёт `aria-label` либо `aria-labelledby`, ссылающийся на существующую
@@ -120,13 +125,13 @@ version: "1.0"
 
 | Story | Example file | Что демонстрирует |
 |---|---|---|
+| `Playground` | `Playground.tsx` | Controls для размера, ошибки и её текста |
 | `Default` | `Default.tsx` | Минимальная группа с доступным именем и общим `name` дочерних Radio |
 | `Sizes` | `Sizes.tsx` | Размеры SM / MD / LG на дочерних Radio, выбранные и невыбранные варианты |
 | `States` | `States.tsx` | Controlled-выбор через `checked` и `onChange`; выбранный и невыбранный disabled-варианты |
 | `VisualTests` | `VisualTests.tsx` | Фокус с клавиатуры и hover невыбранного варианта |
 | `VisualTestsCheckedHover` | — | Фокус выбранного варианта и hover выбранного варианта, тот же renderer |
 
-Playground не создаётся: у группы нет собственных настраиваемых props.
 Обе VisualTests-истории скрыты из меню и autodocs тегами `!dev` и `!autodocs`.
 Они используют `play`; настоящий CSS hover перед снимком
 устанавливает test-runner через opt-in параметр `visualTests.hoverTarget`.
@@ -142,3 +147,4 @@ Baseline-файлы создаются только CI/Docker на viewport xs �
 | 2026-10-05 | Уточнены отступы между смежными Radio одного размера и связь CSS-классов внутри семейства через общий генератор имён |
 | 2026-10-05 | VisualTests-истории скрыты из меню Storybook, пример Disabled упрощён до размера MD |
 | 2026-10-08 | Stories `Selected` и `Disabled` объединены в `States` с подписанными секциями |
+| 2026-12-16 | Добавлен prop `errorText` для сообщения об ошибке и связи с группой через `aria-describedby`. |

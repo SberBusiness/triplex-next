@@ -175,7 +175,7 @@ export const Button = React.forwardRef<HTMLButtonElement, TButtonProps>((props, 
                 {icon}
                 {children}
             </span>
-            <div className={clsx(styles.loader, !loading && styles.hidden)}>{renderLoadingIcon(theme, size)}</div>
+            {loading && <div className={styles.loader}>{renderLoadingIcon(theme, size)}</div>}
         </ButtonBase>
     );
 });

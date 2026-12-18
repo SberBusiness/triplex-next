@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor } from "storybook/test";
 import {
     Title as DocsTitle,
     Description,
@@ -97,7 +98,7 @@ const meta = {
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof IslandWidget>;
 
 export const Playground: Story = {
     tags: ["!autodocs"],
@@ -259,5 +260,30 @@ export const WithExtraFooterAndIslandWidgetHeight: StoryObj<typeof IslandWidget>
                 language: "tsx",
             },
         },
+    },
+};
+
+/** Раскрытый дополнительный подвал и тень под карточкой. */
+export const VisualTests: Story = {
+    tags: ["!autodocs", "visual-test"],
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            canvas: { sourceState: "none" },
+            codePanel: false,
+        },
+    },
+    render: WithFooterAndExtraFooterExample,
+    play: async ({ canvas, canvasElement, userEvent }) => {
+        await userEvent.click(canvas.getByRole("button", { name: "Open Extra Footer" }));
+
+        // Текст виден уже в начале раскрытия. Ждём и подвал, и изменение высоты тела карточки.
+        await waitFor(() => {
+            expect(canvas.getByText("Extra footer content")).toBeVisible();
+            const transitions = canvasElement
+                .getAnimations({ subtree: true })
+                .filter((animation) => animation instanceof CSSTransition && animation.transitionProperty === "height");
+            expect(transitions).toHaveLength(0);
+        });
     },
 };

@@ -1,6 +1,7 @@
 import React from "react";
 import clsx from "clsx";
 import { EIslandType } from "./enums";
+import { IslandContext } from "./IslandContext";
 import { IslandBody } from "./components/IslandBody";
 import { IslandHeader } from "./components/IslandHeader";
 import { IslandFooter } from "./components/IslandFooter";
@@ -57,7 +58,7 @@ export const Island = Object.assign(
                     ref={ref}
                     {...rest}
                 >
-                    {children}
+                    <IslandContext.Provider value={size}>{children}</IslandContext.Provider>
 
                     {loading && (
                         <LoaderScreen

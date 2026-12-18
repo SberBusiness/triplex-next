@@ -4,6 +4,24 @@
     display: inline-flex;
     flex-flow: row wrap;
 
+    >.errorText {
+        box-sizing: border-box;
+        flex: 0 0 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .label.sm + .errorText {
+        margin-top: 8px;
+    }
+
+    .label.md + .errorText {
+        margin-top: 12px;
+    }
+
+    .label.lg + .errorText {
+        margin-top: 16px;
+    }
+
     each(@indent, {
         @n: @value;
         &.indent-@{n} {
@@ -13,6 +31,10 @@
             .label {
                 margin-left: (@n / 2px);
                 margin-right: (@n / 2px);
+            }
+
+            >.errorText {
+                padding-inline: (@n / 2px);
             }
         }
     });

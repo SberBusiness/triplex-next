@@ -8,6 +8,38 @@ import type { TIndentSize } from "../../../consts/IndentConst";
 const getGroup = () => screen.getByRole("group");
 
 describe("CheckboxXGroup", () => {
+    it("describes the invalid group with an error message after the options", () => {
+        const { rerender } = render(
+            <>
+                <span id="hint">Group hint</span>
+                <CheckboxXGroup id="choices" aria-describedby="hint" errorText="Choose an option">
+                    <Checkbox>Option</Checkbox>
+                </CheckboxXGroup>
+            </>,
+        );
+        const option = screen.getByRole("checkbox");
+        const group = screen.getByRole("group");
+
+        expect(group).toHaveAttribute("aria-invalid", "true");
+        expect(group).toHaveAttribute("id", "choices");
+        expect(group).toHaveAccessibleDescription("Choose an option");
+        expect(group.lastElementChild).toBe(screen.getByText("Choose an option"));
+
+        rerender(
+            <>
+                <span id="hint">Group hint</span>
+                <CheckboxXGroup id="choices" aria-describedby="hint" errorText="">
+                    <Checkbox>Option</Checkbox>
+                </CheckboxXGroup>
+            </>,
+        );
+
+        expect(group).not.toHaveAttribute("aria-invalid");
+        expect(group).toHaveAccessibleDescription("Group hint");
+        expect(screen.queryByText("Choose an option")).not.toBeInTheDocument();
+        expect(screen.getByRole("checkbox")).toBe(option);
+    });
+
     it("Should render children inside group", () => {
         render(
             <CheckboxXGroup>

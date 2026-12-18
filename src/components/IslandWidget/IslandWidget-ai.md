@@ -1,7 +1,7 @@
 ---
 component: IslandWidget
 category: Layout
-related: [IslandAccordion, Island, ExpandAnimation, Text, Title]
+related: [IslandWidgetExtraFooter, IslandWidgetWrapper, IslandAccordion, Island, ExpandAnimation, Text, Title]
 tokens:
   - IslandWidget.ExtraFooter_Background
   - IslandWidget.ExtraFooter_Shadow
@@ -122,6 +122,7 @@ render-функции.
 Оба должны лежать в общем `IslandWidgetWrapper` — через его контекст `ExtraFooter` сообщает
 виджету, что раскрыт, и виджет рисует под собой тень (`::after` с
 `IslandWidget.ExtraFooter_Shadow`).
+Декоративная тень пропускает события указателя к элементам карточки.
 
 ```tsx
 <IslandWidgetWrapper>
@@ -136,12 +137,8 @@ render-функции.
   умолчанию содержит no-op колбэки, тень не появится.
 - `ExtraFooter` подтягивается под карточку отрицательным `margin-top: -24px` и компенсирующим
   `padding-top`, поэтому визуально выглядит продолжением карточки.
-- Обёртка считает раскрытые подвалы, а не хранит флаг: каждый раскрытый `ExtraFooter`
-  регистрируется в контексте на всё время, пока `open === true`, и снимается с учёта
-  и при закрытии, и при размонтировании. Поэтому условный рендеринг подвала так же
-  корректен, как управление через `open` (тень не залипает), а если в одной обёртке
-  раскрыто несколько подвалов, закрытие или удаление одного не снимает тень, пока
-  открыт хотя бы один. `hasExtraFooter` в контексте — это «счётчик > 0».
+- Раскрытый `ExtraFooter` регистрируется в контексте обёртки. При закрытии или размонтировании
+  подвала регистрация снимается, и тень исчезает.
 - Если виджету нужна фиксированная высота, задавай её на `IslandWidgetWrapper`, а не на
   `IslandWidget` (story `Example: ExtraFooter with wrapper height`).
 
@@ -240,6 +237,11 @@ IslandWidget.ExtraFooter_Shadow
 
 ## Связанные компоненты
 
+### Дополнительный подвал
+
+- [IslandWidget.ExtraFooter](IslandWidgetExtraFooter-ai.md) раскрывает содержимое под карточкой по внешнему `open`.
+- [IslandWidgetWrapper](IslandWidgetWrapper-ai.md) объединяет карточку с дополнительным подвалом. Для независимых карточек используй отдельные обёртки.
+
 ### Альтернативы (в `related`)
 
 - `IslandAccordion` — раскрывающиеся секции на `Island`. Путать легко: оба сворачивают контент
@@ -264,13 +266,11 @@ IslandWidget.ExtraFooter_Shadow
 - `MobileView` — виджет использует его хук `useMobileView()`, но сам компонент не рендерит.
   Порог адаптива у них общий, менять его нужно синхронно.
 
-### Части виджета (своего AI.md не имеют)
+### Части виджета без отдельного AI.md
 
-Все части описаны выше в разделе «Составные части»: `IslandWidgetHeader` с
+В разделе «Составные части» описаны `IslandWidgetHeader` с
 `Title` / `Description` / `Controls`, `IslandWidgetBody`, `IslandWidgetFooter` с
-`Content` / `Controls`, `IslandWidgetExtraFooter`, `IslandWidgetWrapper` и
-`IslandWidgetHeaderContent`. Собственных props сверх `className + ...rest` у них нет,
-кроме `open` у `ExtraFooter`.
+`Content` / `Controls` и `IslandWidgetHeaderContent`.
 
 ---
 
@@ -288,6 +288,7 @@ IslandWidget.ExtraFooter_Shadow
 | `WithFooterAndExtraFooter` | `WithFooterAndExtraFooterExample.tsx` | `ExtraFooter` рядом с подвалом внутри `IslandWidgetWrapper`, тень под карточкой |
 | `WithoutFooterAndWithExtraFooter` | `WithoutFooterAndWithExtraFooterExample.tsx` | `ExtraFooter` без подвала |
 | `WithExtraFooterAndIslandWidgetHeight` | `WithExtraFooterAndIslandWidgetHeightExample.tsx` | Фиксированная высота задаётся на `IslandWidgetWrapper` |
+| `VisualTests` | `WithFooterAndExtraFooterExample.tsx` | Раскрытый дополнительный подвал и тень под карточкой после нажатия кнопки |
 
 Файлы примеров с постфиксом `Example` — локальный legacy-паттерн папки.
 
@@ -299,3 +300,4 @@ IslandWidget.ExtraFooter_Shadow
 |---|---|
 | 2026-09-09 | Создан документ. AI-рефакторинг: JSDoc на props, частях виджета и внутренних контекстах, unit-тесты на все части, сворачивание в адаптиве, `forwardRef`, `className` и размеры. Исправлено: `className` в `IslandWidget.Footer.Content` и `IslandWidget.Footer.Controls` больше не затирает базовый класс; `data-tx` перенесён после `...rest` и больше не переопределяется потребителем. Публичный API не изменён. |
 | 2026-12-02 | Описание в шапке на десктопе использует `B2-R` для `LG` и `B3-R` для `MD` и `SM`. В адаптиве для всех размеров используется `B3-R`. |
+| 2026-12-17 | Тень над дополнительным подвалом пропускает события указателя к элементам карточки. |

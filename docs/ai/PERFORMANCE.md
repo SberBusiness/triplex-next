@@ -2,12 +2,12 @@
 
 [Методика и команды](performance-review.md) · [Результаты пилота](performance/pilot.md) · [План следующих ревью](performance/plan.md)
 
-Реестр учитывает публичные пути из barrel компонентов. В первом срезе 104 каталога,
-287 имён верхнего уровня и 255 путей к вложенным частям. У одной реализации
+Реестр учитывает публичные пути из barrel компонентов. В нём 104 каталога,
+288 имён верхнего уровня и 255 путей к вложенным частям. У одной реализации
 могут быть разные имена, например `TreeView.Node` и `TreeViewNode`.
 Счётчик путей не равен количеству независимых компонентов.
 
-В [ROADMAP](ROADMAP.md) 142 основные строки и 93 части. Там некоторые обёртки
+В [ROADMAP](ROADMAP.md) 143 основные строки и 93 части. Там некоторые обёртки
 опущены, а отдельные реализации учтены по внутреннему имени. Например,
 `LightBoxClose` здесь доступен как `LightBox.Controls.Close`, а внутренний
 `PullerInner` проверяется через шторку и отдельного публичного пути не имеет.
@@ -23,7 +23,7 @@
 | Amount | Amount | Не проверен | — |
 | AmountField | AmountField | Не проверен | — |
 | Avatar | Avatar | Не проверен | — |
-| Badge | Badge, Badge.Dot | Не проверен | — |
+| Badge | Badge, Badge.Dot, BadgeGroup | Не проверен | — |
 | Body | Body | Не проверен | — |
 | Button | Button | Проверен | [Пилот](performance/pilot.md#button) · [До и после оптимизации](performance/button.md) |
 | Button | ButtonDropdown, ButtonDropdownExtended, ButtonDropdownExtended.Dropdown, ButtonDropdownExtended.DropdownList, ButtonDropdownExtended.DropdownList.Item, ButtonIcon | Не проверен | — |

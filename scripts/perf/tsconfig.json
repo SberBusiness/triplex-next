@@ -1,0 +1,10 @@
+{
+    "extends": "../../tsconfig.build.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "types": ["node", "vite/client"],
+        "skipLibCheck": true,
+        "paths": { "@sberbusiness/triplex-next": ["../../dist/index.d.ts"] }
+    },
+    "include": ["*.ts", "*.tsx"]
+}

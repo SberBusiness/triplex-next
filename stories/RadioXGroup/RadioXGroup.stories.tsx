@@ -4,7 +4,6 @@ import { Title, Description, ArgTypes, Heading, Primary, Controls, Stories } fro
 import { RadioXGroup, EComponentSize } from "@sberbusiness/triplex-next";
 import {
     Playground as PlaygroundRender,
-    IPlaygroundArgs,
     Default as DefaultRender,
     DefaultSource,
     Indents as IndentsRender,
@@ -46,17 +45,17 @@ const meta = {
 
 export default meta;
 
-const PLAYGROUND_ARGS: IPlaygroundArgs = {
-    indent: 12,
-    radioSize: EComponentSize.MD,
-    disabled: false,
-};
-
 type Story = StoryObj<typeof meta>;
 
-export const Playground: StoryObj<IPlaygroundArgs> = {
+export const Playground: StoryObj<typeof PlaygroundRender> = {
     tags: ["!autodocs"],
-    args: PLAYGROUND_ARGS,
+    args: {
+        indent: 12,
+        error: false,
+        errorText: "Error text.",
+        radioSize: EComponentSize.MD,
+        disabled: false,
+    },
     argTypes: {
         indent: {
             control: "select",
@@ -67,6 +66,16 @@ export const Playground: StoryObj<IPlaygroundArgs> = {
                 type: { summary: "12 | 16 | 20 | 24 | 28 | 32" },
                 defaultValue: { summary: "12" },
             },
+        },
+        error: {
+            control: "boolean",
+            description: "Показать ошибку, пока ни один вариант не выбран.",
+        },
+        errorText: {
+            control: "text",
+            if: { arg: "error", truthy: true },
+            description: "Сообщение об ошибке под группой.",
+            table: { category: "Props" },
         },
         radioSize: {
             control: "select",
@@ -81,11 +90,11 @@ export const Playground: StoryObj<IPlaygroundArgs> = {
         },
     },
     parameters: {
-        controls: { include: Object.keys(PLAYGROUND_ARGS) },
+        controls: { include: ["indent", "radioSize", "disabled", "error", "errorText"] },
         docs: { canvas: { sourceState: "none" }, codePanel: false },
         testRunner: { skip: true },
     },
-    render: (args) => <PlaygroundRender {...args} name="radio-x-group-playground" />,
+    render: PlaygroundRender,
 };
 
 export const Default: Story = {

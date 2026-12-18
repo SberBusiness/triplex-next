@@ -67,6 +67,25 @@ describe("ImageGalleryExtendedPageIndicators", () => {
         expect(onChange).toHaveBeenCalledWith("p3");
     });
 
+    it("applies shared indicatorProps to every button without losing its accessible name", () => {
+        renderPageIndicators(2, "p1", vi.fn(), { indicatorProps: { title: "Show image" } });
+
+        expect(screen.getByRole("tab", { name: "Photo 1" })).toHaveAttribute("title", "Show image");
+        expect(screen.getByRole("tab", { name: "Photo 2" })).toHaveAttribute("title", "Show image");
+    });
+
+    it("skips an indicator disabled by the factory when navigating with arrow keys", () => {
+        const onChange = vi.fn();
+        renderPageIndicators(3, "p1", onChange, {
+            indicatorProps: ({ index }) => ({ disabled: index === 1 }),
+        });
+
+        expect(screen.getByRole("tab", { name: "Photo 2" })).toBeDisabled();
+        fireEvent.keyDown(screen.getByRole("tab", { name: "Photo 1" }), { key: "ArrowRight" });
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith("p3");
+    });
+
     it("lets indicatorProps override the accessible name from item.alt", () => {
         renderPageIndicators(3, "p1", vi.fn(), {
             indicatorProps: ({ page }) => ({ "aria-label": `Slide ${page}` }),

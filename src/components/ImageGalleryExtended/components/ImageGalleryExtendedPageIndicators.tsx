@@ -4,18 +4,19 @@ import { ImageGalleryExtendedContext } from "../ImageGalleryExtendedContext";
 import { IPageIndicatorsProps, PageIndicators, TPageIndicatorPropsFactory } from "../../PageIndicators";
 import styles from "../styles/ImageGalleryExtendedPageIndicators.module.less";
 
-/** Свойства ImageGalleryExtendedPageIndicators. */
+/**
+ * Атрибуты корневого div и свойства кнопок `indicatorProps`.
+ * Передай общий объект или функцию от `{ index, page, selected }` для каждой кнопки.
+ * Явный `aria-label` в свойствах кнопки имеет приоритет над `item.alt`.
+ */
 export interface IImageGalleryExtendedPageIndicatorsProps extends Omit<
     IPageIndicatorsProps,
     "count" | "activeIndex" | "onChange" | "orientation"
 > {}
 
 /**
- * Индикаторы страниц галереи (мобильный preset): по индикатору на каждое
- * изображение. Данные берёт из контекста `ImageGalleryExtended`.
- *
- * Доступное имя индикатора по умолчанию — `item.alt`; переопределяется через
- * `indicatorProps`. При количестве элементов `<= 1` ничего не рендерится.
+ * Горизонтальный ряд индикаторов для галереи из двух и более изображений.
+ * Список изображений, активный индекс и обработчик выбора берёт из контекста `ImageGalleryExtended`.
  */
 export const ImageGalleryExtendedPageIndicators = React.forwardRef<
     HTMLDivElement,

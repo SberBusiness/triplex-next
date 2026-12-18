@@ -2,6 +2,8 @@ export * from "./DefaultExample";
 export { default as DefaultExampleSource } from "./DefaultExample?raw";
 export * from "./SizesExample";
 export { default as SizesExampleSource } from "./SizesExample?raw";
+export * from "./StatesExample";
+export { default as StatesExampleSource } from "./StatesExample?raw";
 export * from "./PlaygroundExample";
 export { default as PlaygroundExampleSource } from "./PlaygroundExample?raw";
 export * from "./VisualTestsExample";

@@ -1,4 +1,13 @@
 // У класса должно быть хоть одно свойство, иначе не будут работать отступы в Island.module.less.
 .islandHeader {
     position: relative;
+
+    .islandHeaderTitle.sm + .islandHeaderDescription.sm {
+        margin-top: 2px;
+    }
+
+    .islandHeaderTitle.md + .islandHeaderDescription.md,
+    .islandHeaderTitle.lg + .islandHeaderDescription.lg {
+        margin-top: 4px;
+    }
 }

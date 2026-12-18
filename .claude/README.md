@@ -29,6 +29,7 @@
     ├── take-task/SKILL.md               # Linear: взять задачу в работу
     ├── finish-task/SKILL.md             # Linear: финализация после коммита
     ├── create-task/SKILL.md             # Linear: завести оформленную задачу
+    ├── performance-review/SKILL.md      # замеры производительности семейства
     └── sync-roadmap/SKILL.md            # Linear: сверка с docs/ai/ROADMAP.md
 
 .claude/
@@ -360,6 +361,12 @@ Linear запускается автоматически и публикует �
 Превращает короткое описание в оформленную задачу: сверяется с кодом и
 ROADMAP, проверяет дубликаты, показывает черновик (title, acceptance criteria,
 labels `component:*` / `type:*`), создаёт только после подтверждения.
+
+### `/performance-review TreeView`
+
+Запускает локальные замеры по [методике](../docs/ai/performance-review.md),
+проверяет причины нагрузки и обновляет [реестр](../docs/ai/PERFORMANCE.md).
+Для вложенной части укажи публичный путь, например `TreeView.Node`.
 
 ### `/sync-roadmap`
 

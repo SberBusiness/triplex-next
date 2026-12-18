@@ -1,12 +1,12 @@
 import React, { useContext, useEffect } from "react";
 import clsx from "clsx";
-import styles from "../styles/IslandWidgetExtraFooter.module.less";
 import { ExpandAnimation } from "../../ExpandAnimation/ExpandAnimation";
 import { IslandWidgetLayoutContext } from "../IslandWidgetLayoutContext";
+import styles from "../styles/IslandWidgetExtraFooter.module.less";
 
-/** Свойства компонента IslandWidgetExtraFooter. */
+/** HTML-атрибуты корневого div и состояние дополнительного подвала IslandWidget.ExtraFooter. */
 export interface IIslandWidgetExtraFooterProps extends React.HTMLAttributes<HTMLDivElement> {
-    /** Контролируемое состояние открытости. По умолчанию false. */
+    /** Раскрывает содержимое подвала независимо от сворачивания виджета в адаптиве. По умолчанию false. */
     open?: boolean;
 }
 
@@ -27,10 +27,9 @@ export const IslandWidgetExtraFooter: React.FC<IIslandWidgetExtraFooterProps> = 
             return;
         }
 
-        // Регистрируемся в обёртке на всё время, пока подвал раскрыт. Cleanup срабатывает
-        // и на закрытии, и на размонтировании — иначе виджет остаётся с тенью под убранным подвалом.
         addOpenExtraFooter();
 
+        // Снимаем подвал с учёта и при закрытии, и при размонтировании.
         return removeOpenExtraFooter;
     }, [open, addOpenExtraFooter, removeOpenExtraFooter]);
 

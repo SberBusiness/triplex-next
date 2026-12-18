@@ -7,6 +7,8 @@ import {
     DefaultExampleSource,
     SizesExample,
     SizesExampleSource,
+    StatesExample,
+    StatesExampleSource,
     PlaygroundExample,
     VisualTestsExample,
     VisualTestsExampleSource,
@@ -46,9 +48,12 @@ export const Playground: Story = {
     tags: ["!autodocs"],
     args: {
         children: "Checkbox label",
+        checked: false,
         size: EComponentSize.MD,
         bulk: false,
         disabled: false,
+        error: false,
+        errorText: "Error text.",
     },
     argTypes: {
         children: {
@@ -66,6 +71,16 @@ export const Playground: Story = {
             description: "Состояние disabled",
             table: { type: { summary: "boolean" } },
         },
+        error: {
+            control: { type: "boolean" },
+            description: "Ошибка валидации",
+            table: { type: { summary: "boolean" } },
+        },
+        errorText: {
+            control: "text",
+            if: { arg: "error", truthy: true },
+            description: "Сообщение об ошибке под чекбоксом",
+        },
         bulk: {
             control: { type: "boolean" },
             description: "Режим частичного выбора",
@@ -79,7 +94,7 @@ export const Playground: Story = {
         },
     },
     parameters: {
-        controls: { include: ["children", "checked", "disabled", "bulk", "size"] },
+        controls: { include: ["children", "checked", "disabled", "error", "errorText", "bulk", "size"] },
         testRunner: { skip: true },
         docs: { canvas: { sourceState: "none" }, codePanel: false },
     },
@@ -94,6 +109,17 @@ export const Default: Story = {
 export const Sizes: Story = {
     render: SizesExample,
     parameters: { controls: { disable: true }, docs: { source: { code: SizesExampleSource, language: "tsx" } } },
+};
+
+export const States: Story = {
+    render: StatesExample,
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            description: { story: "Выбранное, отключённое и ошибочное состояния чекбокса." },
+            source: { code: StatesExampleSource, language: "tsx" },
+        },
+    },
 };
 
 export const VisualTests: Story = {

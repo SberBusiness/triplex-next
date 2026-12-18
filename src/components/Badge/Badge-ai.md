@@ -1,7 +1,7 @@
 ---
 component: Badge
 category: Badge
-related: [Marker]
+related: [BadgeGroup, Marker]
 tokens:
   - Badge.Background
   - Badge.Dot_Background
@@ -163,6 +163,7 @@ Badge.Dot_Background
 
 ## Связанные компоненты
 
+- [`BadgeGroup`](BadgeGroup-ai.md) — горизонтальная группа с переносом строк и выравниванием бейджей по вертикальному центру. `size` группы задаёт зазор между бейджами и строками.
 - `Marker` (`src/components/Marker/Marker.tsx`) — обёртка над `Badge.Dot` со статусными
   цветами; наследует `IBadgeDotProps`.
 - `Chip` (`src/components/Chip/Chip.tsx:108`) — рендерит `Badge.Dot` как значок
@@ -217,3 +218,4 @@ Badge.Dot_Background
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны имена без строки в `docs/ai/ROADMAP.md` (`DropdownListItem`, `DropdownMobileListItem`, `TabsLineItem`, `TabsExtendedTabButton`); из `related` убраны несимметричные имена (`Text`, `Caption`) и потребитель `Chip` — он рендерит `Badge.Dot`, ссылка стоит с его стороны. Пояснения к убранным именам сохранены прозой в «Связанные компоненты»; публичный API и поведение не затронуты. |
 | 2026-10-21 | Переход на `Puller` (TRIPLEX-961): `DropdownMobileListItem` переименован в `PullerListItem`. |
 | 2026-12-15 | Фон `Badge` изменён на `ColorAster.60`. Цвет `Badge.Dot` теперь настраивается через `Badge.Dot_Background` со значением по умолчанию `ColorWarning.70` в обеих темах (TRIPLEX-1037). |
+| 2026-12-18 | Добавлен публичный `BadgeGroup` для горизонтальной группировки бейджей с переносом строк. |

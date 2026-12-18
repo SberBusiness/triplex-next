@@ -3,6 +3,7 @@ import { Radio } from "@sberbusiness/triplex-next";
 
 export const States = ({ name }: { name: string }) => {
     const [value, setValue] = React.useState("second");
+    const [errorExampleChecked, setErrorExampleChecked] = React.useState(false);
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value);
 
@@ -34,6 +35,18 @@ export const States = ({ name }: { name: string }) => {
                         Radio text
                     </Radio>
                 </div>
+            </div>
+            <div>
+                <div style={{ marginBottom: 8, fontSize: 16, fontWeight: 700 }}>Error</div>
+                <Radio
+                    name={`${name}-error`}
+                    value="option"
+                    checked={errorExampleChecked}
+                    errorText={errorExampleChecked ? undefined : "Error text."}
+                    onChange={(event) => setErrorExampleChecked(event.target.checked)}
+                >
+                    Radio text
+                </Radio>
             </div>
         </div>
     );

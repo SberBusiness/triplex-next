@@ -54,6 +54,8 @@ const PLAYGROUND_ARGS = {
     children: "Radio text",
     checked: false,
     disabled: false,
+    error: false,
+    errorText: "Error text.",
     size: EComponentSize.MD,
 };
 
@@ -77,6 +79,16 @@ export const Playground: TStory = {
             control: "boolean",
             description: "Радио-кнопка недоступна для выбора.",
             table: { type: { summary: "boolean" } },
+        },
+        error: {
+            control: "boolean",
+            description: "Ошибка валидации.",
+            table: { type: { summary: "boolean" } },
+        },
+        errorText: {
+            control: "text",
+            if: { arg: "error", truthy: true },
+            description: "Сообщение об ошибке под радио-кнопкой.",
         },
         size: {
             control: "select",
@@ -119,7 +131,7 @@ export const States: TStory = {
         controls: { disable: true },
         docs: {
             description: {
-                story: "Выбор задаётся через checked и onChange (или defaultChecked), недоступность — через disabled. Radio одной группы связываются общим name.",
+                story: "Выбор задаётся через checked и onChange (или defaultChecked), недоступность — через disabled, ошибка — через error. Radio одной группы связываются общим name.",
             },
             source: { code: StatesSource, language: "tsx" },
         },

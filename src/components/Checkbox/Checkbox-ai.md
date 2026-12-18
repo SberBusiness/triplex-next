@@ -11,7 +11,9 @@ tokens:
   - Checkbox.Background_Checked_Default
   - Checkbox.BorderColor_Checked_Default
   - Checkbox.Background_Disabled
+  - Checkbox.Background_Error
   - Checkbox.BorderColor_Disabled
+  - Checkbox.BorderColor_Error
   - Checkbox.Background_Checked_Disabled
   - Checkbox.BorderColor_Checked_Disabled
   - Checkbox.Checkmark_Fill_Disabled
@@ -45,6 +47,8 @@ version: "1.0"
 | `checked` | `boolean` | — | Состояние чекбокса (controlled). Передаётся через стандартные props `<input>`. |
 | `defaultChecked` | `boolean` | — | Состояние чекбокса (uncontrolled). Передаётся через стандартные props `<input>`. |
 | `disabled` | `boolean` | `false` | Блокирует взаимодействие и меняет визуальное состояние. |
+| `error` | `boolean` | `false` | Помечает input как невалидный и включает рамку ошибки для доступного чекбокса. |
+| `errorText` | `string` | — | Непустой текст включает состояние ошибки и выводится под чекбоксом с отступом 8 px для каждого размера. |
 | `bulk` | `boolean` | `false` | Влияет на отображаемую иконку (используется bulk-иконка). Видимость checkmark всё равно определяется состоянием `checked`. |
 | `size` | `EComponentSize` | `EComponentSize.MD` | Размер: `SM` / `MD` / `LG`. |
 | `children` | `React.ReactNode` | — | Контент лейбла рядом с чекбоксом. Если `children` нет — класс `.nonempty` не применяется. |
@@ -55,8 +59,9 @@ version: "1.0"
 
 - DOM-структура фиксирована: корневой `<label>` → `<input type="checkbox">` → декоративные `<span>` / `<svg>` для отрисовки фона и галочки.
 - `ref` прокидывается на внутренний `<input type="checkbox">`.
-- `className` попадает на корневой `<label>`, все остальные props (`...inputAttributes`) — на `<input>`.
+- `className` попадает на корневой `<label>`, стандартные атрибуты `...inputAttributes` — на `<input>`.
 - Размер задаёт классы только на `<label>`: внутренние элементы (`input`, фон, галочка) стилизуются от него как потомки.
+- Сообщение начинается у левого края чекбокса и использует цвет `Typography.Error_Color`.
 
 ---
 
@@ -74,7 +79,9 @@ Checkbox.BorderColor_Hover
 Checkbox.Background_Checked_Default
 Checkbox.BorderColor_Checked_Default
 Checkbox.Background_Disabled
+Checkbox.Background_Error
 Checkbox.BorderColor_Disabled
+Checkbox.BorderColor_Error
 Checkbox.Background_Checked_Disabled
 Checkbox.BorderColor_Checked_Disabled
 Checkbox.Checkmark_Fill_Disabled
@@ -94,6 +101,8 @@ Checkbox.Background_Checked_Hover
 ---
 
 ## Accessibility
+
+- `error` и непустой `errorText` выставляют `aria-invalid="true"` на нативном input. При непустом `errorText` атрибут `aria-describedby` указывает на сообщение, а подпись остаётся доступным именем. Пустой `errorText` оставляет переданный `aria-describedby`.
 
 - Компонент использует нативный `<input type="checkbox">`, поэтому поддерживает стандартную клавиатурную навигацию (Tab + Space) и семантику формы.
 - Библиотека мультиязычная: текст `aria-label` / `title` не захардкожен в компоненте. При необходимости потребитель передаёт `aria-*` через `...inputAttributes`.
@@ -119,6 +128,7 @@ Checkbox.Background_Checked_Hover
 | `Playground` | `PlaygroundExample.tsx` | Интерактивный контроль основных props |
 | `Default` | `DefaultExample.tsx` | Минимальное использование |
 | `Sizes` | `SizesExample.tsx` | Размеры `SM` / `MD` / `LG` |
+| `States` | `StatesExample.tsx` | Выбранное и отключённое состояния, сообщение об ошибке до выбора |
 | `VisualTests` | `VisualTestsExample.tsx` | Состояния для visual regression: размеры `SM` / `MD` / `LG` в `checked` и `checked bulk` |
 
 ---
@@ -131,3 +141,4 @@ Checkbox.Background_Checked_Hover
 | 2026-04-27 | Приведён в соответствие с `docs/ai/template-ai.md`: убрана секция «Ключевые особенности реализации» (содержимое перенесено в `Ограничения использования`), переставлены секции (Accessibility после Инвариантов), добавлена колонка `Example file`. |
 | 2026-08-14 | AI-рефакторинг: выбор иконки галочки через компонент-переменную вместо render-функции, с `<input>` убран не влияющий на стили класс размера, JSDoc на props дополнен дефолтами, расширено unit-покрытие (размеры, `bulk`, `labelAttributes`, `onChange`, `disabled`). |
 | 2026-08-20 | Исправлено залипание ховера на тач-устройствах: правила `:hover` в `Checkbox.module.less` обёрнуты в `@media (hover: hover)`. |
+| 2026-12-16 | Добавлены props `error` и `errorText` для оформления ошибки валидации и доступного сообщения под чекбоксом. |

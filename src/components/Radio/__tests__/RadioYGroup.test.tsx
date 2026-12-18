@@ -6,6 +6,20 @@ import { Radio } from "../Radio";
 import { RadioYGroup } from "../RadioYGroup";
 
 describe("RadioYGroup", () => {
+    it("describes the invalid group with an error message after the options", () => {
+        render(
+            <RadioYGroup errorText="Choose an option">
+                <Radio>Option</Radio>
+            </RadioYGroup>,
+        );
+        const group = screen.getByRole("radiogroup");
+        const message = screen.getByText("Choose an option");
+
+        expect(group).toHaveAttribute("aria-invalid", "true");
+        expect(group).toHaveAccessibleDescription("Choose an option");
+        expect(group.lastElementChild).toBe(message);
+    });
+
     it("renders radio children inside a div with the radiogroup role", () => {
         render(
             <RadioYGroup>

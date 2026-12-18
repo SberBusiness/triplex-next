@@ -11,6 +11,46 @@ const getLabel = () => screen.getByRole("checkbox").closest("label");
 const getCheckmarkIconName = () => getLabel()?.querySelector("svg")?.getAttribute("name");
 
 describe("Checkbox", () => {
+    it("marks the native input as invalid without changing its checked state", () => {
+        const { rerender } = render(<Checkbox error defaultChecked />);
+
+        expect(getCheckbox()).toHaveAttribute("aria-invalid", "true");
+        expect(getCheckbox()).toHaveClass("error");
+        expect(getCheckbox()).toBeChecked();
+
+        rerender(<Checkbox error={false} aria-invalid="grammar" />);
+
+        expect(getCheckbox()).toHaveAttribute("aria-invalid", "grammar");
+        expect(getCheckbox()).not.toHaveClass("error");
+    });
+
+    it("uses the error text as the input description and keeps its accessible name", () => {
+        const example = (errorText?: string) => (
+            <>
+                <p id="hint">Read the terms first</p>
+                <Checkbox id="terms" errorText={errorText} aria-describedby="hint">
+                    Accept the terms
+                </Checkbox>
+            </>
+        );
+        const { rerender } = render(example());
+        const checkbox = screen.getByRole("checkbox", { name: "Accept the terms" });
+
+        rerender(example("Accept the terms to continue"));
+
+        expect(screen.getByRole("checkbox", { name: "Accept the terms" })).toBe(checkbox);
+        expect(checkbox).toHaveAttribute("id", "terms");
+        expect(checkbox).toHaveAttribute("aria-invalid", "true");
+        expect(checkbox).toHaveClass("error");
+        expect(checkbox).toHaveAccessibleDescription("Accept the terms to continue");
+
+        rerender(example(""));
+
+        expect(checkbox).not.toHaveAttribute("aria-invalid");
+        expect(checkbox).toHaveAccessibleDescription("Read the terms first");
+        expect(screen.queryByText("Accept the terms to continue")).not.toBeInTheDocument();
+    });
+
     it("Should render with label", () => {
         render(<Checkbox>Checkbox label</Checkbox>);
         const checkbox = getCheckbox();
@@ -86,10 +126,11 @@ describe("Checkbox", () => {
     });
 
     it("Should pass rest props to input", () => {
-        render(<Checkbox name="agreement" aria-label="Agreement" />);
+        render(<Checkbox id="agreement" name="agreement" aria-label="Agreement" />);
         const checkbox = getCheckbox();
 
         expect(checkbox).toHaveAttribute("type", "checkbox");
+        expect(checkbox).toHaveAttribute("id", "agreement");
         expect(checkbox).toHaveAttribute("name", "agreement");
         expect(screen.getByRole("checkbox", { name: "Agreement" })).toBe(checkbox);
         expect(getLabel()).not.toHaveAttribute("name");

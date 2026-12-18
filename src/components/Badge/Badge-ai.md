@@ -1,7 +1,7 @@
 ---
 component: Badge
 category: Badge
-related: [Marker]
+related: [BadgeGroup, Marker]
 tokens:
   - Badge.Background
 stories: stories/Badge/Badge.stories.tsx
@@ -162,6 +162,7 @@ Badge.Background
 
 ## Связанные компоненты
 
+- [`BadgeGroup`](BadgeGroup-ai.md) — горизонтальная группа с переносом строк и выравниванием бейджей по вертикальному центру. `size` группы задаёт зазор между бейджами и строками.
 - `Marker` (`src/components/Marker/Marker.tsx`) — обёртка над `Badge.Dot` со статусными
   цветами; наследует `IBadgeDotProps`.
 - `Chip` (`src/components/Chip/Chip.tsx:108`) — рендерит `Badge.Dot` как значок
@@ -216,3 +217,4 @@ Badge.Background
 | 2026-08-12 | Создан документ. AI-рефакторинг: JSDoc на всех props `IBadgeProps` / `IBadgeDotProps` / `IBadgeContentProps` с указанием размеров в px, в `IBadgeProps` добавлен явный `children` (тип совпадает с унаследованным из `React.HTMLAttributes`), расширены JSDoc компонентов и внутренних обёрток. Unit-тесты расширены с 12 до 45 кейсов: `Badge.test.tsx` вырос с 12 до 23 кейсов, рядом добавлены `BadgeDot.test.tsx` (7), `BadgeContent.test.tsx` (9) и `BadgeAffixes.test.tsx` (6) — покрыты логика снятия отступов контента, нерендеринг частей с falsy-значением, порядок частей разметки, проброс `...rest` и `ref`. Публичный API, DOM-разметка и визуальное поведение не изменены. |
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны имена без строки в `docs/ai/ROADMAP.md` (`DropdownListItem`, `DropdownMobileListItem`, `TabsLineItem`, `TabsExtendedTabButton`); из `related` убраны несимметричные имена (`Text`, `Caption`) и потребитель `Chip` — он рендерит `Badge.Dot`, ссылка стоит с его стороны. Пояснения к убранным именам сохранены прозой в «Связанные компоненты»; публичный API и поведение не затронуты. |
 | 2026-10-21 | Переход на `Puller` (TRIPLEX-961): `DropdownMobileListItem` переименован в `PullerListItem`. |
+| 2026-12-18 | Добавлен публичный `BadgeGroup` для горизонтальной группировки бейджей с переносом строк. |

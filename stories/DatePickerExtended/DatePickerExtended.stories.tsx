@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Primary, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
 import { DatePickerExtended, ECalendarPickType, EDropdownAlignment } from "@sberbusiness/triplex-next";
 import {
     Alignments as AlignmentsRender,
@@ -54,7 +54,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={DatePickerExtended} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

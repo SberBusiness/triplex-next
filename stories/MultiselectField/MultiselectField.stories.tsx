@@ -5,7 +5,7 @@ import {
     Controls,
     Description,
     Heading,
-    Primary,
+    Canvas,
     Stories,
     Subheading,
     Title,
@@ -66,7 +66,7 @@ const meta = {
                     <Subheading>MultiselectField.Dropdown</Subheading>
                     <ArgTypes of={MultiselectField.Dropdown} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

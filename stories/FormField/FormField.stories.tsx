@@ -4,7 +4,7 @@ import { EComponentSize, EFormFieldStatus, FormField } from "@sberbusiness/tripl
 import {
     Title as DocsTitle,
     Description,
-    Primary,
+    Canvas,
     Controls,
     Stories,
     Heading,
@@ -48,7 +48,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={FormField} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

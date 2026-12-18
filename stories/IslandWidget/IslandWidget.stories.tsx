@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     Title as DocsTitle,
     Description,
-    Primary,
+    Canvas,
     Controls,
     Stories,
     ArgTypes,
@@ -79,7 +79,7 @@ const meta = {
                     <Subheading>IslandWidget.ExtraFooter</Subheading>
                     <ArgTypes of={IslandWidget.ExtraFooter} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

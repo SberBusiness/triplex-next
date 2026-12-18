@@ -122,7 +122,7 @@ stories/
 
 > **Правило:** только Playground имеет Controls. Документационные стори (`Default`, `Sizes / Themes / Statuses`, `Edge cases`, `Examples`) не имеют Controls и показывают пример кода. `Visual tests` не имеют Controls и не показывают код.
 
-> **Исключение для компонентов без props:** если у компонента нет настраиваемых props (например, контейнер-обёртка с одним только `children` и стандартными HTML-атрибутами), Playground не создаётся — интерактивность нечего показывать. Также убирается блок `Heading>Props` + `ArgTypes` — таблица будет пустой. В этом случае из docs page убираются `Heading>Props`, `ArgTypes`, `Heading>Playground`, `Primary` и `Controls of={Playground}` (см. раздел [Структура docs page](#структура-docs-page)).
+> **Исключение для компонентов без props:** если у компонента нет настраиваемых props (например, контейнер-обёртка с одним только `children` и стандартными HTML-атрибутами), Playground не создаётся — интерактивность нечего показывать. Также убирается блок `Heading>Props` + `ArgTypes` — таблица будет пустой. В этом случае из docs page убираются `Heading>Props`, `ArgTypes`, `Heading>Playground`, `Canvas of={Playground}` и `Controls of={Playground}` (см. раздел [Структура docs page](#структура-docs-page)).
 
 > **MCP bundle:** `Playground` и `VisualTests` не попадают в `mcp-data.json` — у них нет кода для агента (Playground интерактивен, VisualTests — скриншот-регрессия). Фильтр реализован в `scripts/generateMcpData.ts` (`EXCLUDED_STORIES`). В остальном для MCP нужен файл примера в `examples/{Component}/` и ссылка на него из колонки `Example file` в `{Component}-ai.md`.
 
@@ -154,7 +154,7 @@ parameters: {
                 <Heading>Props</Heading>
                 <ArgTypes of={Component} />
                 <Heading>Playground</Heading>
-                <Primary />
+                <Canvas of={Playground} withToolbar />
                 <Controls of={Playground} />
                 <Stories />
             </>
@@ -162,6 +162,8 @@ parameters: {
     },
 },
 ```
+
+Передавайте `Playground` в оба блока через `of`, чтобы `Controls` обновлял пример в `Canvas`. Блок `Primary` на странице Autodocs выбирает первую стори с тегом `autodocs`, а у Playground этот тег снят через `!autodocs`.
 
 Если у компонента нет настраиваемых props (см. [Когда не создавать Playground](#когда-не-создавать-playground)), блок Playground убирается, а вместе с ним и блок `Props` — `ArgTypes` без props покажет пустую таблицу:
 
@@ -196,9 +198,9 @@ Playground показывает только те props, которые реал
 - В файле stories нет экспорта `Playground` и связанного с ним example-файла.
 - В docs page убираются:
   - `Heading>Props` и `ArgTypes of={Component}` — без props таблица будет пустой.
-  - `Heading>Playground`, `Primary`, `Controls of={Playground}`.
+  - `Heading>Playground`, `Canvas of={Playground}`, `Controls of={Playground}`.
   - См. вариант без Playground в разделе [Структура docs page](#структура-docs-page).
-- Из импортов `@storybook/addon-docs/blocks` удаляются `ArgTypes`, `Heading`, `Primary`, `Controls` — остаются только `Title`, `Description`, `Stories`.
+- Из импортов `@storybook/addon-docs/blocks` удаляются `ArgTypes`, `Heading`, `Canvas`, `Controls` — остаются только `Title`, `Description`, `Stories`.
 
 Если props всего один-два, но они имеют визуальный эффект — Playground всё равно создаётся, и блок `Props` остаётся.
 
@@ -503,7 +505,7 @@ export const Default: StoryObj<typeof Component> = {
 ```tsx
 import React, { useState, useCallback } from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Primary, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
 import { ComponentName, EComponentSize } from "@sberbusiness/triplex-next";
 import { DefaultRender, DefaultSource, PlaygroundRender, SizesRender, SizesSource } from "./examples";
 
@@ -519,7 +521,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={ComponentName} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>
@@ -657,7 +659,7 @@ export { default as SizesSource } from "./Sizes?raw";
 ### Документация и структура
 
 - [ ] Есть docs page с `Title`, `Description`, `ArgTypes`, `Playground`, `Stories` (если у компонента нет настраиваемых props — блоки `Props`/`ArgTypes` и `Playground` пропускаются)
-- [ ] Playground имеет Controls, не показывает код (`sourceState: "none"`) — если есть
+- [ ] `Canvas` и `Controls` ссылаются на `Playground` через `of`. Playground не показывает код (`sourceState: "none"`) — если есть
 - [ ] Playground исключён из скриншот-тестов (`testRunner: { skip: true }`) — если есть
 - [ ] Playground скрыт из autodocs (`tags: ["!autodocs"]`) — если есть
 - [ ] Все документационные стори, кроме Playground, **не** имеют Controls (`controls: { disable: true }`)

@@ -2,6 +2,22 @@
     display: inline-flex;
     flex-flow: column wrap;
 
+    >.errorText {
+        overflow-wrap: anywhere;
+    }
+
+    .label.sm + .errorText {
+        margin-top: 8px;
+    }
+
+    .label.md + .errorText {
+        margin-top: 12px;
+    }
+
+    .label.lg + .errorText {
+        margin-top: 16px;
+    }
+
     .label.sm+.label.sm {
         margin-top: 8px;
     }

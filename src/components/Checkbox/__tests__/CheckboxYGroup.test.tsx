@@ -7,6 +7,21 @@ import { CheckboxYGroup } from "../CheckboxYGroup";
 const getGroup = () => screen.getByRole("group");
 
 describe("CheckboxYGroup", () => {
+    it("describes the invalid group with an error message after the options", () => {
+        render(
+            <CheckboxYGroup id="choices" errorText="Choose an option">
+                <Checkbox>Option</Checkbox>
+            </CheckboxYGroup>,
+        );
+        const group = screen.getByRole("group");
+        const message = screen.getByText("Choose an option");
+
+        expect(group).toHaveAttribute("aria-invalid", "true");
+        expect(group).toHaveAttribute("id", "choices");
+        expect(group).toHaveAccessibleDescription("Choose an option");
+        expect(group.lastElementChild).toBe(message);
+    });
+
     it("Should render children inside group", () => {
         render(
             <CheckboxYGroup>

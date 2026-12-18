@@ -9,6 +9,42 @@ const getRadio = () => screen.getByRole("radio");
 const getLabel = () => screen.getByRole("radio").closest("label");
 
 describe("Radio", () => {
+    it("marks the native input as invalid without changing its checked state", () => {
+        const { rerender } = render(<Radio error defaultChecked />);
+
+        expect(getRadio()).toHaveAttribute("aria-invalid", "true");
+        expect(getRadio()).toHaveClass("error");
+        expect(getRadio()).toBeChecked();
+
+        rerender(<Radio error={false} aria-invalid="grammar" />);
+
+        expect(getRadio()).toHaveAttribute("aria-invalid", "grammar");
+        expect(getRadio()).not.toHaveClass("error");
+    });
+
+    it("describes the radio with the error message while preserving its name and id", () => {
+        const { rerender } = render(
+            <Radio id="delivery" aria-describedby="hint" errorText="Choose this option">
+                Courier
+            </Radio>,
+        );
+        const radio = screen.getByRole("radio", { name: "Courier" });
+
+        expect(radio).toHaveAttribute("id", "delivery");
+        expect(radio).toHaveAttribute("aria-invalid", "true");
+        expect(radio).toHaveAccessibleDescription("Choose this option");
+
+        rerender(
+            <Radio id="delivery" aria-describedby="hint">
+                Courier
+            </Radio>,
+        );
+
+        expect(radio).toHaveAttribute("aria-describedby", "hint");
+        expect(radio).not.toHaveAttribute("aria-invalid");
+        expect(screen.queryByText("Choose this option")).not.toBeInTheDocument();
+    });
+
     it("Should render with default props", () => {
         render(<Radio>Radio text</Radio>);
 

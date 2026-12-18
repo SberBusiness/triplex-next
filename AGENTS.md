@@ -56,6 +56,7 @@ Each is a `SKILL.md` file describing a focused workflow. Read the relevant
 | `.agents/skills/create-task/SKILL.md` | Creating a well-formed Linear task from a short description |
 | `.agents/skills/address-pr-feedback/SKILL.md` | Working through reviewer comments on a PR |
 | `.agents/skills/update-visual-baselines/SKILL.md` | Refreshing `__screenshots__/` baselines via the CI workflow |
+| `.agents/skills/performance-review/SKILL.md` | Profiling a component family and recording measured findings in the [performance registry](docs/ai/PERFORMANCE.md) |
 | `.agents/skills/sync-roadmap/SKILL.md` | Reconciling `docs/ai/ROADMAP.md` with the Linear project |
 
 These files are runtime-neutral. Claude Code discovers them automatically via

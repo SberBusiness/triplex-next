@@ -1,9 +1,10 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Stories } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Controls, Description, Heading, Primary, Stories, Title } from "@storybook/addon-docs/blocks";
 import { expect, within } from "storybook/test";
-import { RadioYGroup } from "@sberbusiness/triplex-next";
+import { EComponentSize, RadioYGroup } from "@sberbusiness/triplex-next";
 import {
+    Playground as PlaygroundRender,
     Default as DefaultRender,
     DefaultSource,
     Sizes as SizesRender,
@@ -27,6 +28,11 @@ const meta = {
                 <>
                     <Title />
                     <Description />
+                    <Heading>Props</Heading>
+                    <ArgTypes of={RadioYGroup} />
+                    <Heading>Playground</Heading>
+                    <Primary />
+                    <Controls of={Playground} />
                     <Stories />
                 </>
             ),
@@ -36,6 +42,37 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof RadioYGroup>;
+
+export const Playground: StoryObj<typeof PlaygroundRender> = {
+    tags: ["!autodocs"],
+    args: {
+        size: EComponentSize.MD,
+        error: false,
+        errorText: "Error text.",
+    },
+    argTypes: {
+        size: {
+            control: "select",
+            options: Object.values(EComponentSize),
+            description: "Размер радио-кнопок в группе.",
+        },
+        error: {
+            control: "boolean",
+            description: "Показать ошибку, пока ни один вариант не выбран.",
+        },
+        errorText: {
+            control: "text",
+            if: { arg: "error", truthy: true },
+            description: "Сообщение об ошибке под группой.",
+        },
+    },
+    parameters: {
+        controls: { include: ["size", "error", "errorText"] },
+        docs: { canvas: { sourceState: "none" }, codePanel: false },
+        testRunner: { skip: true },
+    },
+    render: PlaygroundRender,
+};
 
 export const Default: Story = {
     render: DefaultRender,

@@ -5,6 +5,7 @@ import { Radio, RadioYGroup } from "@sberbusiness/triplex-next";
 export const States = () => {
     const [name] = useState(() => uniqueId("radio-y-group-states-"));
     const [value, setValue] = useState("second");
+    const [hasSelection, setHasSelection] = useState(false);
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value);
 
@@ -36,6 +37,17 @@ export const States = () => {
                         Radio text
                     </Radio>
                     <Radio name={`${name}-disabled`} value="second" disabled defaultChecked>
+                        Radio text
+                    </Radio>
+                </RadioYGroup>
+            </div>
+            <div>
+                <div style={{ marginBottom: 8, fontSize: 16, fontWeight: 700 }}>Error</div>
+                <RadioYGroup aria-label="Ошибка" errorText={hasSelection ? undefined : "Error text."}>
+                    <Radio name={`${name}-error`} error={!hasSelection} onChange={() => setHasSelection(true)}>
+                        Radio text
+                    </Radio>
+                    <Radio name={`${name}-error`} error={!hasSelection} onChange={() => setHasSelection(true)}>
                         Radio text
                     </Radio>
                 </RadioYGroup>

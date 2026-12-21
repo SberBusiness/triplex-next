@@ -51,11 +51,12 @@ describe("getSmartSpotFrame", () => {
             expect(nextCycle.y).toBeCloseTo(start.y);
         });
 
-        it("overrides distance and duration, keeping ellipse proportions", () => {
-            const motion = { distance: 20, duration: 2000 };
+        it("overrides drift distance and duration, keeping ellipse proportions", () => {
+            const motion = { driftDistance: 20, duration: 2000, breathingAmplitude: 0.06 };
 
             expect(getSmartSpotFrame(ESmartSpotAnimation.DRIFT, 0, motion).y).toBeCloseTo(10);
             expect(getSmartSpotFrame(ESmartSpotAnimation.DRIFT, 500, motion).x).toBeCloseTo(20);
+            expect(getSmartSpotFrame(ESmartSpotAnimation.DRIFT, 500, motion).scale).toBe(1);
         });
 
         it("stays at the start point when duration is 0", () => {
@@ -77,17 +78,32 @@ describe("getSmartSpotFrame", () => {
             expect(getSmartSpotFrame(animation, 6000).scale).toBeCloseTo(0.9);
         });
 
-        it("overrides duration and ignores distance", () => {
-            const frame = getSmartSpotFrame(ESmartSpotAnimation.BREATHING, 1000, { distance: 100, duration: 2000 });
+        it("overrides duration and ignores drift distance", () => {
+            const frame = getSmartSpotFrame(ESmartSpotAnimation.BREATHING, 1000, {
+                driftDistance: 100,
+                duration: 2000,
+            });
 
             expect(frame.x).toBe(0);
             expect(frame.y).toBe(0);
             expect(frame.scale).toBeCloseTo(1.1);
         });
+
+        it.each([
+            { amplitude: 0, minScale: 1, maxScale: 1 },
+            { amplitude: -0.5, minScale: 1, maxScale: 1 },
+            { amplitude: 1.5, minScale: 0, maxScale: 2 },
+        ])("uses scale $minScale–$maxScale for amplitude $amplitude", ({ amplitude, minScale, maxScale }) => {
+            const animation = ESmartSpotAnimation.BREATHING;
+            const motion = { breathingAmplitude: amplitude };
+
+            expect(getSmartSpotFrame(animation, 0, motion).scale).toBeCloseTo(minScale);
+            expect(getSmartSpotFrame(animation, 3000, motion).scale).toBeCloseTo(maxScale);
+        });
     });
 
     it("returns a static frame for none", () => {
-        expect(getSmartSpotFrame(ESmartSpotAnimation.NONE, 1234, { distance: 100, duration: 1000 })).toEqual({
+        expect(getSmartSpotFrame(ESmartSpotAnimation.NONE, 1234, { driftDistance: 100, duration: 1000 })).toEqual({
             x: 0,
             y: 0,
             scale: 1,

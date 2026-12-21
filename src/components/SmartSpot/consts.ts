@@ -13,10 +13,8 @@ export interface ISmartSpotDriftPreset {
 export interface ISmartSpotBreathingPreset {
     /** Длительность цикла (min → max → min), мс. */
     duration: number;
-    /** Минимальный масштаб пятна. */
-    minScale: number;
-    /** Максимальный масштаб пятна. */
-    maxScale: number;
+    /** Амплитуда в долях от стартового размера. */
+    amplitude: number;
 }
 
 /** Пресет анимации Drift по умолчанию. */
@@ -28,6 +26,5 @@ export const DRIFT_PRESET: ISmartSpotDriftPreset = {
 /** Пресет анимации Breathing по умолчанию. */
 export const BREATHING_PRESET: ISmartSpotBreathingPreset = {
     duration: 6000,
-    minScale: 0.9,
-    maxScale: 1.1,
+    amplitude: 0.1,
 };

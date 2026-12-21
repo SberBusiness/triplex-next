@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useToken } from "@sberbusiness/triplex-next/components/ThemeProvider";
+import { getTemporaryThemeClassAttrName } from "../../ThemeProvider/themeScopeClasses";
 
 /**
  * Задержка снятия класса темы после закрытия подсказки, мс.
@@ -37,8 +38,12 @@ export function useTooltipTheme(open: boolean, renderContainer: Element) {
                     cleanupTimeoutRef.current = undefined;
                 }
 
+                // Атрибут показывает, что класс темы на контейнере назначен Tooltip.
+                const temporaryClassAttrName = getTemporaryThemeClassAttrName(scopeClassName);
+
                 if (!cl.contains(scopeClassName)) {
                     cl.add(scopeClassName);
+                    renderContainer.setAttribute(temporaryClassAttrName, "");
                 }
 
                 if (!hasUsageRef.current) {
@@ -55,7 +60,7 @@ export function useTooltipTheme(open: boolean, renderContainer: Element) {
 
                         // За время задержки контейнер могла занять эта же или другая подсказка — класс ещё нужен.
                         if (getTooltipThemeUsage(renderContainer, scopeClassName) <= 0) {
-                            cl.remove(scopeClassName);
+                            removeTemporaryThemeClass(renderContainer, scopeClassName);
                         }
                     }, THEME_CLEANUP_DELAY_MS);
                 }
@@ -79,21 +84,33 @@ export function useTooltipTheme(open: boolean, renderContainer: Element) {
                 return;
             }
 
-            const cl = renderContainer.classList;
-
             if (hasUsageRef.current) {
                 hasUsageRef.current = false;
 
                 const usage = decTooltipThemeUsage(renderContainer, scopeClassName);
                 if (usage <= 0) {
-                    cl.remove(scopeClassName);
+                    removeTemporaryThemeClass(renderContainer, scopeClassName);
                 }
             } else if (hasPendingCleanup && getTooltipThemeUsage(renderContainer, scopeClassName) <= 0) {
                 // Снятие класса было отложено, но ждать больше нечему — снимаем сразу.
-                cl.remove(scopeClassName);
+                removeTemporaryThemeClass(renderContainer, scopeClassName);
             }
         };
     }, [renderContainer, scopeClassName]);
+}
+
+/**
+ * Снимает класс темы, пока у контейнера есть атрибут temporaryClassAttrName.
+ * @param node Контейнер рендера подсказки.
+ * @param scopeClassName Класс темы.
+ */
+function removeTemporaryThemeClass(node: Element, scopeClassName: string) {
+    const temporaryClassAttrName = getTemporaryThemeClassAttrName(scopeClassName);
+
+    if (node.hasAttribute(temporaryClassAttrName)) {
+        node.classList.remove(scopeClassName);
+        node.removeAttribute(temporaryClassAttrName);
+    }
 }
 
 /**

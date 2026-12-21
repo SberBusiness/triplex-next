@@ -1,18 +1,18 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, ArgTypes, Heading, Canvas, Controls, Stories } from "@storybook/addon-docs/blocks";
-import { SmartSpot, ESmartSpotAnimation, ESmartSpotShape, ESmartSpotType } from "@sberbusiness/triplex-next";
+import { Title, Description, ArgTypes, Heading, Primary, Controls, Stories } from "@storybook/addon-docs/blocks";
+import { SmartSpot, ESmartSpotAnimation, ESmartSpotShape } from "@sberbusiness/triplex-next";
 import {
+    PLAYGROUND_COLORS,
     PlaygroundRender,
     DefaultRender,
     DefaultSource,
-    TypesRender,
-    TypesSource,
     ShapesRender,
     ShapesSource,
     AnimationsRender,
     AnimationsSource,
-    VisualTestsRender,
+    ExampleRender,
+    ExampleSource,
     type PlaygroundArgs,
 } from "./examples";
 
@@ -21,15 +21,13 @@ const meta = {
     component: SmartSpot,
     tags: ["autodocs"],
     parameters: {
+        testRunner: { skip: true },
         docs: {
             description: {
                 component:
-                    "Анимированная подложка статуса на прозрачном фоне: четыре пятна, слой пятен размыт гауссом " +
-                    "и медленно двигается. Заполняет родителя (`width/height: 100%`), размер и скругление " +
-                    "задаёт обёртка. Размытие задаётся в CSS px и передаётся в `filter: blur()` как есть " +
-                    "(по умолчанию 60). Пресеты анимации: Drift (по умолчанию), Breathing, None. " +
-                    "Форма пятен (`shape`): круг (по умолчанию), овал, квадрат, треугольник. " +
-                    "`children` отображаются поверх подложки.",
+                    "Отдельная декоративная фигура с настраиваемым цветом, размытием и анимацией. " +
+                    "По умолчанию SmartSpot занимает всю ширину родителя, а его автоматическая высота равна ширине. " +
+                    "Размер и положение отдельной фигуры можно задать через CSS. Несколько фигур можно объединить в композицию.",
             },
             page: () => (
                 <>
@@ -50,31 +48,18 @@ const meta = {
 export default meta;
 
 const PLAYGROUND_ARGS: PlaygroundArgs = {
-    type: ESmartSpotType.SUCCESS,
     animation: ESmartSpotAnimation.DRIFT,
     blur: 60,
     distance: 50,
     duration: 6000,
     shape: ESmartSpotShape.CIRCLE,
+    color: "ColorSuccess.50",
 };
-
-// Документационные стори используют анимацию по умолчанию (Drift): кадры пишутся в style
-// на каждом requestAnimationFrame, DOM не стабилизируется и скриншоты нестабильны — поэтому
-// они исключены из test-runner'а. Скриншот-покрытие — в VisualTests с Animation None.
 
 export const Playground: StoryObj<PlaygroundArgs> = {
     tags: ["!autodocs"],
     args: PLAYGROUND_ARGS,
     argTypes: {
-        type: {
-            control: "select",
-            options: Object.values(ESmartSpotType),
-            description: "Тип: задаёт цвета и набор пятен.",
-            table: {
-                category: "Props",
-                type: { summary: "ESmartSpotType" },
-            },
-        },
         animation: {
             control: "select",
             options: Object.values(ESmartSpotAnimation),
@@ -103,6 +88,12 @@ export const Playground: StoryObj<PlaygroundArgs> = {
                 defaultValue: { summary: "50" },
             },
         },
+        color: {
+            control: "select",
+            options: Object.keys(PLAYGROUND_COLORS),
+            description: "Цвет заливки фигуры. По умолчанию используется токен SmartSpot.Background.",
+            table: { category: "Settings" },
+        },
         duration: {
             control: { type: "range", min: 1000, max: 20000, step: 500 },
             description: "Длительность одного цикла анимации, мс. Смена значения не перезапускает анимацию.",
@@ -129,7 +120,6 @@ export const Playground: StoryObj<PlaygroundArgs> = {
             canvas: { sourceState: "none" },
             codePanel: false,
         },
-        testRunner: { skip: true },
     },
     render: PlaygroundRender,
 };
@@ -143,25 +133,8 @@ export const Default: StoryObj<typeof SmartSpot> = {
                 language: "tsx",
             },
         },
-        // Бесконечная анимация — см. комментарий выше.
-        testRunner: { skip: true },
     },
     render: DefaultRender,
-};
-
-export const Types: StoryObj<typeof SmartSpot> = {
-    parameters: {
-        controls: { disable: true },
-        docs: {
-            source: {
-                code: TypesSource,
-                language: "tsx",
-            },
-        },
-        // Бесконечная анимация — см. комментарий выше.
-        testRunner: { skip: true },
-    },
-    render: TypesRender,
 };
 
 export const Shapes: StoryObj<typeof SmartSpot> = {
@@ -173,8 +146,6 @@ export const Shapes: StoryObj<typeof SmartSpot> = {
                 language: "tsx",
             },
         },
-        // Бесконечная анимация — см. комментарий выше.
-        testRunner: { skip: true },
     },
     render: ShapesRender,
 };
@@ -188,20 +159,24 @@ export const Animations: StoryObj<typeof SmartSpot> = {
                 language: "tsx",
             },
         },
-        // Drift и Breathing анимируются бесконечно — см. комментарий выше.
-        testRunner: { skip: true },
     },
     render: AnimationsRender,
 };
 
-export const VisualTests: StoryObj<typeof SmartSpot> = {
-    tags: ["!autodocs", "visual-test"],
-    render: VisualTestsRender,
+export const Example: StoryObj<typeof SmartSpot> = {
     parameters: {
         controls: { disable: true },
         docs: {
-            canvas: { sourceState: "none" },
-            codePanel: false,
+            description: {
+                story:
+                    "Три анимированных пятна SmartSpot образуют декоративный фон. " +
+                    "У каждого пятна задано `blur={0}`, а общий родительский слой размывает всю композицию через `filter: blur(40px)`.",
+            },
+            source: {
+                code: ExampleSource,
+                language: "tsx",
+            },
         },
     },
+    render: ExampleRender,
 };

@@ -2,6 +2,7 @@ import { EVENT_KEY_CODES } from "@sberbusiness/triplex-next/utils/keyboard";
 import React from "react";
 import { TreeViewAbstractNodeUtils } from "./TreeViewAbstractNodeUtils";
 import {
+    ITreeViewContext,
     TreeViewContext,
     TTreeViewContextGetNode,
     TTreeViewContextRegisterNode,
@@ -30,15 +31,6 @@ interface ITreeViewBaseProps extends ITreeViewProps {
     forwardedRef: React.ForwardedRef<HTMLUListElement>;
 }
 
-/** Состояние TreeView. */
-interface ITreeViewState {
-    /**
-     * Число обновлений абстрактного дерева.
-     * Используется для индикации изменения дерева т.к. изменение мутируемого объекта rootNode не вызывает триггер изменения контекста.
-     */
-    updateCount: number;
-}
-
 /** Идентификатор первой ноды дерева. */
 const rootNodeId = "rootNode";
 
@@ -46,7 +38,7 @@ const rootNodeId = "rootNode";
  * Реализация TreeView. Вынесена в отдельный класс, потому что class-компонент нельзя обернуть forwardRef напрямую:
  * публичный TreeView ниже — обёртка, передающая сюда внешний ref свойством forwardedRef.
  */
-class TreeViewBase extends React.Component<ITreeViewBaseProps, ITreeViewState> {
+class TreeViewBase extends React.Component<ITreeViewBaseProps, ITreeViewContext> {
     private readonly abstractRootNode: TreeViewAbstractNode;
     /** Глобальный слушатель keydown подписан. Он нужен только пока в дереве есть активная нода. */
     private keyDownListenerAttached = false;
@@ -56,7 +48,15 @@ class TreeViewBase extends React.Component<ITreeViewBaseProps, ITreeViewState> {
 
         this.abstractRootNode = new TreeViewAbstractNode({ id: rootNodeId });
 
+        // Ссылка на контекст меняется при увеличении updateCount и сохраняется при обновлении props.
         this.state = {
+            getNode: this.getNode,
+            parentNode: this.abstractRootNode,
+            registerNode: this.registerNode,
+            removeNode: this.removeNode,
+            rootNode: this.abstractRootNode,
+            setActiveNode: this.setActiveNode,
+            setOpenedNode: this.setOpenedNode,
             updateCount: 0,
         };
     }
@@ -67,21 +67,9 @@ class TreeViewBase extends React.Component<ITreeViewBaseProps, ITreeViewState> {
 
     public render(): JSX.Element {
         const { children, className, forwardedRef, ...props } = this.props;
-        const { updateCount } = this.state;
 
         return (
-            <TreeViewContext.Provider
-                value={{
-                    getNode: this.getNode,
-                    parentNode: this.abstractRootNode,
-                    registerNode: this.registerNode,
-                    removeNode: this.removeNode,
-                    rootNode: this.abstractRootNode,
-                    setActiveNode: this.setActiveNode,
-                    setOpenedNode: this.setOpenedNode,
-                    updateCount,
-                }}
-            >
+            <TreeViewContext.Provider value={this.state}>
                 {/* role после {...props}: семантика дерева - контракт компонента, потребитель ее не переопределяет. */}
                 <ul ref={forwardedRef} className={clsx(styles.treeView, className)} {...props} role="tree">
                     {children}
@@ -98,43 +86,33 @@ class TreeViewBase extends React.Component<ITreeViewBaseProps, ITreeViewState> {
         this.setState(({ updateCount }) => ({ updateCount: updateCount + 1 }));
     };
 
-    /**
-     * Обработка изменения контекста.
-     * Установка tabIndex={0} для первой ноды, и tabIndex={-1} для остальных.
-     */
-    private updateTabIndexNodes = () => {
-        // Ноды первого уровня вложенности.
-        const firstLevelNodes = this.abstractRootNode.getChildren();
-        let isContextChanged = false;
+    /** Только первая нода верхнего уровня доступна по Tab. У остальных tabIndex изначально равен -1. */
+    private updateTabIndexNodes = (previousFirst: TreeViewAbstractNode | undefined) => {
+        const first = this.abstractRootNode.getChildren()[0];
 
-        firstLevelNodes.forEach((node, index) => {
-            if (index === 0 && node.getTabIndex() !== 0) {
-                node.setTabIndex(0);
-                isContextChanged = true;
-            } else if (index !== 0 && node.getTabIndex() === 0) {
-                node.setTabIndex(-1);
-                isContextChanged = true;
-            }
-        });
-
-        if (isContextChanged) {
-            this.incrementUpdateCount();
+        if (previousFirst !== first) {
+            previousFirst?.setTabIndex(-1);
+            first?.setTabIndex(0);
         }
     };
 
     /** Добавляет ноду в родительскую ноду. */
     private registerNode: TTreeViewContextRegisterNode = (node, parentNode, prevNode, nextNode) => {
+        const previousFirst = this.abstractRootNode.getChildren()[0];
         parentNode.addChild(node, prevNode, nextNode);
-        this.updateTabIndexNodes();
+        this.updateTabIndexNodes(previousFirst);
         this.incrementUpdateCount();
     };
 
     /** Удаляет ноду из родительской ноды. */
     private removeNode: TTreeViewContextRemoveNode = (node) => {
+        const previousFirst = this.abstractRootNode.getChildren()[0];
         node.getParent()?.removeChild(node);
-        this.updateTabIndexNodes();
-        // Удалена могла быть активная нода - тогда слушатель стрелок больше не нужен.
-        this.syncKeyDownListener();
+        this.updateTabIndexNodes(previousFirst);
+        // Удаление может снять активность, но не создать её. Без подписки обход дерева не нужен.
+        if (this.keyDownListenerAttached) {
+            this.syncKeyDownListener();
+        }
         // Соседние ноды должны перерисоваться: после удаления у них могли измениться hasChildNodes и isLastNode.
         this.incrementUpdateCount();
     };

@@ -162,7 +162,7 @@
 | Tooltip | Tooltip, Tooltip.Body, Tooltip.Target | Проверен | [Tooltip](performance/pilot.md#tooltip) |
 | Tooltip | Tooltip.Link, Tooltip.MobileHeader, Tooltip.XButton | Не проверен | — |
 | TopOverlay | TopOverlay | Не проверен | — |
-| TreeView | TreeView, TreeView.Group, TreeView.Node, TreeViewGroup, TreeViewNode, TreeViewNodeWithContext | Проверен | [TreeView](performance/pilot.md#treeview) |
+| TreeView | TreeView, TreeView.Group, TreeView.Node, TreeViewGroup, TreeViewNode, TreeViewNodeWithContext | Проверен | [Пилот](performance/pilot.md#treeview) · [До и после](performance/treeview.md) |
 | Triggers | TriggerClickOnKeyDownEvent | Не проверен | — |
 | Typography | Caption, CodeText, Text, Title | Не проверен | — |
 | UnorderedList | UnorderedList | Не проверен | — |

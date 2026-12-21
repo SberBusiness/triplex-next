@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor } from "storybook/test";
 import {
     Title as DocsTitle,
     Description,
@@ -273,7 +274,16 @@ export const VisualTests: Story = {
         },
     },
     render: WithFooterAndExtraFooterExample,
-    play: async ({ canvas, userEvent }) => {
+    play: async ({ canvas, canvasElement, userEvent }) => {
         await userEvent.click(canvas.getByRole("button", { name: "Open Extra Footer" }));
+
+        // Текст виден уже в начале раскрытия. Ждём и подвал, и изменение высоты тела карточки.
+        await waitFor(() => {
+            expect(canvas.getByText("Extra footer content")).toBeVisible();
+            const transitions = canvasElement
+                .getAnimations({ subtree: true })
+                .filter((animation) => animation instanceof CSSTransition && animation.transitionProperty === "height");
+            expect(transitions).toHaveLength(0);
+        });
     },
 };

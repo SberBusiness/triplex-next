@@ -1,9 +1,10 @@
 ---
 component: Badge
 category: Badge
-related: [Marker]
+related: [BadgeGroup, Marker]
 tokens:
   - Badge.Background
+  - Badge.Dot_Background
 stories: stories/Badge/Badge.stories.tsx
 version: "1.0"
 ---
@@ -77,8 +78,8 @@ version: "1.0"
 
 ### Цвет и текст
 
-- Фон обоих компонентов — единственный токен `Badge.Background`
-  (`ColorWarning.70` в обеих темах). Вариантов/статусов у компонента нет.
+- Фон `Badge` задаёт `Badge.Background` (`ColorAster.60`), цвет `Badge.Dot` —
+  `Badge.Dot_Background` (`ColorWarning.70`). Эти значения действуют в обеих темах.
 - Цвет и размер текста задаёт потребитель, вкладывая внутрь `Text` / `Caption`
   с нужным `type` (в примерах — `EFontType.PRIMARY_INVERT`). Своей типографики
   `Badge` не задаёт — только высоту, скругление и отступы.
@@ -95,12 +96,12 @@ version: "1.0"
 
 ```text
 Badge.Background
+Badge.Dot_Background
 ```
 
-Один токен на всё семейство: фон `Badge` (`styles/Badge.module.less`) и цвет точки
-`Badge.Dot` (`styles/BadgeDot.module.less`). Объявлен в
-`src/components/DesignTokens/components/Badge.ts` (`ColorWarning.70` в светлой и тёмной
-темах). Геометрия (высоты, радиусы, диаметры точки, горизонтальные отступы контента)
+`Badge.Background` задаёт фон `Badge` (`styles/Badge.module.less`).
+`Badge.Dot_Background` задаёт цвет точки (`styles/BadgeDot.module.less`).
+Геометрия (высоты, радиусы, диаметры точки, горизонтальные отступы контента)
 задана литералами в LESS и снаружи не настраивается.
 
 ---
@@ -162,6 +163,7 @@ Badge.Background
 
 ## Связанные компоненты
 
+- [`BadgeGroup`](BadgeGroup-ai.md) — горизонтальная группа с переносом строк и выравниванием бейджей по вертикальному центру. `size` группы задаёт зазор между бейджами и строками.
 - `Marker` (`src/components/Marker/Marker.tsx`) — обёртка над `Badge.Dot` со статусными
   цветами; наследует `IBadgeDotProps`.
 - `Chip` (`src/components/Chip/Chip.tsx:108`) — рендерит `Badge.Dot` как значок
@@ -171,8 +173,7 @@ Badge.Background
 - `TabsLineItem` (`src/components/TabsLine/components/TabsLineItem.tsx:78`),
   `TabsExtendedTabButton` (`src/components/TabsExtended/components/TabsExtendedTabButton.tsx:51`)
   — то же самое для вкладок.
-- `Text`, `Caption` — типографика содержимого: `B4`/`C1` для SM–MD, `B3` для LG,
-  `type={EFontType.PRIMARY_INVERT}` для читаемости на цветной подложке.
+- `Text`, `Caption` — типографика содержимого: `B4`/`C1` для SM–MD, `B3` для LG.
 - `MarkerStatus`, `TagColor` — альтернативы, когда нужен статус с собственной палитрой.
 
 ### Внутренние субкомпоненты (собственного AI.md не имеют)
@@ -216,3 +217,5 @@ Badge.Background
 | 2026-08-12 | Создан документ. AI-рефакторинг: JSDoc на всех props `IBadgeProps` / `IBadgeDotProps` / `IBadgeContentProps` с указанием размеров в px, в `IBadgeProps` добавлен явный `children` (тип совпадает с унаследованным из `React.HTMLAttributes`), расширены JSDoc компонентов и внутренних обёрток. Unit-тесты расширены с 12 до 45 кейсов: `Badge.test.tsx` вырос с 12 до 23 кейсов, рядом добавлены `BadgeDot.test.tsx` (7), `BadgeContent.test.tsx` (9) и `BadgeAffixes.test.tsx` (6) — покрыты логика снятия отступов контента, нерендеринг частей с falsy-значением, порядок частей разметки, проброс `...rest` и `ref`. Публичный API, DOM-разметка и визуальное поведение не изменены. |
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны имена без строки в `docs/ai/ROADMAP.md` (`DropdownListItem`, `DropdownMobileListItem`, `TabsLineItem`, `TabsExtendedTabButton`); из `related` убраны несимметричные имена (`Text`, `Caption`) и потребитель `Chip` — он рендерит `Badge.Dot`, ссылка стоит с его стороны. Пояснения к убранным именам сохранены прозой в «Связанные компоненты»; публичный API и поведение не затронуты. |
 | 2026-10-21 | Переход на `Puller` (TRIPLEX-961): `DropdownMobileListItem` переименован в `PullerListItem`. |
+| 2026-12-15 | Фон `Badge` изменён на `ColorAster.60`. Цвет `Badge.Dot` теперь настраивается через `Badge.Dot_Background` со значением по умолчанию `ColorWarning.70` в обеих темах (TRIPLEX-1037). |
+| 2026-12-18 | Добавлен публичный `BadgeGroup` для горизонтальной группировки бейджей с переносом строк. |

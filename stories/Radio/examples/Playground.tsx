@@ -11,5 +11,9 @@ export const Playground = (args: IRadioProps) => {
         updateArgs({ checked: event.target.checked });
     };
 
-    return <Radio {...args} onChange={handleChange} />;
+    const showError = args.error && !args.checked;
+
+    return (
+        <Radio {...args} error={showError} errorText={showError ? args.errorText : undefined} onChange={handleChange} />
+    );
 };

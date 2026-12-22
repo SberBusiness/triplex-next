@@ -8,8 +8,8 @@ import styles from "./styles/SmartSpot.module.less";
 
 /** Свойства компонента SmartSpot. */
 export interface ISmartSpotProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color" | "style"> {
-    /** Определяет токен заливки фигуры. */
-    color?: React.CSSProperties["backgroundColor"];
+    /** Цвет или градиент заливки фигуры. */
+    color?: React.CSSProperties["background"];
     /** Пресет анимации. */
     animation?: ESmartSpotAnimation;
     /** Размытие фигуры, px. */
@@ -24,7 +24,7 @@ export interface ISmartSpotProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 
 interface ISmartSpotStyle extends React.CSSProperties {
     "--triplex-next-runtime-SmartSpot-Blur": string;
-    "--triplex-next-runtime-SmartSpot-Color"?: string;
+    "--triplex-next-runtime-SmartSpot-Color"?: ISmartSpotProps["color"];
 }
 
 /** Отдельная декоративная фигура с настраиваемым цветом, размытием и анимацией. */

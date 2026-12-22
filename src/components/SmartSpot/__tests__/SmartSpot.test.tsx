@@ -43,7 +43,7 @@ describe("SmartSpot", () => {
         expect(container.querySelectorAll(".spot")).toHaveLength(1);
     });
 
-    it("paints the figure with the color prop", () => {
+    it("passes colors and gradients from the color prop to the figure", () => {
         const { container, rerender } = render(<SmartSpot animation={ESmartSpotAnimation.NONE} color="red" />);
         const root = getRoot(container);
 
@@ -52,6 +52,10 @@ describe("SmartSpot", () => {
 
         rerender(<SmartSpot animation={ESmartSpotAnimation.NONE} color="var(--accent-color)" />);
         expect(root).toHaveStyle({ "--triplex-next-runtime-SmartSpot-Color": "var(--accent-color)" });
+
+        const gradient = "radial-gradient(var(--accent-color), transparent)";
+        rerender(<SmartSpot animation={ESmartSpotAnimation.NONE} color={gradient} />);
+        expect(root).toHaveStyle({ "--triplex-next-runtime-SmartSpot-Color": gradient });
 
         rerender(<SmartSpot animation={ESmartSpotAnimation.NONE} />);
         expect(root.style.getPropertyValue("--triplex-next-runtime-SmartSpot-Color")).toBe("");

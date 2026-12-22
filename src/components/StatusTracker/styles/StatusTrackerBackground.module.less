@@ -1,0 +1,225 @@
+.statusTrackerBackground {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.3;
+    }
+
+    &.draft::before {
+        background-color: var(--triplex-next-StatusTracker-Draft_Background);
+    }
+
+    &.waiting::before {
+        background-color: var(--triplex-next-StatusTracker-Waiting_Background);
+    }
+
+    &.approved::before {
+        background-color: var(--triplex-next-StatusTracker-Approved_Background);
+    }
+
+    &.warning::before {
+        background-color: var(--triplex-next-StatusTracker-Warning_Background);
+    }
+
+    &.rejected::before {
+        background-color: var(--triplex-next-StatusTracker-Rejected_Background);
+    }
+}
+
+.spotContainer {
+    position: absolute;
+    border-radius: 50%;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+.spot {
+    height: 100%;
+}
+
+.firstSpot {
+    top: -98.91px;
+    left: -15.09px;
+    width: 255px;
+    height: 265px;
+    animation-name: moveStatusTrackerFirstSpot, resizeStatusTrackerFirstSpot;
+    animation-duration: 13s;
+}
+
+.secondSpot {
+    top: -52.39px;
+    left: 136.94px;
+    width: 188px;
+    height: 125px;
+    transform-origin: top left;
+    transform: rotate(30deg);
+    animation-name: moveStatusTrackerSecondSpot, rotateAndFadeStatusTrackerSecondSpot;
+    animation-duration: 7s;
+}
+
+.thirdSpot {
+    top: -127px;
+    left: 166px;
+    width: 235px;
+    height: 235px;
+    animation-name: moveStatusTrackerThirdSpot, resizeAndFadeStatusTrackerThirdSpot;
+    animation-duration: 9s;
+}
+
+@keyframes moveStatusTrackerFirstSpot {
+    from,
+    to {
+        translate: 0 0;
+    }
+
+    12% {
+        translate: 40px -14px;
+    }
+
+    25% {
+        translate: 74px -3px;
+    }
+
+    40% {
+        translate: 98px 20px;
+    }
+
+    54% {
+        translate: 103px 52px;
+    }
+
+    70% {
+        translate: 62px 65px;
+    }
+
+    85% {
+        translate: 20px 42px;
+    }
+
+    94% {
+        translate: 4px 19px;
+    }
+}
+
+@keyframes resizeStatusTrackerFirstSpot {
+    from,
+    to {
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(0.25, 0, 0.75, 1);
+    }
+
+    12% {
+        transform: scale(calc(234 / 255), calc(244 / 265));
+    }
+
+    54% {
+        transform: scale(calc(227 / 255), calc(237 / 265));
+    }
+}
+
+@keyframes moveStatusTrackerSecondSpot {
+    from,
+    to {
+        translate: 0 0;
+    }
+
+    12% {
+        translate: -30px 2px;
+    }
+
+    25% {
+        translate: -59px 5px;
+    }
+
+    40% {
+        translate: -91px 10px;
+    }
+
+    54% {
+        translate: -115px 25px;
+    }
+
+    70% {
+        translate: -76px 33px;
+    }
+
+    85% {
+        translate: -29px 24px;
+    }
+
+    94% {
+        translate: -4px 13px;
+    }
+}
+
+@keyframes rotateAndFadeStatusTrackerSecondSpot {
+    from,
+    12%,
+    to {
+        transform: rotate(30deg);
+        opacity: 1;
+    }
+
+    54% {
+        transform: rotate(14deg);
+        opacity: 0.8;
+    }
+}
+
+@keyframes moveStatusTrackerThirdSpot {
+    from,
+    to {
+        translate: 0 0;
+    }
+
+    12% {
+        translate: -46px -6px;
+    }
+
+    25% {
+        translate: -81px 15px;
+    }
+
+    40% {
+        translate: -110px 45px;
+    }
+
+    54% {
+        translate: -114px 79px;
+    }
+
+    70% {
+        translate: -67px 77px;
+    }
+
+    85% {
+        translate: -19px 48px;
+    }
+
+    94% {
+        translate: 1px 21px;
+    }
+}
+
+@keyframes resizeAndFadeStatusTrackerThirdSpot {
+    from,
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    12% {
+        transform: scale(calc(205 / 235));
+        opacity: 1;
+    }
+
+    54% {
+        transform: scale(calc(385 / 235), calc(299 / 235));
+        opacity: 0.75;
+    }
+}

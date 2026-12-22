@@ -84,6 +84,21 @@ describe("StatusTracker", () => {
         expect(background).toHaveClass("approved");
     });
 
+    it("Should render three decorative spots and restart them when the type changes", () => {
+        const { rerender } = render(<StatusTracker type={EStatusTrackerType.WAITING} data-testid="status-tracker" />);
+        const background = getStatusTracker().querySelector(".statusTrackerBackground");
+
+        expect(background).toHaveAttribute("aria-hidden", "true");
+        expect(background?.querySelectorAll(".smartSpot")).toHaveLength(3);
+
+        rerender(<StatusTracker type={EStatusTrackerType.WARNING} data-testid="status-tracker" />);
+
+        expect(background).not.toBeInTheDocument();
+        const updatedBackground = getStatusTracker().querySelector(".statusTrackerBackground");
+        expect(updatedBackground).toHaveClass("warning");
+        expect(updatedBackground?.querySelectorAll(".smartSpot")).toHaveLength(3);
+    });
+
     it("Should apply verticalAlign classes correctly", () => {
         const { rerender } = render(
             <StatusTracker
@@ -156,7 +171,7 @@ describe("StatusTracker", () => {
                 Content
             </StatusTracker>,
         );
-        // Контент — последний ребёнок обёртки: перед ним идут два декоративных слоя.
+        // Контент — последний ребёнок обёртки, после декоративного фона.
         const content = getStatusTracker().lastElementChild;
         expect(content).not.toHaveClass("verticalAlignMiddle");
         expect(content).not.toHaveClass("verticalAlignBottom");

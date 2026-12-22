@@ -10,6 +10,7 @@ import {
 } from "@sberbusiness/triplex-next";
 import { WaitStsIcon84 } from "@sberbusiness/icons-next";
 import { action } from "storybook/actions";
+import "../StatusTracker.less";
 
 /** Аргументы стори Playground. */
 export interface IPlaygroundArgs {
@@ -21,7 +22,7 @@ export interface IPlaygroundArgs {
 
 export const Playground = ({ type, verticalAlign }: IPlaygroundArgs) => (
     // Контейнер выше карточки — чтобы был виден эффект verticalAlign.
-    <div style={{ maxWidth: 372, height: 744, padding: 24, background: "#E9EDF1" }}>
+    <div className="status-tracker-example" style={{ maxWidth: 372, height: 744 }}>
         <StatusTracker type={type} verticalAlign={verticalAlign}>
             <StatusTracker.Media>
                 <WaitStsIcon84 />

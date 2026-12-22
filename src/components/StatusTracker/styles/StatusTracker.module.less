@@ -9,7 +9,6 @@
     border: 1px solid;
     border-color: var(--triplex-next-StatusTracker-Border_Color);
     width: 100%;
-    background: var(--triplex-next-StatusTracker-Background);
     overflow: hidden;
     height: 100%;
 
@@ -73,69 +72,6 @@
                     margin-bottom: 0;
                 }
             }
-        }
-    }
-
-    .statusTrackerColor {
-        position: absolute;
-        width: 75%;
-        height: 209px;
-        left: -30px;
-        right: 92px;
-        top: -10px;
-        bottom: 89px;
-        border-radius: 50%;
-
-        &.draft {
-            background: var(--triplex-next-StatusTracker-Draft_Color);
-        }
-
-        &.waiting {
-            background: var(--triplex-next-StatusTracker-Waiting_Color);
-        }
-
-        &.warning {
-            background: var(--triplex-next-StatusTracker-Warning_Background);
-        }
-
-        &.rejected {
-            background: var(--triplex-next-StatusTracker-Rejected_Color);
-        }
-
-        &.approved {
-            background: var(--triplex-next-StatusTracker-Approved_Color);
-        }
-    }
-
-    .statusTrackerBackground {
-        position: absolute;
-        width: 88%;
-        height: 287px;
-        left: 15px;
-        right: 0;
-        top: -80px;
-        bottom: 0;
-        filter: blur(50px);
-        border-radius: 50%;
-
-        &.draft {   
-            background: var(--triplex-next-StatusTracker-Draft_Background);
-        }
-
-        &.waiting {
-            background: var(--triplex-next-StatusTracker-Waiting_Background);
-        }
-
-        &.warning {
-            background: var(--triplex-next-StatusTracker-Warning_Background);
-        }
-
-        &.rejected {
-            background: var(--triplex-next-StatusTracker-Rejected_Background);
-        }
-
-        &.approved {
-            background: var(--triplex-next-StatusTracker-Approved_Background);
         }
     }
 }

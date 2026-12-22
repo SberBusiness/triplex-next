@@ -9,9 +9,10 @@ import {
     EButtonTheme,
 } from "@sberbusiness/triplex-next";
 import { WarningStsIcon84 } from "@sberbusiness/icons-next";
+import "../StatusTracker.less";
 
 export const Example = () => (
-    <div style={{ maxWidth: 372, padding: 24, background: "#E9EDF1" }}>
+    <div className="status-tracker-example" style={{ maxWidth: 372 }}>
         <StatusTracker type={EStatusTrackerType.WARNING} verticalAlign={EStatusTrackerVerticalAlign.TOP}>
             <StatusTracker.Media>
                 <WarningStsIcon84 />

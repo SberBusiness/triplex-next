@@ -91,7 +91,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         color: {
             control: "select",
             options: Object.keys(PLAYGROUND_COLORS),
-            description: "Цвет заливки фигуры. По умолчанию используется токен SmartSpot.Background.",
+            description: "Цвет или градиент заливки фигуры.",
             table: { category: "Settings" },
         },
         duration: {

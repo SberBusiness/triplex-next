@@ -14,8 +14,10 @@ export interface ISmartSpotProps extends Omit<React.HTMLAttributes<HTMLDivElemen
     animation?: ESmartSpotAnimation;
     /** Размытие фигуры, px. */
     blur?: number;
-    /** Дистанция движения фигуры (радиус эллипса по горизонтали), px. Влияет только на Drift. */
-    distance?: number;
+    /** Отклонение масштаба от базового значения для анимации Breathing, доли единицы. */
+    breathingAmplitude?: number;
+    /** Дистанция движения фигуры (радиус эллипса по горизонтали) для анимации Drift, px. */
+    driftDistance?: number;
     /** Длительность одного цикла анимации, мс. Смена значения не перезапускает анимацию. */
     duration?: number;
     /** Форма пятна. */
@@ -33,7 +35,8 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
         {
             animation = ESmartSpotAnimation.DRIFT,
             blur = DEFAULT_BLUR,
-            distance,
+            breathingAmplitude,
+            driftDistance,
             duration,
             shape = ESmartSpotShape.CIRCLE,
             className,
@@ -44,7 +47,8 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
     ) => {
         // Элемент-родитель, отвечающий за смещение и масштаб пятна в соответствии с кадрами анимации
         const moveRef = useRef<HTMLDivElement>(null);
-        const distanceRef = useLatestRef(distance);
+        const breathingAmplitudeRef = useLatestRef(breathingAmplitude);
+        const driftDistanceRef = useLatestRef(driftDistance);
         const durationRef = useLatestRef(duration);
 
         const classNames = clsx(styles.smartSpot, styles[shape], className);
@@ -59,7 +63,8 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
             const applyFrame = (t: number) => {
                 // Кадр анимации в момент времени t, мс: сдвиг по осям и масштаб фигуры
                 const frame = getSmartSpotFrame(animation, t, {
-                    distance: distanceRef.current,
+                    breathingAmplitude: breathingAmplitudeRef.current,
+                    driftDistance: driftDistanceRef.current,
                     duration: durationRef.current,
                 });
 
@@ -93,7 +98,7 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
             });
 
             return () => cancelAnimationFrame(rafId);
-        }, [animation, distanceRef, durationRef]);
+        }, [animation, breathingAmplitudeRef, driftDistanceRef, durationRef]);
 
         const spotStyle: ISmartSpotStyle = {
             "--triplex-next-runtime-SmartSpot-Blur": `${blur}px`,

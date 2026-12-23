@@ -134,6 +134,24 @@ describe("SmartSpot", () => {
             expect(getMoveVariable(container, "Move_Y")).toBe(0);
         });
 
+        it("updates the breathing amplitude on the next frame without restarting rAF", () => {
+            const { frame, cancelSpy } = mockAnimationFrames();
+            const animation = ESmartSpotAnimation.BREATHING;
+            const { container, rerender } = render(<SmartSpot animation={animation} breathingAmplitude={0.06} />);
+
+            expect(getMoveVariable(container, "Spot_Scale")).toBeCloseTo(0.94);
+            expect(getRoot(container)).not.toHaveAttribute("breathingamplitude");
+
+            frame(3000);
+            expect(getMoveVariable(container, "Spot_Scale")).toBeCloseTo(1.06);
+
+            rerender(<SmartSpot animation={animation} breathingAmplitude={0.04} />);
+            expect(cancelSpy).not.toHaveBeenCalled();
+
+            frame(3000);
+            expect(getMoveVariable(container, "Spot_Scale")).toBeCloseTo(1.04);
+        });
+
         it("ignores a first frame timestamp earlier than the start time", () => {
             const { frame } = mockAnimationFrames();
             vi.spyOn(performance, "now").mockReturnValue(1000);
@@ -161,15 +179,16 @@ describe("SmartSpot", () => {
             expect(getMoveVariable(container, "Move_Y")).toBeCloseTo(-25);
         });
 
-        it("applies a new distance on the next frame without restarting rAF", () => {
+        it("applies a new drift distance on the next frame without restarting rAF", () => {
             const { frame, requestSpy, cancelSpy } = mockAnimationFrames();
             const { container, rerender } = render(<SmartSpot />);
 
             frame(1500);
             const requestCount = requestSpy.mock.calls.length;
 
-            rerender(<SmartSpot distance={100} />);
+            rerender(<SmartSpot driftDistance={100} />);
             expect(cancelSpy).not.toHaveBeenCalled();
+            expect(getRoot(container)).not.toHaveAttribute("driftdistance");
 
             frame(1500);
             expect(getMoveVariable(container, "Move_X")).toBeCloseTo(100);

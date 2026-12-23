@@ -12,15 +12,17 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 
 <Heading>Изменения</Heading>
 
+**SmartSpot**
+
+- Свойство `color` принимает CSS-градиенты.
+- Свойство `distance` переименовано в `driftDistance`.
+- Добавлено свойство `breathingAmplitude` для определения отклонения размера от начального при использовании анимации `BREATHING`.
+
 **StatusTracker**
 
 - Сохранены настройки темы `StatusTracker.Background`, `Draft_Color`, `Waiting_Color`, `Rejected_Color` и `Approved_Color`. Пятна учитывают переопределения компонентных токенов и общей палитры через `ThemeProvider`.
 - Добавлен токен `StatusTracker.Warning_Color` для настройки цвета пятен `WARNING`.
 - При системной настройке уменьшения движения декоративные пятна остаются неподвижными.
-
-**SmartSpot**
-
-- Свойство `color` принимает CSS-градиенты.
 
 **ThemeProvider**
 

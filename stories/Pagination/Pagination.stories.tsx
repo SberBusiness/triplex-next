@@ -3,7 +3,7 @@ import { StoryObj } from "@storybook/react";
 import {
     Title,
     Description,
-    Primary,
+    Canvas,
     Controls,
     Stories,
     ArgTypes,
@@ -50,7 +50,7 @@ export default {
                     <Subheading>PaginationSelect</Subheading>
                     <ArgTypes of={PaginationSelect} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, ArgTypes, Heading, Primary, Controls, Stories } from "@storybook/addon-docs/blocks";
+import { Title, Description, ArgTypes, Heading, Canvas, Controls, Stories } from "@storybook/addon-docs/blocks";
 import { ThemeProvider, ETriplexNextTheme } from "@sberbusiness/triplex-next";
 import {
     PlaygroundArgs,
@@ -30,7 +30,7 @@ export default {
                     <Heading>Props</Heading>
                     <ArgTypes of={ThemeProvider} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

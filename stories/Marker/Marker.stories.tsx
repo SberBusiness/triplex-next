@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { ArgTypes, Controls, Description, Heading, Primary, Stories, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Controls, Description, Heading, Canvas, Stories, Title } from "@storybook/addon-docs/blocks";
 import { Marker, EMarkerStatus, EComponentSize } from "@sberbusiness/triplex-next";
 import {
     IPlaygroundArgs,
@@ -36,7 +36,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={Marker} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Primary, Controls, Stories, Heading, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, Heading, ArgTypes } from "@storybook/addon-docs/blocks";
 import { Ellipsis } from "@sberbusiness/triplex-next";
 import { PlaygroundExample, DefaultExample, DefaultExampleSource } from "./examples/index";
 
@@ -22,7 +22,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={Ellipsis} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

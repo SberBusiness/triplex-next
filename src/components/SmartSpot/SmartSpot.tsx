@@ -9,7 +9,7 @@ import styles from "./styles/SmartSpot.module.less";
 /** Свойства компонента SmartSpot. */
 export interface ISmartSpotProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color" | "style"> {
     /** Цвет или градиент заливки фигуры. */
-    color?: React.CSSProperties["background"];
+    color?: string;
     /** Пресет анимации. */
     animation?: ESmartSpotAnimation;
     /** Размытие фигуры, px. */
@@ -24,7 +24,7 @@ export interface ISmartSpotProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 
 interface ISmartSpotStyle extends React.CSSProperties {
     "--triplex-next-runtime-SmartSpot-Blur": string;
-    "--triplex-next-runtime-SmartSpot-Color"?: ISmartSpotProps["color"];
+    "--triplex-next-runtime-SmartSpot-Color"?: string;
 }
 
 /** Отдельная декоративная фигура с настраиваемым цветом, размытием и анимацией. */
@@ -42,7 +42,7 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
         },
         ref,
     ) => {
-        // Элемент, обновляющий смещения и масштаба фигуры по кадрам анимации
+        // Элемент-родитель, отвечающий за смещение и масштаб пятна в соответствии с кадрами анимации
         const moveRef = useRef<HTMLDivElement>(null);
         const distanceRef = useLatestRef(distance);
         const durationRef = useLatestRef(duration);
@@ -95,13 +95,13 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
             return () => cancelAnimationFrame(rafId);
         }, [animation, distanceRef, durationRef]);
 
-        const rootStyle: ISmartSpotStyle = {
+        const spotStyle: ISmartSpotStyle = {
             "--triplex-next-runtime-SmartSpot-Blur": `${blur}px`,
             "--triplex-next-runtime-SmartSpot-Color": color,
         };
 
         return (
-            <div className={classNames} {...rest} style={rootStyle} ref={ref} aria-hidden="true">
+            <div className={classNames} {...rest} style={spotStyle} ref={ref} aria-hidden="true">
                 <div className={styles.move} ref={moveRef}>
                     <span className={styles.spot} />
                 </div>

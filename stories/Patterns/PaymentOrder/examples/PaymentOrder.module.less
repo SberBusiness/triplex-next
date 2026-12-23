@@ -1,0 +1,347 @@
+.paymentStack,
+.paymentCard,
+.paymentFacts,
+.paymentPanel {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+.paymentCard,
+.paymentButtons,
+.paymentPanel {
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--payment-surface);
+}
+.paymentStack :is(p, h3, dl, dd),
+.paymentPanel p {
+    margin: 0;
+}
+.paymentColumns {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+.paymentFact {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.paymentFact dt,
+.paymentPanel p,
+.paymentPanel small,
+.paymentCard > p {
+    color: var(--payment-secondary);
+}
+.paymentFact dt {
+    font-size: 14px;
+}
+.paymentPanel {
+    text-align: center;
+    align-content: center;
+    min-height: 272px;
+    background: radial-gradient(ellipse at top, var(--payment-status), transparent 85%), var(--payment-surface-muted);
+    border: 1px solid var(--payment-surface);
+}
+.paymentPanel img {
+    margin: auto;
+    border-radius: 10px;
+}
+.paymentSignatures {
+    text-align: left;
+    margin: 0;
+    padding-left: 20px;
+}
+.paymentNotice {
+    position: fixed;
+    top: 32px;
+    right: 24px;
+    width: min(376px, calc(100% - 32px));
+    z-index: 5;
+    text-align: left;
+}
+.paymentButtons {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+@media (max-width: 720px) {
+    .paymentCard,
+    .paymentButtons,
+    .paymentPanel {
+        padding: 16px;
+        border-radius: 16px;
+    }
+    .paymentNotice {
+        top: 12px;
+        right: 16px;
+    }
+}
+.paymentPanelActions,
+.paymentMobileCode,
+.paymentMobileBar {
+    display: grid;
+    gap: 8px;
+}
+.paymentPanelActions:empty {
+    display: none;
+}
+.paymentStatusIcon {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 24px;
+    background: var(--payment-surface);
+}
+.paymentPanel[data-state="executed"],
+.paymentPanel[data-state="mobile-executed"],
+.paymentPanel[data-state="mobile-documents"] {
+    background: radial-gradient(ellipse at top, var(--payment-success), transparent 90%), var(--payment-surface-muted);
+}
+.paymentPanel[data-state="invalid-document"] {
+    background: radial-gradient(ellipse at top, var(--payment-warning), transparent 90%), var(--payment-surface-muted);
+}
+.paymentMobileBar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    box-sizing: border-box;
+    background: var(--payment-surface);
+    border-radius: 20px 20px 0 0;
+    z-index: 2;
+}
+.paymentMobileCode {
+    padding: 24px;
+    text-align: center;
+}
+.paymentError {
+    color: var(--payment-error);
+}
+
+.paymentPanel p {
+    font-size: 14px;
+}
+.paymentNotice {
+    top: 64px;
+}
+.paymentCard.paymentUnavailable {
+    min-height: 60vh;
+    align-content: start;
+    padding-top: 72px;
+}
+@media (max-width: 767px) {
+    .paymentLayout.paymentLayout {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 12px;
+    }
+    .paymentNotice {
+        top: 12px;
+    }
+}
+.paymentPair,
+.paymentExtra,
+.paymentAmounts {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    min-width: 0;
+}
+.paymentPair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.paymentExtra {
+    grid-template-columns: 2fr 1fr 1fr;
+    margin-bottom: 16px;
+}
+.paymentAmounts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.paymentManual {
+    max-width: 32%;
+}
+.paymentPayerDetails {
+    display: grid;
+    gap: 16px;
+}
+.paymentPartyOption,
+.paymentAccountOption,
+.paymentHeading,
+.paymentExports {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.paymentPartyOption svg {
+    flex-shrink: 0;
+}
+.paymentAccountOption,
+.paymentHeading {
+    justify-content: space-between;
+}
+.paymentHeading {
+    flex-wrap: wrap;
+}
+.paymentExports {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.paymentSidecards {
+    position: absolute;
+    left: calc(100% + 24px);
+    width: 192px;
+    display: grid;
+    gap: 12px;
+}
+.paymentTableScroll {
+    overflow: auto;
+}
+.paymentTable {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+.paymentTable th,
+.paymentTable td {
+    padding: 10px 8px;
+}
+.paymentTable th {
+    background: var(--payment-surface-muted);
+}
+.paymentUnavailable > div {
+    max-width: 360px;
+    justify-self: center;
+}
+.paymentPanel > svg,
+.paymentPanel > [role="progressbar"] {
+    justify-self: center;
+}
+@media (max-width: 1279px) {
+    .paymentSidecards {
+        position: static;
+        width: auto;
+        grid-template-columns: 1fr 1fr;
+        order: 2;
+        margin-top: 12px;
+    }
+    :has(> .paymentSidecards) {
+        display: flex;
+        flex-direction: column;
+    }
+}
+@media (max-width: 599px) {
+    .paymentPair,
+    .paymentExtra,
+    .paymentAmounts,
+    .paymentSidecards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .paymentManual {
+        max-width: none;
+    }
+    .paymentHeading {
+        gap: 8px;
+    }
+}
+@media print {
+    .paymentExports,
+    .paymentSidecards,
+    .paymentHeading button {
+        display: none;
+    }
+}
+.paymentResultSheet {
+    min-height: 48vh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    text-align: center;
+}
+.paymentPanel[data-state="awaiting-payment"],
+.paymentPanel[data-state="mobile-awaiting"] {
+    background: radial-gradient(ellipse at top, var(--payment-warning), transparent 95%), var(--payment-surface-muted);
+}
+.paymentPanel[data-state="mobile-rejected"] {
+    background: linear-gradient(150deg, var(--payment-warning), var(--payment-error));
+}
+.paymentHeading [tabindex="-1"]:focus {
+    outline: none;
+}
+.paymentLoader {
+    display: grid;
+    place-items: center;
+}
+.paymentNativeForm {
+    display: grid;
+    gap: 8px;
+}
+.paymentNativeTitle {
+    text-align: left;
+}
+.paymentPanel[data-state^="mobile-"] {
+    padding-top: 40px;
+    gap: 16px;
+    background: linear-gradient(145deg, var(--payment-status), var(--payment-surface-muted));
+    border-radius: 0 0 20px 20px;
+}
+.paymentPanel[data-state="mobile-executed"],
+.paymentPanel[data-state="mobile-documents"] {
+    background: linear-gradient(145deg, var(--payment-success), var(--payment-link));
+}
+.paymentPanel[data-state="mobile-awaiting"] {
+    background: linear-gradient(145deg, var(--payment-warning), var(--payment-surface));
+}
+.paymentPanel[data-state="mobile-rejected"] {
+    background: linear-gradient(145deg, var(--payment-warning), var(--payment-error));
+}
+.paymentPanel[data-state^="mobile-"] .paymentPanelActions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.paymentNativeForm:has(.paymentMobileBar),
+.paymentLayout:has(.paymentMobileBar),
+.paymentLayout:has(+ .paymentMobileBar) {
+    padding-bottom: 112px;
+}
+.paymentResultSheet {
+    min-height: 62vh;
+}
+.paymentAlert {
+    text-align: left;
+}
+@media print {
+    [data-lightbox-component="controls"],
+    .paymentLayout .paymentPanel,
+    .paymentExports,
+    .paymentLayout .paymentStack:has(> .paymentPanel) {
+        display: none;
+    }
+    [role="dialog"]:has(.paymentLayout) {
+        position: static;
+        overflow: visible;
+    }
+}
+
+.paymentWebForm {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+.paymentWebForm > footer {
+    margin-top: 16px;
+}
+.paymentWebForm[data-state="draft-form"],
+.paymentWebForm[data-state="draft-validation"] {
+    min-height: calc(100vh - 242px);
+    grid-template-rows: auto 1fr auto;
+}
+@media (min-width: 768px) {
+    .paymentWebForm:not([data-state="expanded-form"]) > :nth-child(2) > .paymentStack {
+        gap: 8px;
+    }
+}

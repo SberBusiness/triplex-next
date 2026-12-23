@@ -1,0 +1,44 @@
+src/utils/accountUtils.ts
+  s_4e3231e16a82c4::t_11d9f6088a67be 1-33
+src/utils/__tests__/accountUtils.test.ts
+  s_4e3231e16a82c4::t_37db0b609d295d 1-66
+src/utils/__tests__/phoneUtils.test.ts
+  s_4e3231e16a82c4::t_5d6e647cd51c14 1-74
+src/utils/date/models.ts
+  s_4e3231e16a82c4::t_c5002a21215b14 1-11
+src/utils/date/enums.ts
+  s_4e3231e16a82c4::t_da56a285705454 1-21
+src/utils/phoneUtils.ts
+  s_4e3231e16a82c4::t_ac90d0da527903 1-29,31-41,44-82
+  s_4e3231e16a82c4::t_81eda66a952d02 30
+  s_4e3231e16a82c4::t_fe99e16b8015dc 42-43
+src/utils/date/__tests__/momentUtils.test.ts
+  s_4e3231e16a82c4::t_d9120cbae78fa7 1-108
+src/utils/date/momentUtils.ts
+  s_4e3231e16a82c4::t_1211693ee648ee 1-246,248-559,566-583,585-635,637-638
+  s_4e3231e16a82c4::t_0334fb02959936 247
+  s_4e3231e16a82c4::t_909d078a95a117 584
+  s_4e3231e16a82c4::t_3a78a5875dc1d6 636
+  s_4e3231e16a82c4::t_65415c66fcfcab 560-565
+src/utils/index.ts
+  s_4e3231e16a82c4::t_939cdb396b5403 1,7,10-12,18
+stories/release-notes/v1/1.61.0.mdx
+  s_4e3231e16a82c4::t_685ce3239a4f88 12-16,18
+  s_4e3231e16a82c4::t_368e1c499b6ee4 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5-gigacode.4",
+  "base_commit_sha": "dd7aea31622023769c08172e58ff01b375876270",
+  "prompts": {},
+  "sessions": {
+    "s_4e3231e16a82c4": {
+      "agent_id": {
+        "tool": "gigacode_cli_agent",
+        "id": "073cc803-ad8f-4fa3-94a8-03304a11abf4",
+        "model": "Qwen3.8-Flash-Next"
+      },
+      "human_author": "Сторублева Виктория Владимировна <Polyakova.V.Vladi@sberbank.ru>"
+    }
+  }
+}

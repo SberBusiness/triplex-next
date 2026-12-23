@@ -167,7 +167,6 @@ StatusTracker.Approved_Background
   семантикой и фокусом.
 - Фон и пятна декоративны и скрыты от скринридера через `aria-hidden="true"`.
   Статус передавай текстом через `Body.Status` или `Header.Title`.
-- При `prefers-reduced-motion: reduce` пятна остаются в начальных позициях.
 - Иконка в `Media` — тоже декоративная. Если она несёт смысл, потребитель сам задаёт
   `aria-label` / `role="img"` на иконке.
 - Заголовки рендерятся как `h3` (`Header.Title`) и `h1` (`Header.Sum`) — порядок уровней

@@ -1,7 +1,6 @@
 import React from "react";
 import { StatusTracker, EStatusTrackerType, EMarkerStatus, EComponentSize } from "@sberbusiness/triplex-next";
 import { WaitStsIcon84, WarningStsIcon84, ErrorStsIcon84, SuccessStsIcon84 } from "@sberbusiness/icons-next";
-import "../StatusTracker.less";
 
 /** Иконка и подпись статуса для каждого типа статус-трекера. */
 const TYPE_TO_CONTENT_MAP: Record<EStatusTrackerType, { icon: React.ReactNode; status: EMarkerStatus; text: string }> =
@@ -40,7 +39,7 @@ export const Types = () => (
         {TYPES.map((type) => (
             <div key={type} style={{ width: 320 }}>
                 <div style={{ marginBottom: 8, fontSize: 16, fontWeight: 700 }}>{type.toUpperCase()}</div>
-                <div className="status-tracker-example">
+                <div className="status-tracker-example" style={{ padding: 24 }}>
                     <StatusTracker type={type}>
                         <StatusTracker.Media>{TYPE_TO_CONTENT_MAP[type].icon}</StatusTracker.Media>
                         <StatusTracker.Body>

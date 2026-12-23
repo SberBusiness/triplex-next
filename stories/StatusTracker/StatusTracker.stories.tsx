@@ -17,6 +17,7 @@ import {
     ExampleSource,
     VisualTests as VisualTestsRender,
 } from "./examples";
+import "./StatusTracker.less";
 
 const meta = {
     title: "Components/StatusTracker",

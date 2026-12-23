@@ -1,11 +1,10 @@
 import React from "react";
 import { StatusTracker, EStatusTrackerType } from "@sberbusiness/triplex-next";
 import { WaitStsIcon84 } from "@sberbusiness/icons-next";
-import "../StatusTracker.less";
 
 export const Default = () => (
     // StatusTracker занимает всю ширину и высоту родителя — задайте их на контейнере.
-    <div className="status-tracker-example" style={{ maxWidth: 372 }}>
+    <div className="status-tracker-example" style={{ maxWidth: 372, padding: 24 }}>
         <StatusTracker type={EStatusTrackerType.WAITING}>
             <StatusTracker.Media>
                 <WaitStsIcon84 />

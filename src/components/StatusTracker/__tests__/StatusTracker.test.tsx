@@ -22,8 +22,31 @@ import { EComponentSize } from "@sberbusiness/triplex-next/enums/EComponentSize"
 import { EAlertType } from "@sberbusiness/triplex-next/components/Alert/EAlertType";
 import { EButtonTheme } from "@sberbusiness/triplex-next/components/Button/enums";
 import { IButtonGeneralProps } from "@sberbusiness/triplex-next/components/Button/Button";
+import { DesignTokensCore } from "../../DesignTokens";
+import { ETriplexNextTheme, IThemeProviderProps, ThemeProvider, ThemeProviderContext } from "../../ThemeProvider";
 
 const getStatusTracker = () => screen.getByTestId("status-tracker");
+
+const renderThemedTrackers = (tokens: IThemeProviderProps["tokens"], theme?: ETriplexNextTheme) => {
+    const scopeRef = React.createRef<HTMLDivElement>();
+
+    return render(
+        <ThemeProvider scopeRef={scopeRef} theme={theme} tokens={tokens}>
+            <div ref={scopeRef}>
+                {Object.values(EStatusTrackerType).map((type) => (
+                    <StatusTracker key={type} type={type} data-testid={type} />
+                ))}
+            </div>
+        </ThemeProvider>,
+    );
+};
+
+const expectSpotColor = (type: EStatusTrackerType, color: string) => {
+    const colors = Array.from(screen.getByTestId(type).querySelectorAll<HTMLDivElement>(".smartSpot"), (spot) =>
+        spot.style.getPropertyValue("--triplex-next-runtime-SmartSpot-Color"),
+    );
+    expect(colors).toEqual([color, color, color]);
+};
 
 describe("StatusTracker", () => {
     it("Should render with default props", () => {
@@ -97,6 +120,75 @@ describe("StatusTracker", () => {
         const updatedBackground = getStatusTracker().querySelector(".statusTrackerBackground");
         expect(updatedBackground).toHaveClass("warning");
         expect(updatedBackground?.querySelectorAll(".smartSpot")).toHaveLength(3);
+    });
+
+    it.each([
+        { theme: ETriplexNextTheme.LIGHT, neutral: "gray", warning: "yellow", success: "blue", error: "red" },
+        { theme: ETriplexNextTheme.DARK, neutral: "silver", warning: "gold", success: "navy", error: "maroon" },
+    ])("Should use custom palette colors in the $theme theme", ({ theme, neutral, warning, success, error }) => {
+        renderThemedTrackers(
+            {
+                ColorSystem: { 70: { value: "gray" } },
+                ColorNeutralAlpha: { 60: { value: "silver" } },
+                ColorWarning: { 40: { value: "gold" }, 50: { value: "orange" }, 60: { value: "yellow" } },
+                ColorError: { 30: { value: "maroon" }, 70: { value: "red" } },
+                ColorSuccess: { 50: { value: "navy" }, 60: { value: "blue" } },
+            },
+            theme,
+        );
+
+        expectSpotColor(EStatusTrackerType.DRAFT, neutral);
+        expectSpotColor(EStatusTrackerType.WAITING, neutral);
+        expectSpotColor(EStatusTrackerType.WARNING, warning);
+        expectSpotColor(EStatusTrackerType.APPROVED, success);
+        expectSpotColor(
+            EStatusTrackerType.REJECTED,
+            `radial-gradient(orange, color-mix(in srgb, ${error} 80%, transparent))`,
+        );
+    });
+
+    it("Should prefer component color overrides over the palette", () => {
+        renderThemedTrackers({
+            StatusTracker: {
+                Background: { value: "white" },
+                Draft_Color: { value: "gray" },
+                Waiting_Color: { value: "silver" },
+                Warning_Color: { value: "gold" },
+                Rejected_Color: { value: "purple" },
+                Approved_Color: { value: "red" },
+            },
+            ColorSuccess: { 60: { value: "blue" } },
+            ColorWarning: { 60: { value: "yellow" } },
+            ColorError: { 70: { value: "pink" } },
+        });
+
+        expectSpotColor(EStatusTrackerType.DRAFT, "gray");
+        expectSpotColor(EStatusTrackerType.WAITING, "silver");
+        expectSpotColor(EStatusTrackerType.WARNING, "gold");
+        expectSpotColor(EStatusTrackerType.APPROVED, "red");
+        expectSpotColor(
+            EStatusTrackerType.REJECTED,
+            "radial-gradient(purple, color-mix(in srgb, pink 80%, transparent))",
+        );
+    });
+
+    it("Should use the theme fallback for a missing token in a directly provided context", () => {
+        const tokens = {
+            ...DesignTokensCore,
+            ColorWarning: { ...DesignTokensCore.ColorWarning, 40: { value: "gold" } },
+            SmartSpot: { Background: { value: "gray" } },
+            StatusTracker: { Approved_Color: { value: "red" } },
+        };
+
+        render(
+            <ThemeProviderContext.Provider value={{ theme: ETriplexNextTheme.DARK, scopeClassName: "", tokens }}>
+                <StatusTracker type={EStatusTrackerType.WARNING} data-testid={EStatusTrackerType.WARNING} />
+                <StatusTracker type={EStatusTrackerType.APPROVED} data-testid={EStatusTrackerType.APPROVED} />
+            </ThemeProviderContext.Provider>,
+        );
+
+        expectSpotColor(EStatusTrackerType.WARNING, "gold");
+        expectSpotColor(EStatusTrackerType.APPROVED, "red");
     });
 
     it("Should apply verticalAlign classes correctly", () => {

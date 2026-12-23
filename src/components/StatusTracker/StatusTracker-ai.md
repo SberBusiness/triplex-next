@@ -3,12 +3,18 @@ component: StatusTracker
 category: Feedback
 related: [MarkerStatus, AlertProcess, Amount, Button, SmartSpot]
 tokens:
+  - StatusTracker.Background
   - StatusTracker.Border_Color
   - StatusTracker.Draft_Background
   - StatusTracker.Waiting_Background
   - StatusTracker.Warning_Background
   - StatusTracker.Rejected_Background
   - StatusTracker.Approved_Background
+  - StatusTracker.Draft_Color
+  - StatusTracker.Waiting_Color
+  - StatusTracker.Warning_Color
+  - StatusTracker.Rejected_Color
+  - StatusTracker.Approved_Color
 stories: stories/StatusTracker/StatusTracker.stories.tsx
 version: "1.0"
 ---
@@ -97,23 +103,34 @@ version: "1.0"
 
 ## Дизайн-токены
 
-Токены фона и рамки переопределяются через `ThemeProvider` (prop `tokens`) — см. `ThemeProvider-ai.md` →
-«Как переопределять токены». Значения по умолчанию — `src/components/DesignTokens/components/StatusTracker.ts`.
+Фон, рамка и цвета пятен настраиваются через prop `tokens` в `ThemeProvider`. Значения по умолчанию заданы в
+`src/components/DesignTokens/components/StatusTracker.ts`.
 
 ```text
+StatusTracker.Background
 StatusTracker.Border_Color
 StatusTracker.Draft_Background
 StatusTracker.Waiting_Background
 StatusTracker.Warning_Background
 StatusTracker.Rejected_Background
 StatusTracker.Approved_Background
+StatusTracker.Draft_Color
+StatusTracker.Waiting_Color
+StatusTracker.Warning_Color
+StatusTracker.Rejected_Color
+StatusTracker.Approved_Color
 ```
 
-Фон карточки берёт цвет из токена `*_Background` выбранного типа. Непрозрачность слоя заливки составляет 30%.
-В светлой теме цвета фона зависят от типа, в тёмной по умолчанию все типы используют белый фон.
-Поверх заливки располагаются три размытых пятна.
-Цвета пятен в `StatusTrackerBackground.tsx` берутся напрямую из `DesignTokensCore` по типу и теме.
-У `REJECTED` пятна заполнены радиальным градиентом из палитр `ColorWarning` и `ColorError`.
+`StatusTracker.Background` задаёт общий фон карточки и по умолчанию прозрачен. Поверх него располагается
+заливка из токена `*_Background` выбранного типа с непрозрачностью 30%. В светлой теме её цвет зависит от
+статуса, в тёмной эта заливка по умолчанию прозрачна.
+
+Пятна `DRAFT`, `WAITING`, `WARNING` и `APPROVED` используют соответствующие токены `*_Color`.
+`Warning_Color` по умолчанию ссылается на `ColorWarning.60` в светлой теме и `ColorWarning.40` в тёмной.
+Чтобы изменить цвет пятен `WARNING`, переопредели `tokens={{ StatusTracker: { Warning_Color: { value: "gold" } } }}`.
+
+У `REJECTED` токен `Rejected_Color` задаёт цвет центра градиента, а край берётся из `ColorError.70`
+в светлой теме и `ColorError.30` в тёмной. Все цвета разрешаются с учётом переопределений `ThemeProvider`.
 
 Токены `Draft_*` и `Waiting_*` по умолчанию ссылаются на одну и ту же палитру, поэтому
 `DRAFT` и `WAITING` выглядят одинаково. Токены при этом раздельные — потребитель может
@@ -126,7 +143,7 @@ StatusTracker.Approved_Background
 - `forwardRef<HTMLDivElement>` на `StatusTracker` — не убирать. Ref указывает на корневой
   `statusTrackerWrapper`, а не на внутренний контейнер контента.
 - `statusTrackerWrapper` обрезает фон по скруглению. Внутренний компонент `StatusTrackerBackground` рисует пятна. Контент расположен поверх фона.
-- Класс типа (`draft` / `waiting` / …) выбирает токен фона. Мапа в `StatusTrackerBackground.tsx` задаёт цвет или градиент пятен через `SmartSpot.color`.
+- Класс типа (`draft` / `waiting` / …) выбирает токен заливки. `StatusTrackerBackground` разрешает цвет или градиент по текущей теме и передаёт его в `SmartSpot.color`.
 - `firstSpot`, `secondSpot` и `thirdSpot` задают начальные координаты через `top` и `left`. Ключевые кадры с `translate` двигают каждое пятно.
 - `key={type}` на `StatusTrackerBackground` перезапускает анимацию при смене типа.
 - Значения `EStatusTrackerType` (`"draft"` / `"waiting"` / `"warning"` / `"rejected"` /
@@ -219,3 +236,4 @@ Story ID участвуют в именах baseline-скриншотов (`stat
 | 2026-09-25 | Создан документ. AI-рефакторинг: JSDoc на всех публичных props, `forwardRef` у субкомпонентов `Media`, `Title`, `Description`, `Sum`, `Alert`, `Status`, `Button` и `displayName` у них же, кроме `Button` (у него он уже был), исправлен JSDoc `StatusTrackerTitle`. Unit-тесты расширены (`StatusTrackerStatusGroup`, проброс ref, `displayName`). Stories переведены на modern pattern с `examples/` и дополнены `Types`, `Example`, `VisualTests`. |
 | 2026-12-02 | В `StatusTracker.Header.Description` и `StatusTracker.Footer.Description` цвет текста изменён с `EFontType.SECONDARY` на `EFontType.COMPLEMENTARY`. |
 | 2026-12-22 | Фон состоит из заливки и трёх анимированных пятен SmartSpot. Непрозрачность слоя заливки — 30%. Цвет заливки выбирается через токены `*_Background`, цвета пятен берутся из общей палитры. Движение пятен задают ключевые кадры с `translate`. |
+| 2026-12-23 | Сохранены токены `Background`, `Draft_Color`, `Waiting_Color`, `Rejected_Color` и `Approved_Color`. Фон и пятна учитывают переопределения темы, включая оба цвета градиента `REJECTED`. Добавлен токен `Warning_Color` для настройки цвета пятен `WARNING`. |

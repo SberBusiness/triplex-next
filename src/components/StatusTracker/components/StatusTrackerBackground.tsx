@@ -1,9 +1,14 @@
 import React from "react";
 import clsx from "clsx";
-import { DesignTokensCore } from "../../DesignTokens";
+import {
+    StatusTracker_Tokens,
+    TDesignTokensComponentsStatusTrackerKeys,
+} from "../../DesignTokens/components/StatusTracker";
+import { DesignTokenUtils } from "../../DesignTokens/DesignTokenUtils";
+import { GetTokensValueByTheme } from "../../DesignTokens/GetTokensValueByTheme";
+import { TDesignTokens } from "../../DesignTokens/types/DesignTokensTypes";
 import { ESmartSpotAnimation, SmartSpot } from "../../SmartSpot";
-import { ETriplexNextTheme } from "../../ThemeProvider/ETriplexNextTheme";
-import { useToken } from "../../ThemeProvider/useToken";
+import { ETriplexNextTheme, useToken } from "../../ThemeProvider";
 import { EStatusTrackerType } from "../enums";
 import styles from "../styles/StatusTrackerBackground.module.less";
 
@@ -19,41 +24,40 @@ const TYPE_TO_CLASS_NAME_MAP: Record<EStatusTrackerType, string> = {
     [EStatusTrackerType.APPROVED]: styles.approved,
 };
 
-const getRejectedSpotGradient = () => {
-    const centerColor = DesignTokensCore.ColorWarning[50].value;
-    const lightEdgeColor = DesignTokensCore.ColorError[70].value;
-    const darkEdgeColor = DesignTokensCore.ColorError[30].value;
+const getSpotColor = (type: EStatusTrackerType, theme: ETriplexNextTheme, tokens: TDesignTokens): string => {
+    const { ColorError } = tokens;
+    const statusTokens = "StatusTracker" in tokens ? tokens.StatusTracker : undefined;
+    const isDark = theme === ETriplexNextTheme.DARK;
 
-    return {
-        [ETriplexNextTheme.LIGHT]: `radial-gradient(${centerColor}, color-mix(in srgb, ${lightEdgeColor} 80%, transparent))`,
-        [ETriplexNextTheme.DARK]: `radial-gradient(${centerColor}, color-mix(in srgb, ${darkEdgeColor} 80%, transparent))`,
+    const getStatusColor = (key: TDesignTokensComponentsStatusTrackerKeys): string => {
+        const token = statusTokens?.[key] ?? GetTokensValueByTheme(theme, StatusTracker_Tokens)[key];
+
+        return DesignTokenUtils.getTokenValue(token, tokens);
     };
-};
 
-const TYPE_TO_SPOT_COLOR_MAP: Record<EStatusTrackerType, Record<ETriplexNextTheme, string | undefined>> = {
-    [EStatusTrackerType.DRAFT]: {
-        [ETriplexNextTheme.LIGHT]: DesignTokensCore.ColorSystem[70].value,
-        [ETriplexNextTheme.DARK]: DesignTokensCore.ColorNeutralAlpha[60].value,
-    },
-    [EStatusTrackerType.WAITING]: {
-        [ETriplexNextTheme.LIGHT]: DesignTokensCore.ColorSystem[70].value,
-        [ETriplexNextTheme.DARK]: DesignTokensCore.ColorNeutralAlpha[60].value,
-    },
-    [EStatusTrackerType.WARNING]: {
-        [ETriplexNextTheme.LIGHT]: DesignTokensCore.ColorWarning[60].value,
-        [ETriplexNextTheme.DARK]: DesignTokensCore.ColorWarning[40].value,
-    },
-    [EStatusTrackerType.REJECTED]: getRejectedSpotGradient(),
-    [EStatusTrackerType.APPROVED]: {
-        [ETriplexNextTheme.LIGHT]: DesignTokensCore.ColorSuccess[60].value,
-        [ETriplexNextTheme.DARK]: DesignTokensCore.ColorSuccess[50].value,
-    },
+    switch (type) {
+        case EStatusTrackerType.DRAFT:
+            return getStatusColor("Draft_Color");
+        case EStatusTrackerType.WAITING:
+            return getStatusColor("Waiting_Color");
+        case EStatusTrackerType.WARNING:
+            return getStatusColor("Warning_Color");
+        case EStatusTrackerType.APPROVED:
+            return getStatusColor("Approved_Color");
+        case EStatusTrackerType.REJECTED: {
+            const centerColor = getStatusColor("Rejected_Color");
+            const edgeColor = DesignTokenUtils.getTokenValue(ColorError[isDark ? 30 : 70], tokens);
+
+            return `radial-gradient(${centerColor}, color-mix(in srgb, ${edgeColor} 80%, transparent))`;
+        }
+    }
 };
 
 /** Декоративный фон карточки с тремя анимированными пятнами. */
 export const StatusTrackerBackground = React.forwardRef<HTMLDivElement, IStatusTrackerBackgroundProps>(
     ({ type }, ref) => {
-        const { theme } = useToken();
+        const { theme, tokens } = useToken();
+        const spotColor = getSpotColor(type, theme, tokens);
 
         return (
             <div
@@ -66,7 +70,7 @@ export const StatusTrackerBackground = React.forwardRef<HTMLDivElement, IStatusT
                         className={styles.spot}
                         animation={ESmartSpotAnimation.NONE}
                         blur={60}
-                        color={TYPE_TO_SPOT_COLOR_MAP[type][theme]}
+                        color={spotColor}
                     />
                 </div>
                 <div className={clsx(styles.spotContainer, styles.secondSpot)}>
@@ -74,7 +78,7 @@ export const StatusTrackerBackground = React.forwardRef<HTMLDivElement, IStatusT
                         className={styles.spot}
                         animation={ESmartSpotAnimation.NONE}
                         blur={60}
-                        color={TYPE_TO_SPOT_COLOR_MAP[type][theme]}
+                        color={spotColor}
                     />
                 </div>
                 <div className={clsx(styles.spotContainer, styles.thirdSpot)}>
@@ -82,7 +86,7 @@ export const StatusTrackerBackground = React.forwardRef<HTMLDivElement, IStatusT
                         className={styles.spot}
                         animation={ESmartSpotAnimation.NONE}
                         blur={60}
-                        color={TYPE_TO_SPOT_COLOR_MAP[type][theme]}
+                        color={spotColor}
                     />
                 </div>
             </div>

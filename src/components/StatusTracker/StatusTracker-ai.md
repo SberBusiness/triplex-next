@@ -184,6 +184,7 @@ StatusTracker.Approved_Color
   семантикой и фокусом.
 - Фон и пятна декоративны и скрыты от скринридера через `aria-hidden="true"`.
   Статус передавай текстом через `Body.Status` или `Header.Title`.
+- При `prefers-reduced-motion: reduce` пятна остаются в начальных позициях.
 - Иконка в `Media` — тоже декоративная. Если она несёт смысл, потребитель сам задаёт
   `aria-label` / `role="img"` на иконке.
 - Заголовки рендерятся как `h3` (`Header.Title`) и `h1` (`Header.Sum`) — порядок уровней
@@ -237,3 +238,4 @@ Story ID участвуют в именах baseline-скриншотов (`stat
 | 2026-12-02 | В `StatusTracker.Header.Description` и `StatusTracker.Footer.Description` цвет текста изменён с `EFontType.SECONDARY` на `EFontType.COMPLEMENTARY`. |
 | 2026-12-22 | Фон состоит из заливки и трёх анимированных пятен SmartSpot. Непрозрачность слоя заливки — 30%. Цвет заливки выбирается через токены `*_Background`, цвета пятен берутся из общей палитры. Движение пятен задают ключевые кадры с `translate`. |
 | 2026-12-23 | Сохранены токены `Background`, `Draft_Color`, `Waiting_Color`, `Rejected_Color` и `Approved_Color`. Фон и пятна учитывают переопределения темы, включая оба цвета градиента `REJECTED`. Добавлен токен `Warning_Color` для настройки цвета пятен `WARNING`. |
+| 2026-12-23 | Пятна остаются неподвижными при `prefers-reduced-motion: reduce`. |

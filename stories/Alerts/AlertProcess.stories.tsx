@@ -4,7 +4,7 @@ import { action } from "storybook/actions";
 import {
     Title,
     Description,
-    Primary,
+    Canvas,
     Controls,
     Stories,
     ArgTypes,
@@ -61,7 +61,7 @@ const meta = {
                     <Subheading>AlertProcess.Spoiler</Subheading>
                     <ArgTypes of={AlertProcess.Spoiler} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

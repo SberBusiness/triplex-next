@@ -6,7 +6,7 @@ import {
     Controls,
     Description,
     Heading,
-    Primary,
+    Canvas,
     Stories,
     Title as SBTitle,
 } from "@storybook/addon-docs/blocks";
@@ -69,7 +69,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={ModalWindow} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

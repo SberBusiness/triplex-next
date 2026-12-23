@@ -1,5 +1,5 @@
 import React from "react";
-import { Title, Description, ArgTypes, Heading, Primary, Controls, Stories } from "@storybook/addon-docs/blocks";
+import { Title, Description, ArgTypes, Heading, Canvas, Controls, Stories } from "@storybook/addon-docs/blocks";
 import { Meta, StoryObj } from "@storybook/react";
 import { ChipMonthYearPicker, EChipType, EComponentSize } from "@sberbusiness/triplex-next";
 import {
@@ -28,7 +28,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={ChipMonthYearPicker} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

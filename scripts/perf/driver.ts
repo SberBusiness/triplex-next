@@ -8,7 +8,7 @@ async function metrics(cdp: CDPSession) {
     return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
 }
 
-export async function cycle(page: Page, cdp: CDPSession, mode: TMode, family: TFamily, mobile: boolean) {
+export async function cycle(page: Page, cdp: CDPSession, mode: TMode, family: TFamily, mobile: boolean, size: number) {
     const samples: Record<string, ISample> = {};
     async function step(name: string, action: () => Promise<unknown>) {
         const before = await metrics(cdp);
@@ -45,6 +45,10 @@ export async function cycle(page: Page, cdp: CDPSession, mode: TMode, family: TF
             assert.equal(await page.getByRole("group").count(), 1);
             break;
         }
+        case "MasterTable":
+            if (mode === "profiling") assert.ok(samples.mount.tableCellCalls, "Missing cell render counts");
+            await tableSteps(page, step, size, mode);
+            break;
         case "SuggestField": {
             const input = page.getByRole("combobox");
             await step("open", () => input.click());
@@ -107,6 +111,78 @@ export async function cycle(page: Page, cdp: CDPSession, mode: TMode, family: TF
     assert.equal(await page.locator("main > *, [role=option], #tip, .benchmark-theme").count(), 0);
     await page.evaluate(() => window.scrollTo(0, 0));
     return samples;
+}
+
+async function tableSteps(
+    page: Page,
+    step: (name: string, action: () => Promise<unknown>) => Promise<void>,
+    size: number,
+    mode: TMode,
+) {
+    const rows = page.locator("tbody tr");
+    const first = rows.first().locator("td");
+    const selected = page.locator("tbody tr.selected");
+    const settings = page.locator("a[aria-haspopup=listbox]");
+    const bodyClass = () => page.evaluate(() => document.body.className);
+    const unlocked = await bodyClass();
+    assert.equal(await rows.count(), size);
+    assert.equal(await first.nth(2).textContent(), "New");
+    await step("edit", () => page.locator("#edit").click());
+    assert.equal(await first.nth(2).textContent(), "Paid");
+    await step("select", () => first.first().click());
+    assert.equal(await selected.locator("td:first-child").textContent(), "1");
+    assert.match(await page.locator("#summary").innerText(), /Selected 1/);
+
+    // Same row objects and reversal in both steps. Only sort also changes columns.
+    await step("reverse", () => page.locator("#reverse").click());
+    assert.equal(await first.first().textContent(), String(size));
+    assert.equal(await rows.last().locator("td:first-child").textContent(), "1");
+    await step("sort", () => page.locator("th:first-child > span").click());
+    assert.equal(await first.first().textContent(), "1");
+    assert.equal(await rows.last().locator("td:first-child").textContent(), String(size));
+    assert.equal(await selected.locator("td:nth-child(3)").textContent(), "Paid");
+
+    await step("selectAll", () => page.locator("#summary a").click());
+    assert.equal(await selected.count(), size);
+    assert.ok((await page.locator("#summary").innerText()).includes("Selected " + size));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await step("scroll", () => page.evaluate(() => window.scrollTo(0, 100)));
+    assert.equal(await page.evaluate(() => window.scrollY), 100);
+    await page.locator("#next").focus();
+    await step("page", () => page.keyboard.press("Enter"));
+    assert.equal(await page.locator("#next:focus").count(), 1);
+    assert.equal(await first.first().textContent(), String(size + 1));
+    assert.equal(await rows.count(), size);
+    assert.equal(await selected.count(), 0);
+    assert.ok(await page.locator("#summary").getByText("Selected 0", { exact: true }).isVisible());
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await settings.focus();
+    assert.equal(await settings.getAttribute("aria-expanded"), "false");
+    if (mode === "production") await step("idleClosed", () => page.waitForTimeout(250));
+    await step("open", () => page.keyboard.press("Enter"));
+    assert.equal(await settings.getAttribute("aria-expanded"), "true");
+    assert.notEqual(await bodyClass(), unlocked);
+    assert.equal(await page.locator("#columns input:checked").count(), 4);
+    assert.ok(await page.locator("#columns li li").isVisible());
+    if (mode === "production") await step("idleOpen", () => page.waitForTimeout(250));
+    const status = page.getByRole("checkbox", { name: "Status" });
+    await status.focus();
+    await step("toggle", () => page.keyboard.press("Space"));
+    assert.equal(await status.isChecked(), false);
+    assert.equal(await status.evaluate((el) => document.activeElement === el), true);
+    assert.deepEqual(await page.locator("th").allTextContents(), ["No.", "Name", "Sum"]);
+    assert.equal(await page.locator("td").count(), 3 * size);
+    await step("hideAll", () => page.locator("#hide").click());
+    assert.equal(await page.locator("table").count(), 0);
+    assert.equal(await page.locator("#columns input:checked").count(), 0);
+    await step("close", () => page.keyboard.press("Escape"));
+    assert.equal(await settings.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.locator("#columns").count(), 0);
+    assert.equal(await bodyClass(), unlocked);
+    await step("restore", () => page.locator("#restore").click());
+    assert.equal(await page.locator("td").count(), 4 * size);
+    assert.equal(await first.first().textContent(), String(size + 1));
 }
 
 // Compare identical DOM with and without CSS animations on the hidden loader.

@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { MasterTable } from "../../MasterTable";
 import { MasterTableContext } from "../../MasterTableContext";
 import { TableBasic } from "../TableBasic";
@@ -18,6 +18,102 @@ const buildRows = (count = 3): ITableBasicRow[] =>
     }));
 
 describe("TableBasic", () => {
+    it("renders cells once when publishing columns and skips them on parent and loading updates", () => {
+        const renderCell = vi.fn((name: string) => name);
+        const columns = [{ fieldKey: "name", renderCell }];
+        const data = buildRows(2);
+        const table = (loading: boolean) => (
+            <MasterTable loading={loading}>
+                <TableBasic columns={columns} data={data} renderNoData={() => <div />} />
+            </MasterTable>
+        );
+        const { rerender } = render(table(false));
+        expect(renderCell).toHaveBeenCalledTimes(2);
+
+        renderCell.mockClear();
+        rerender(table(false));
+        rerender(table(true));
+        expect(screen.getByRole("status", { name: "loading" })).toBeInTheDocument();
+        rerender(table(false));
+        expect(screen.queryByRole("status")).toBeNull();
+        expect(renderCell).not.toHaveBeenCalled();
+    });
+
+    it("updates only the changed row and preserves keyed cells on reorder", () => {
+        const renderCell = vi.fn((name: string) => <button>{name}</button>);
+        const columns = [{ fieldKey: "name", renderCell }];
+        const data = buildRows(2);
+        const table = (rows: ITableBasicRow[]) => (
+            <MasterTable>
+                <TableBasic columns={columns} data={rows} renderNoData={() => <div />} />
+            </MasterTable>
+        );
+        const { rerender } = render(table(data));
+        const button = screen.getByRole("button", { name: "Элемент 2" });
+        button.focus();
+        renderCell.mockClear();
+        const updated = {
+            ...data[0],
+            rowData: { name: "Изменён" },
+            selected: true,
+            ariaAttributes: { label: "Платёж" },
+            dataAttributes: { "test-id": "payment" },
+        };
+        rerender(table([updated, data[1]]));
+        expect(renderCell).toHaveBeenCalledTimes(1);
+        expect(renderCell).toHaveBeenCalledWith("Изменён");
+        const row = screen.getByRole("row", { name: "Платёж" });
+        expect(row).toHaveClass("selected");
+        expect(row).toHaveAttribute("data-test-id", "payment");
+        expect(button).toHaveFocus();
+
+        renderCell.mockClear();
+        rerender(table([data[1], updated]));
+        expect(screen.getAllByRole("button")[0]).toBe(button);
+        expect(renderCell).not.toHaveBeenCalled();
+    });
+
+    it("picks up a new cell renderer, visibility and click handler with the same rows", () => {
+        const data = buildRows(1);
+        const previousClick = vi.fn();
+        const nextClick = vi.fn();
+        const renderCell = vi.fn((name: string) => name.toUpperCase());
+        const columns = buildColumns();
+        const ref = React.createRef<HTMLTableElement>();
+        const table = (fields: ITableBasicColumn[], onClickRow: (key: string) => void) => (
+            <MasterTable>
+                <TableBasic
+                    ref={ref}
+                    columns={fields}
+                    data={data}
+                    onClickRow={onClickRow}
+                    renderNoData={() => <div />}
+                    renderNoColumns={() => <span>Нет колонок</span>}
+                />
+            </MasterTable>
+        );
+        const { rerender } = render(table(columns, previousClick));
+        rerender(table(columns, nextClick));
+        screen.getByText("Элемент 1").click();
+        expect(nextClick).toHaveBeenCalledWith("1");
+        expect(previousClick).not.toHaveBeenCalled();
+
+        const visibleName = [
+            { ...columns[0], hidden: true },
+            { ...columns[1], renderCell },
+        ];
+        rerender(table(visibleName, nextClick));
+        expect(screen.getByRole("cell")).toHaveTextContent("ЭЛЕМЕНТ 1");
+        expect(renderCell).toHaveBeenCalledTimes(1);
+        const hidden = columns.map((column) => ({ ...column, hidden: true }));
+        rerender(table(hidden, nextClick));
+        expect(ref.current).toBeNull();
+        expect(screen.getByText("Нет колонок")).toBeInTheDocument();
+        rerender(table(columns, nextClick));
+        expect(ref.current).toBe(screen.getByRole("table"));
+        expect(screen.getAllByRole("cell")).toHaveLength(2);
+    });
+
     it("Should render table with header and body", () => {
         const columns = buildColumns();
         const data = buildRows(2);

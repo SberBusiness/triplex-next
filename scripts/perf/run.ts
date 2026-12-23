@@ -41,7 +41,7 @@ async function measure(mode: TMode) {
     const config = { root, configFile: false, logLevel: "error", build: { outDir } } as const;
     await build({
         ...config,
-        define: { "import.meta.env.VITE_PROFILE_TREE": JSON.stringify(String(mode === "profiling")) },
+        define: { "import.meta.env.VITE_PROFILING": JSON.stringify(String(mode === "profiling")) },
         resolve: {
             alias: [
                 { find: "@sberbusiness/triplex-next", replacement: resolve("dist") },
@@ -54,7 +54,8 @@ async function measure(mode: TMode) {
         const url = server.resolvedUrls?.local[0];
         if (!url) throw new Error("Missing Vite URL");
         for (const family of selected) {
-            for (const width of family === "Tooltip" || family === "SuggestField" ? [1280, 390] : [1280]) {
+            const adaptive = ["Tooltip", "SuggestField", "MasterTable"].includes(family);
+            for (const width of adaptive ? [1280, 390] : [1280]) {
                 for (const size of SIZES[family]) {
                     const id = [mode, family, width, size].join("-");
                     console.log(id);
@@ -78,10 +79,10 @@ async function measure(mode: TMode) {
                         return cdp.send("Memory.getDOMCounters");
                     };
                     const samples: Record<string, ISample[]> = {};
-                    for (let i = 0; i < warmups; i++) await cycle(page, cdp, mode, family, width === 390);
+                    for (let i = 0; i < warmups; i++) await cycle(page, cdp, mode, family, width === 390, size);
                     const before = await memory();
                     for (let i = 0; i < runs; i++) {
-                        const row = await cycle(page, cdp, mode, family, width === 390);
+                        const row = await cycle(page, cdp, mode, family, width === 390, size);
                         for (const [step, value] of Object.entries(row)) (samples[step] ??= []).push(value);
                         if (errors.length) throw errors[0];
                     }

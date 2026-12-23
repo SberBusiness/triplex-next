@@ -50,7 +50,7 @@ const renderCellContent = (cellNode: React.ReactNode, cellType: ECellType) => {
 };
 
 /** Компонент строки в теле таблицы. */
-export const TableBasicRow = ({ columns, data, onClickRow }: ITableBasicRowProps) => {
+export const TableBasicRow = React.memo(function TableBasicRow({ columns, data, onClickRow }: ITableBasicRowProps) {
     const { rowKey, rowData, rowLayout, ariaAttributes, dataAttributes, selected = false } = data;
 
     const classNameTr = clsx({ [styles.selected]: selected, selected });
@@ -94,13 +94,13 @@ export const TableBasicRow = ({ columns, data, onClickRow }: ITableBasicRowProps
             {...(dataAttributes && getDataHTMLAttributes(dataAttributes))}
         >
             {columns.map((column) =>
-                // Ячейка рендерится, только если в данных строки есть соответствующий ключ.
-                Object.keys(rowData).includes(column.fieldKey)
+                // Как и Object.keys, учитываем только собственные перечисляемые поля строки.
+                Object.prototype.propertyIsEnumerable.call(rowData, column.fieldKey)
                     ? renderTd(column, rowData[column.fieldKey], rowLayout?.[column.fieldKey])
                     : null,
             )}
         </tr>
     );
-};
+});
 
 TableBasicRow.displayName = "TableBasicRow";

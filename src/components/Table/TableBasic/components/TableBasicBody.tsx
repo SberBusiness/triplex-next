@@ -17,7 +17,12 @@ export interface ITableBasicBodyProps {
 }
 
 /** Компонент тела таблицы. */
-export const TableBasicBody = ({ columns, data, highlightRowOnHover, onClickRow }: ITableBasicBodyProps) => {
+export const TableBasicBody = React.memo(function TableBasicBody({
+    columns,
+    data,
+    highlightRowOnHover,
+    onClickRow,
+}: ITableBasicBodyProps) {
     if (data.length === 0) {
         return null;
     }
@@ -37,6 +42,6 @@ export const TableBasicBody = ({ columns, data, highlightRowOnHover, onClickRow 
             ))}
         </tbody>
     );
-};
+});
 
 TableBasicBody.displayName = "TableBasicBody";

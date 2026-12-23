@@ -9,3 +9,10 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 **TreeView**
 
 - Ускорены монтаж и снятие больших деревьев. При обновлении родителя с прежней ссылкой на `children` неизменные узлы больше не перерисовываются.
+
+**Утилиты**
+
+- Добавлены `PhoneUtils`, `AccountUtils` и `MomentUtils` вместе с типами `EDateTimeUnit` и `IDateMutationDelta`. Поведение перенесено из пакетов `@sber-business/phone-utils`, `@sber-business/account-utils` и `@sber-business/date-utils` без изменений, так что переход с них сводится к новой строке импорта.
+- Все утилиты доступны из корня пакета: `import { AccountUtils, MomentUtils, PhoneUtils } from "@sberbusiness/triplex-next";`.
+- `MomentUtils` работает поверх `moment`, который остаётся peer-зависимостью: он нужен только тем, кто импортирует утилиты даты.
+

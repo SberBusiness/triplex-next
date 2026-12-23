@@ -5,7 +5,7 @@ import {
     Description,
     Controls,
     Stories,
-    Primary,
+    Canvas,
     ArgTypes,
     Heading,
     Subheading,
@@ -73,7 +73,7 @@ const meta = {
                     <Subheading>IslandAccordion.Item</Subheading>
                     <ArgTypes of={IslandAccordion.Item} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

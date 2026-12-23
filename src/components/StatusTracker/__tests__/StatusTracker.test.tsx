@@ -30,7 +30,7 @@ const getStatusTracker = () => screen.getByTestId("status-tracker");
 const renderThemedTrackers = (tokens: IThemeProviderProps["tokens"], theme?: ETriplexNextTheme) => {
     const scopeRef = React.createRef<HTMLDivElement>();
 
-    return render(
+    render(
         <ThemeProvider scopeRef={scopeRef} theme={theme} tokens={tokens}>
             <div ref={scopeRef}>
                 {Object.values(EStatusTrackerType).map((type) => (
@@ -39,6 +39,8 @@ const renderThemedTrackers = (tokens: IThemeProviderProps["tokens"], theme?: ETr
             </div>
         </ThemeProvider>,
     );
+
+    return scopeRef;
 };
 
 const expectSpotColor = (type: EStatusTrackerType, color: string) => {
@@ -167,6 +169,19 @@ describe("StatusTracker", () => {
         expectSpotColor(EStatusTrackerType.WARNING, "gold");
         expectSpotColor(EStatusTrackerType.APPROVED, "red");
         expectSpotColor(EStatusTrackerType.REJECTED, "purple");
+    });
+
+    it.each([
+        [ETriplexNextTheme.LIGHT, "Background"],
+        [ETriplexNextTheme.DARK, "Background"],
+        [ETriplexNextTheme.DARK, "Approved_Background"],
+    ] as const)("Should resolve a background reference in the %s theme (%s)", (theme, token) => {
+        const scopeRef = renderThemedTrackers({ StatusTracker: { [token]: { ref: "ColorBrand.50" } } }, theme);
+        const version = (process.env.npm_package_version || "0.0.0").replace(/\./g, "-");
+        const property = `--triplex-next-StatusTracker-${token}-${version}`;
+        const scope = scopeRef.current;
+
+        expect(scope && getComputedStyle(scope).getPropertyValue(property)).toBe("#21A19A");
     });
 
     it("Should use a Rejected_Color reference for the whole spot", () => {

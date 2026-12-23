@@ -43,7 +43,8 @@ export const StatusTracker_Tokens: TDesignTokensComponentsStatusTrackerValues = 
     Draft_Color: [{ ref: "ColorSystem.70" }, { ref: "ColorNeutralAlpha.60" }], // var(--triplex-next-StatusTracker-Draft_Color)
     Waiting_Color: [{ ref: "ColorSystem.70" }, { ref: "ColorNeutralAlpha.60" }], // var(--triplex-next-StatusTracker-Waiting_Color)
     Warning_Color: [{ ref: "ColorWarning.60" }, { ref: "ColorWarning.40" }], // var(--triplex-next-StatusTracker-Warning_Color)
-    Rejected_Color: [{ ref: "ColorWarning.50" }, { ref: "ColorWarning.50" }], // var(--triplex-next-StatusTracker-Rejected_Color)
+    // Пустое значение включает стандартный градиент пятен.
+    Rejected_Color: [{ value: "" }, { value: "" }], // var(--triplex-next-StatusTracker-Rejected_Color)
     Approved_Color: [{ ref: "ColorSuccess.60" }, { ref: "ColorSuccess.50" }], // var(--triplex-next-StatusTracker-Approved_Color)
 
     Border_Color: [{ ref: "ColorNeutral.100" }, { ref: "ColorNeutralAlpha.80" }], // var(--triplex-next-StatusTracker-Border_Color)

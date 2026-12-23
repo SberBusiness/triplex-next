@@ -25,7 +25,7 @@ const TYPE_TO_CLASS_NAME_MAP: Record<EStatusTrackerType, string> = {
 };
 
 const getSpotColor = (type: EStatusTrackerType, theme: ETriplexNextTheme, tokens: TDesignTokens): string => {
-    const { ColorError } = tokens;
+    const { ColorWarning, ColorError } = tokens;
     const statusTokens = "StatusTracker" in tokens ? tokens.StatusTracker : undefined;
     const isDark = theme === ETriplexNextTheme.DARK;
 
@@ -45,7 +45,17 @@ const getSpotColor = (type: EStatusTrackerType, theme: ETriplexNextTheme, tokens
         case EStatusTrackerType.APPROVED:
             return getStatusColor("Approved_Color");
         case EStatusTrackerType.REJECTED: {
-            const centerColor = getStatusColor("Rejected_Color");
+            const rejectedToken = statusTokens?.Rejected_Color;
+
+            if (rejectedToken?.value) {
+                return rejectedToken.value;
+            }
+
+            if (rejectedToken?.ref) {
+                return DesignTokenUtils.getTokenValue({ ref: rejectedToken.ref }, tokens);
+            }
+
+            const centerColor = DesignTokenUtils.getTokenValue(ColorWarning[50], tokens);
             const edgeColor = DesignTokenUtils.getTokenValue(ColorError[isDark ? 30 : 70], tokens);
 
             return `radial-gradient(${centerColor}, color-mix(in srgb, ${edgeColor} 80%, transparent))`;

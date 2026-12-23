@@ -166,10 +166,16 @@ describe("StatusTracker", () => {
         expectSpotColor(EStatusTrackerType.WAITING, "silver");
         expectSpotColor(EStatusTrackerType.WARNING, "gold");
         expectSpotColor(EStatusTrackerType.APPROVED, "red");
-        expectSpotColor(
-            EStatusTrackerType.REJECTED,
-            "radial-gradient(purple, color-mix(in srgb, pink 80%, transparent))",
-        );
+        expectSpotColor(EStatusTrackerType.REJECTED, "purple");
+    });
+
+    it("Should use a Rejected_Color reference for the whole spot", () => {
+        renderThemedTrackers({
+            StatusTracker: { Rejected_Color: { ref: "ColorWarning.50" } },
+            ColorWarning: { 50: { value: "orange" } },
+        });
+
+        expectSpotColor(EStatusTrackerType.REJECTED, "orange");
     });
 
     it("Should use the theme fallback for a missing token in a directly provided context", () => {
@@ -177,18 +183,20 @@ describe("StatusTracker", () => {
             ...DesignTokensCore,
             ColorWarning: { ...DesignTokensCore.ColorWarning, 40: { value: "gold" } },
             SmartSpot: { Background: { value: "gray" } },
-            StatusTracker: { Approved_Color: { value: "red" } },
+            StatusTracker: { Approved_Color: { value: "red" }, Rejected_Color: { value: "purple" } },
         };
 
         render(
             <ThemeProviderContext.Provider value={{ theme: ETriplexNextTheme.DARK, scopeClassName: "", tokens }}>
                 <StatusTracker type={EStatusTrackerType.WARNING} data-testid={EStatusTrackerType.WARNING} />
                 <StatusTracker type={EStatusTrackerType.APPROVED} data-testid={EStatusTrackerType.APPROVED} />
+                <StatusTracker type={EStatusTrackerType.REJECTED} data-testid={EStatusTrackerType.REJECTED} />
             </ThemeProviderContext.Provider>,
         );
 
         expectSpotColor(EStatusTrackerType.WARNING, "gold");
         expectSpotColor(EStatusTrackerType.APPROVED, "red");
+        expectSpotColor(EStatusTrackerType.REJECTED, "purple");
     });
 
     it("Should apply verticalAlign classes correctly", () => {

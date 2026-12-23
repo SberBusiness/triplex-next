@@ -7,3 +7,4 @@ export { Animations as AnimationsRender } from "./Animations";
 export { default as AnimationsSource } from "./Animations?raw";
 export { Example as ExampleRender } from "./Example";
 export { default as ExampleSource } from "./Example?raw";
+export { VisualTests as VisualTestsRender } from "./VisualTests";

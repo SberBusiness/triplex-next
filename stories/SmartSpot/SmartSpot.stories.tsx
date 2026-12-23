@@ -13,6 +13,7 @@ import {
     AnimationsSource,
     ExampleRender,
     ExampleSource,
+    VisualTestsRender,
     type PlaygroundArgs,
 } from "./examples";
 
@@ -179,4 +180,17 @@ export const Example: StoryObj<typeof SmartSpot> = {
         },
     },
     render: ExampleRender,
+};
+
+export const VisualTests: StoryObj<typeof SmartSpot> = {
+    tags: ["!autodocs", "visual-test"],
+    parameters: {
+        testRunner: { skip: false },
+        controls: { disable: true },
+        docs: {
+            canvas: { sourceState: "none" },
+            codePanel: false,
+        },
+    },
+    render: VisualTestsRender,
 };

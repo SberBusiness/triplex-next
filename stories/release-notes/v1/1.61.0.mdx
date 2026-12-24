@@ -4,6 +4,12 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 
 <Title>v1.61.0</Title>
 
+<Heading>Ломающие изменения</Heading>
+
+**StatusTracker**
+
+- Декоративный градиент на фоне заменен на анимированную комбинацию из трех `SmartSpot`.
+
 <Heading>Изменения</Heading>
 
 **LightBox**
@@ -12,8 +18,19 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 
 **SmartSpot**
 
+- Свойство `color` принимает CSS-градиенты.
 - Свойство `distance` переименовано в `driftDistance`.
 - Добавлено свойство `breathingAmplitude` для определения отклонения размера от начального при использовании анимации `BREATHING`.
+
+**StatusTracker**
+
+- Сохранены настройки темы `StatusTracker.Background`, `Draft_Color`, `Waiting_Color`, `Rejected_Color` и `Approved_Color`. Пятна учитывают переопределения компонентных токенов и общей палитры через `ThemeProvider`.
+- Добавлен токен `StatusTracker.Warning_Color` для настройки цвета пятен `WARNING`.
+- При системной настройке уменьшения движения декоративные пятна остаются неподвижными.
+
+**ThemeProvider**
+
+- Переопределение через `ref` или `value` заменяет токен темы целиком.
 
 **TreeView**
 

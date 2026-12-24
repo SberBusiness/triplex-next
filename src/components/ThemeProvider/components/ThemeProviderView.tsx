@@ -1,14 +1,8 @@
 import React, { useEffect, useMemo } from "react";
-import { defaultsDeep } from "lodash-es";
-import { TDesignTokens, TDesignTokensPartial } from "../../DesignTokens/types/DesignTokensTypes";
+import { TDesignTokensPartial } from "../../DesignTokens/types/DesignTokensTypes";
+import { mergeThemeTokens } from "../../DesignTokens/mergeThemeTokens";
 import { ThemeProviderContext } from "../ThemeProviderContext";
 import { ETriplexNextTheme } from "../ETriplexNextTheme";
-import {
-    DesignTokensCore,
-    DesignTokensCoreThemeDark,
-    DesignTokensComponents,
-    DesignTokensComponentsThemeDark,
-} from "../../DesignTokens";
 
 interface IThemeProviderViewProps {
     /** Дизайн-тема Triplex Next. */
@@ -49,13 +43,7 @@ export const ThemeProviderView: React.FC<IThemeProviderViewProps> = ({
     }, [scopeClassName, scopeRef]);
 
     const value = useMemo(() => {
-        // Не менять порядок, иначе токены темы будут переопределять пользовательские значения.
-        const tokens: TDesignTokens = defaultsDeep(
-            {},
-            tokensProps,
-            theme === ETriplexNextTheme.LIGHT ? DesignTokensCore : DesignTokensCoreThemeDark,
-            theme === ETriplexNextTheme.LIGHT ? DesignTokensComponents : DesignTokensComponentsThemeDark,
-        );
+        const tokens = mergeThemeTokens(theme, tokensProps);
 
         return { scopeClassName, theme, tokens };
     }, [scopeClassName, theme, tokensProps]);

@@ -1,18 +1,19 @@
 ---
 component: StatusTracker
 category: Feedback
-related: [MarkerStatus, AlertProcess, Amount, Button]
+related: [MarkerStatus, AlertProcess, Amount, Button, SmartSpot]
 tokens:
   - StatusTracker.Background
   - StatusTracker.Border_Color
   - StatusTracker.Draft_Background
-  - StatusTracker.Draft_Color
   - StatusTracker.Waiting_Background
-  - StatusTracker.Waiting_Color
   - StatusTracker.Warning_Background
   - StatusTracker.Rejected_Background
-  - StatusTracker.Rejected_Color
   - StatusTracker.Approved_Background
+  - StatusTracker.Draft_Color
+  - StatusTracker.Waiting_Color
+  - StatusTracker.Warning_Color
+  - StatusTracker.Rejected_Color
   - StatusTracker.Approved_Color
 stories: stories/StatusTracker/StatusTracker.stories.tsx
 version: "1.0"
@@ -22,8 +23,8 @@ version: "1.0"
 
 ## Назначение
 
-Карточка статуса документа: на фоне — декоративное цветное пятно, кодирующее `type`,
-поверх него — композиция из блоков `Media`, `Header`, `Body` и `Footer`. Типичное место —
+Карточка статуса документа с тремя анимированными пятнами SmartSpot. `type` задаёт цвета
+пятен и выбирает токен фона. Содержимое собирается из блоков `Media`, `Header`, `Body` и `Footer`. Типичное место —
 экран одного документа (платёжное поручение, заявка) после отправки в банк: иконка статуса,
 сумма, текущее состояние обработки и действия над документом.
 
@@ -47,7 +48,7 @@ version: "1.0"
 
 | Prop | Тип | Описание |
 |---|---|---|
-| `type` | `EStatusTrackerType` | Тип статуса документа: `DRAFT` / `WAITING` / `WARNING` / `REJECTED` / `APPROVED`. Влияет **только** на цвет декоративного фона — ни иконку, ни текст, ни набор блоков компонент по нему не подставляет |
+| `type` | `EStatusTrackerType` | Тип статуса документа: `DRAFT` / `WAITING` / `WARNING` / `REJECTED` / `APPROVED`. Определяет цвета пятен и токен фона. Иконку, текст и набор блоков задаёт потребитель |
 
 ### Опциональные props
 
@@ -102,30 +103,36 @@ version: "1.0"
 
 ## Дизайн-токены
 
-Переопределяются через `ThemeProvider` (prop `tokens`) — см. `ThemeProvider-ai.md` →
-«Как переопределять токены». Значения по умолчанию — `src/components/DesignTokens/components/StatusTracker.ts`.
+Фон, рамка и цвета пятен настраиваются через prop `tokens` в `ThemeProvider`. Значения по умолчанию заданы в
+`src/components/DesignTokens/components/StatusTracker.ts`.
 
 ```text
 StatusTracker.Background
 StatusTracker.Border_Color
 StatusTracker.Draft_Background
-StatusTracker.Draft_Color
 StatusTracker.Waiting_Background
-StatusTracker.Waiting_Color
 StatusTracker.Warning_Background
 StatusTracker.Rejected_Background
-StatusTracker.Rejected_Color
 StatusTracker.Approved_Background
+StatusTracker.Draft_Color
+StatusTracker.Waiting_Color
+StatusTracker.Warning_Color
+StatusTracker.Rejected_Color
 StatusTracker.Approved_Color
 ```
 
-Декоративный фон собран из двух слоёв-эллипсов: `statusTrackerBackground` (размытие
-`blur(50px)`) берёт токен `*_Background`, `statusTrackerColor` поверх него — токен `*_Color`.
+`StatusTracker.Background` задаёт общий фон карточки и по умолчанию прозрачен. Поверх него располагается
+заливка из токена `*_Background` выбранного типа с непрозрачностью 30%. В светлой теме её цвет зависит от
+статуса, в тёмной эта заливка по умолчанию прозрачна.
 
-Набор токенов асимметричен: у `WARNING` собственного `Warning_Color` нет — оба слоя
-используют `Warning_Background`. Это не опечатка в стилях, а текущее состояние палитры;
-если понадобится развести слои, токен придётся добавить и в
-`DesignTokens/components/StatusTracker.ts`, и в LESS.
+Пятна `DRAFT`, `WAITING`, `WARNING` и `APPROVED` используют соответствующие токены `*_Color`.
+`Warning_Color` по умолчанию ссылается на `ColorWarning.60` в светлой теме и `ColorWarning.40` в тёмной.
+Чтобы изменить цвет пятен `WARNING`, переопредели `tokens={{ StatusTracker: { Warning_Color: { value: "gold" } } }}`.
+
+По умолчанию пятна `REJECTED` заполнены градиентом. Центр берётся из `ColorWarning.50`, край — из
+`ColorError.70` в светлой теме и `ColorError.30` в тёмной. Переопределение `StatusTracker.Rejected_Color`
+через `ThemeProvider` задаёт всю заливку пятна. Например, `Rejected_Color: { value: "purple" }` окрашивает
+пятна в фиолетовый. Переопределения общей палитры меняют цвета стандартного градиента.
 
 Токены `Draft_*` и `Waiting_*` по умолчанию ссылаются на одну и ту же палитру, поэтому
 `DRAFT` и `WAITING` выглядят одинаково. Токены при этом раздельные — потребитель может
@@ -137,17 +144,12 @@ StatusTracker.Approved_Color
 
 - `forwardRef<HTMLDivElement>` на `StatusTracker` — не убирать. Ref указывает на корневой
   `statusTrackerWrapper`, а не на внутренний контейнер контента.
-- Трёхслойная разметка обязательна: `statusTrackerWrapper` (рамка, фон, `overflow: hidden`)
-  → `statusTrackerBackground` + вложенный `statusTrackerColor` (декоративные эллипсы,
-  `position: absolute`) → `statusTracker` (контент, `z-index: 1`). Схлопывание слоёв ломает
-  и градиент, и обрезку эллипсов по скруглению карточки.
-- Класс типа (`draft` / `waiting` / …) ставится **на оба** декоративных слоя. Если поставить
-  только на один, половина фона останется без цвета.
-- `key={type}` на `statusTrackerBackground` заставляет React пересоздавать узел при смене
-  типа. Поведение наблюдаемое (сброс состояния DOM-узла), поэтому снимать его без
-  обсуждения не нужно.
+- `statusTrackerWrapper` обрезает фон по скруглению. Внутренний компонент `StatusTrackerBackground` рисует пятна. Контент расположен поверх фона.
+- Класс типа (`draft` / `waiting` / …) выбирает токен заливки. `StatusTrackerBackground` разрешает цвет или градиент по текущей теме и передаёт его в `SmartSpot.color`.
+- `firstSpot`, `secondSpot` и `thirdSpot` задают начальные координаты через `top` и `left`. Ключевые кадры с `translate` двигают каждое пятно.
+- `key={type}` на `StatusTrackerBackground` перезапускает анимацию при смене типа.
 - Значения `EStatusTrackerType` (`"draft"` / `"waiting"` / `"warning"` / `"rejected"` /
-  `"approved"`) совпадают с именами CSS-классов в `StatusTracker.module.less` и с префиксами
+  `"approved"`) совпадают с именами CSS-классов в `StatusTrackerBackground.module.less` и с префиксами
   токенов `StatusTracker.*`. Переименование значения enum ломает три места сразу.
 - `EStatusTrackerVerticalAlign.TOP` намеренно отсутствует в `VERTICAL_ALIGN_TO_CLASS_NAME_MAP`:
   это выравнивание по умолчанию и своего класса не имеет. Мапа объявлена как `Partial<Record<…>>`
@@ -182,8 +184,9 @@ StatusTracker.Approved_Color
   блоки-контейнеры — неинтерактивные `div`, в порядок фокуса не попадают.
 - Интерактивен только `StatusTracker.Footer.Button` — это обычный `Button` со своей
   семантикой и фокусом.
-- Цвет фона — декоративный и **не должен быть единственным носителем смысла**: статус
-  обязан читаться текстом (`Body.Status`, `Header.Title`). Скринридер градиент не озвучит.
+- Фон и пятна декоративны и скрыты от скринридера через `aria-hidden="true"`.
+  Статус передавай текстом через `Body.Status` или `Header.Title`.
+- При `prefers-reduced-motion: reduce` пятна остаются в начальных позициях.
 - Иконка в `Media` — тоже декоративная. Если она несёт смысл, потребитель сам задаёт
   `aria-label` / `role="img"` на иконке.
 - Заголовки рендерятся как `h3` (`Header.Title`) и `h1` (`Header.Sum`) — порядок уровней
@@ -203,6 +206,7 @@ StatusTracker.Approved_Color
   (включая `closable` / `onClose`).
 - `Amount` — рендерится внутри `StatusTracker.Header.Sum`, настраивается через `amountProps`.
 - `Button` — рендерится внутри `StatusTracker.Footer.Button` с принудительным `block`.
+- `SmartSpot` — рисует фигуры, из которых собран анимированный фон.
 - `Title` и `Text` (`Typography`) — типографика `Title`, `Sum` и `Description`; размеры
   и начертания зашиты в субкомпонентах и через props не настраиваются.
 
@@ -234,3 +238,7 @@ Story ID участвуют в именах baseline-скриншотов (`stat
 |---|---|
 | 2026-09-25 | Создан документ. AI-рефакторинг: JSDoc на всех публичных props, `forwardRef` у субкомпонентов `Media`, `Title`, `Description`, `Sum`, `Alert`, `Status`, `Button` и `displayName` у них же, кроме `Button` (у него он уже был), исправлен JSDoc `StatusTrackerTitle`. Unit-тесты расширены (`StatusTrackerStatusGroup`, проброс ref, `displayName`). Stories переведены на modern pattern с `examples/` и дополнены `Types`, `Example`, `VisualTests`. |
 | 2026-12-02 | В `StatusTracker.Header.Description` и `StatusTracker.Footer.Description` цвет текста изменён с `EFontType.SECONDARY` на `EFontType.COMPLEMENTARY`. |
+| 2026-12-22 | Фон состоит из заливки и трёх анимированных пятен SmartSpot. Непрозрачность слоя заливки — 30%. Цвет заливки выбирается через токены `*_Background`, цвета пятен берутся из общей палитры. Движение пятен задают ключевые кадры с `translate`. |
+| 2026-12-23 | Сохранены токены `Background`, `Draft_Color`, `Waiting_Color`, `Rejected_Color` и `Approved_Color`. Фон и пятна учитывают переопределения темы, включая оба цвета градиента `REJECTED`. Добавлен токен `Warning_Color` для настройки цвета пятен `WARNING`. |
+| 2026-12-23 | Пятна остаются неподвижными при `prefers-reduced-motion: reduce`. |
+| 2026-12-23 | Переопределение `Rejected_Color` задаёт всю заливку пятна `REJECTED`. |

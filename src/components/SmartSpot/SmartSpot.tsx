@@ -8,8 +8,8 @@ import styles from "./styles/SmartSpot.module.less";
 
 /** Свойства компонента SmartSpot. */
 export interface ISmartSpotProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color" | "style"> {
-    /** Определяет токен заливки фигуры. */
-    color?: React.CSSProperties["backgroundColor"];
+    /** Цвет или градиент заливки фигуры. */
+    color?: string;
     /** Пресет анимации. */
     animation?: ESmartSpotAnimation;
     /** Размытие фигуры, px. */
@@ -45,7 +45,7 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
         },
         ref,
     ) => {
-        // Элемент, обновляющий смещения и масштаба фигуры по кадрам анимации
+        // Элемент-родитель, отвечающий за смещение и масштаб пятна в соответствии с кадрами анимации
         const moveRef = useRef<HTMLDivElement>(null);
         const breathingAmplitudeRef = useLatestRef(breathingAmplitude);
         const driftDistanceRef = useLatestRef(driftDistance);
@@ -100,13 +100,13 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
             return () => cancelAnimationFrame(rafId);
         }, [animation, breathingAmplitudeRef, driftDistanceRef, durationRef]);
 
-        const rootStyle: ISmartSpotStyle = {
+        const spotStyle: ISmartSpotStyle = {
             "--triplex-next-runtime-SmartSpot-Blur": `${blur}px`,
             "--triplex-next-runtime-SmartSpot-Color": color,
         };
 
         return (
-            <div className={classNames} {...rest} style={rootStyle} ref={ref} aria-hidden="true">
+            <div className={classNames} {...rest} style={spotStyle} ref={ref} aria-hidden="true">
                 <div className={styles.move} ref={moveRef}>
                     <span className={styles.spot} />
                 </div>

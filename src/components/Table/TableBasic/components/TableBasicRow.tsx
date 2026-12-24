@@ -50,7 +50,7 @@ const renderCellContent = (cellNode: React.ReactNode, cellType: ECellType) => {
 };
 
 /** Компонент строки в теле таблицы. */
-export const TableBasicRow = React.memo(function TableBasicRow({ columns, data, onClickRow }: ITableBasicRowProps) {
+export const TableBasicRow = ({ columns, data, onClickRow }: ITableBasicRowProps) => {
     const { rowKey, rowData, rowLayout, ariaAttributes, dataAttributes, selected = false } = data;
 
     const classNameTr = clsx({ [styles.selected]: selected, selected });
@@ -101,6 +101,6 @@ export const TableBasicRow = React.memo(function TableBasicRow({ columns, data, 
             )}
         </tr>
     );
-});
+};
 
 TableBasicRow.displayName = "TableBasicRow";

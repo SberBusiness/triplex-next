@@ -18,30 +18,41 @@ const buildRows = (count = 3): ITableBasicRow[] =>
     }));
 
 describe("TableBasic", () => {
-    it("renders cells once when publishing columns and skips them on parent and loading updates", () => {
-        const renderCell = vi.fn((name: string) => name);
-        const columns = [{ fieldKey: "name", renderCell }];
-        const data = buildRows(2);
-        const table = (loading: boolean) => (
-            <MasterTable loading={loading}>
-                <TableBasic columns={columns} data={data} renderNoData={() => <div />} />
+    it("updates a cell when a new array contains the same row changed in place", () => {
+        const columns = [{ fieldKey: "status", label: "Статус" }];
+        const row = { rowKey: "1", rowData: { status: "Новый" } };
+        const table = () => (
+            <MasterTable>
+                <TableBasic columns={columns} data={[row]} renderNoData={() => <div />} />
             </MasterTable>
         );
-        const { rerender } = render(table(false));
-        expect(renderCell).toHaveBeenCalledTimes(2);
+        const { rerender } = render(table());
+        expect(screen.getByRole("cell")).toHaveTextContent("Новый");
 
-        renderCell.mockClear();
-        rerender(table(false));
-        rerender(table(true));
-        expect(screen.getByRole("status", { name: "loading" })).toBeInTheDocument();
-        rerender(table(false));
-        expect(screen.queryByRole("status")).toBeNull();
-        expect(renderCell).not.toHaveBeenCalled();
+        row.rowData.status = "Оплачен";
+        rerender(table());
+        expect(screen.getByRole("cell")).toHaveTextContent("Оплачен");
     });
 
-    it("updates only the changed row and preserves keyed cells on reorder", () => {
-        const renderCell = vi.fn((name: string) => <button>{name}</button>);
-        const columns = [{ fieldKey: "name", renderCell }];
+    it("removes stale rows when the data array is cleared in place", () => {
+        const columns = buildColumns();
+        const data = buildRows(1);
+        const table = () => (
+            <MasterTable>
+                <TableBasic columns={columns} data={data} renderNoData={() => <div>Нет данных</div>} />
+            </MasterTable>
+        );
+        const { rerender } = render(table());
+        expect(screen.getByText("Элемент 1")).toBeInTheDocument();
+
+        data.length = 0;
+        rerender(table());
+        expect(screen.getByText("Нет данных")).toBeInTheDocument();
+        expect(screen.queryAllByRole("cell")).toHaveLength(0);
+    });
+
+    it("updates row attributes and preserves focused cells on reorder", () => {
+        const columns = [{ fieldKey: "name", renderCell: (name: string) => <button>{name}</button> }];
         const data = buildRows(2);
         const table = (rows: ITableBasicRow[]) => (
             <MasterTable>
@@ -51,7 +62,6 @@ describe("TableBasic", () => {
         const { rerender } = render(table(data));
         const button = screen.getByRole("button", { name: "Элемент 2" });
         button.focus();
-        renderCell.mockClear();
         const updated = {
             ...data[0],
             rowData: { name: "Изменён" },
@@ -60,24 +70,22 @@ describe("TableBasic", () => {
             dataAttributes: { "test-id": "payment" },
         };
         rerender(table([updated, data[1]]));
-        expect(renderCell).toHaveBeenCalledTimes(1);
-        expect(renderCell).toHaveBeenCalledWith("Изменён");
+        expect(screen.getByRole("button", { name: "Изменён" })).toBeInTheDocument();
         const row = screen.getByRole("row", { name: "Платёж" });
         expect(row).toHaveClass("selected");
         expect(row).toHaveAttribute("data-test-id", "payment");
         expect(button).toHaveFocus();
 
-        renderCell.mockClear();
         rerender(table([data[1], updated]));
         expect(screen.getAllByRole("button")[0]).toBe(button);
-        expect(renderCell).not.toHaveBeenCalled();
+        expect(button).toHaveFocus();
     });
 
     it("picks up a new cell renderer, visibility and click handler with the same rows", () => {
         const data = buildRows(1);
         const previousClick = vi.fn();
         const nextClick = vi.fn();
-        const renderCell = vi.fn((name: string) => name.toUpperCase());
+        const renderCell = (name: string) => name.toUpperCase();
         const columns = buildColumns();
         const ref = React.createRef<HTMLTableElement>();
         const table = (fields: ITableBasicColumn[], onClickRow: (key: string) => void) => (
@@ -104,7 +112,6 @@ describe("TableBasic", () => {
         ];
         rerender(table(visibleName, nextClick));
         expect(screen.getByRole("cell")).toHaveTextContent("ЭЛЕМЕНТ 1");
-        expect(renderCell).toHaveBeenCalledTimes(1);
         const hidden = columns.map((column) => ({ ...column, hidden: true }));
         rerender(table(hidden, nextClick));
         expect(ref.current).toBeNull();
@@ -235,16 +242,26 @@ describe("TableBasic", () => {
         expect(screen.queryByTestId("empty")).toBeNull();
     });
 
-    it("Should render spinner wrapper when loading and has data", () => {
+    it("shows and hides the loading overlay without replacing existing cells", () => {
         const columns = buildColumns();
         const data = buildRows(1);
-        const { container } = render(
-            <MasterTable loading>
+        const table = (loading: boolean) => (
+            <MasterTable loading={loading}>
                 <TableBasic columns={columns} data={data} renderNoData={() => <div />} />
-            </MasterTable>,
+            </MasterTable>
         );
+        const { container, rerender } = render(table(false));
+        const cell = screen.getByRole("cell", { name: "Элемент 1" });
+
+        rerender(table(true));
         expect(container.querySelector(".spinnerWrapper")).toBeInTheDocument();
+        expect(screen.getByRole("status", { name: "loading" })).toBeInTheDocument();
         expect(container.querySelector(".overlayCover")).toBeNull();
+        expect(cell).toBeInTheDocument();
+
+        rerender(table(false));
+        expect(screen.queryByRole("status")).toBeNull();
+        expect(cell).toBeInTheDocument();
     });
 
     it("Should not render any footer when there is data and no loading", () => {

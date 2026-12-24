@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Primary, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
 import {
     Dropdown,
     EComponentSize,
@@ -66,7 +66,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={Dropdown} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

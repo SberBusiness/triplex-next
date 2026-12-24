@@ -1,7 +1,7 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
 import { expect } from "storybook/test";
-import { Title, Description, Primary, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
 import { Radio, EComponentSize } from "@sberbusiness/triplex-next";
 import {
     Playground as PlaygroundRender,
@@ -39,7 +39,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={Radio} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

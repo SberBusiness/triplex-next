@@ -10,6 +10,11 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 
 - Исправлено расположение кнопок навигации при изменении ширины контейнера. При переходе на широкий экран кнопки могли остаться над содержимым.
 
+**SmartSpot**
+
+- Свойство `distance` переименовано в `driftDistance`.
+- Добавлено свойство `breathingAmplitude` для определения отклонения размера от начального при использовании анимации `BREATHING`.
+
 **TreeView**
 
 - Ускорены монтаж и снятие больших деревьев. При обновлении родителя с прежней ссылкой на `children` неизменные узлы больше не перерисовываются.
@@ -19,4 +24,3 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 - Добавлены `PhoneUtils`, `AccountUtils` и `MomentUtils` вместе с типами `EDateTimeUnit` и `IDateMutationDelta`. Поведение перенесено из пакетов `@sber-business/phone-utils`, `@sber-business/account-utils` и `@sber-business/date-utils` без изменений, так что переход с них сводится к новой строке импорта.
 - Все утилиты доступны из корня пакета: `import { AccountUtils, MomentUtils, PhoneUtils } from "@sberbusiness/triplex-next";`.
 - При импорте из корня пакета в проекте должен быть установлен `moment`. Эта peer-зависимость нужна `MomentUtils`, календарю, полям дат и константам из `DateConst`.
-

@@ -13,8 +13,10 @@ export interface ISmartSpotFrame {
 
 /** Параметры движения, переопределяющие значения пресета. */
 export interface ISmartSpotMotion {
-    /** Дистанция движения (радиус по горизонтали, по вертикали - вдвое меньше), px. */
-    distance?: number;
+    /** Изменение масштаба относительно стартового значения для Breathing, доли единицы. */
+    breathingAmplitude?: number;
+    /** Дистанция движения (радиус по горизонтали, по вертикали - вдвое меньше) для Drift, px. */
+    driftDistance?: number;
     /** Длительность одного цикла анимации, мс. */
     duration?: number;
 }
@@ -42,13 +44,13 @@ export const getSmartSpotDuration = (animation: ESmartSpotAnimation, duration?: 
 export const getSmartSpotFrame = (
     animation: ESmartSpotAnimation,
     t: number,
-    { distance, duration }: ISmartSpotMotion = {},
+    { breathingAmplitude = BREATHING_PRESET.amplitude, driftDistance, duration }: ISmartSpotMotion = {},
 ): ISmartSpotFrame => {
     const progress = getCycleProgress(t, getSmartSpotDuration(animation, duration));
 
     switch (animation) {
         case ESmartSpotAnimation.DRIFT: {
-            const radiusX = distance ?? DRIFT_PRESET.distance;
+            const radiusX = driftDistance ?? DRIFT_PRESET.distance;
             const radiusY = radiusX / 2;
 
             // Текущий угол фазы движения на данном кадре, отсчитывается от нижней точки эллипса.
@@ -57,12 +59,12 @@ export const getSmartSpotFrame = (
             return { x: Math.sin(angle) * radiusX, y: Math.cos(angle) * radiusY, scale: 1 };
         }
         case ESmartSpotAnimation.BREATHING: {
-            const { minScale, maxScale } = BREATHING_PRESET;
+            const amplitude = Math.min(1, Math.max(0, breathingAmplitude));
 
             // Размер фигуры до середины цикла растет, после — уменьшается.
             const wave = 1 - Math.abs(2 * progress - 1);
 
-            return { x: 0, y: 0, scale: minScale + (maxScale - minScale) * wave };
+            return { x: 0, y: 0, scale: 1 + amplitude * (2 * wave - 1) };
         }
         default:
             return { x: 0, y: 0, scale: 1 };

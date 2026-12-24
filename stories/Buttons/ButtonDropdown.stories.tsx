@@ -1,7 +1,7 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
 import { ButtonDropdown, EButtonDotsTheme, EButtonTheme, EComponentSize } from "@sberbusiness/triplex-next";
-import { Title, Description, Primary, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
 import {
     BlockModeExample,
     BlockModeExampleSource,
@@ -42,7 +42,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={ButtonDropdown} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

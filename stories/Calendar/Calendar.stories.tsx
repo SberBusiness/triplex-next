@@ -1,7 +1,7 @@
 import React from "react";
 import moment from "moment";
 import { Meta, StoryObj, ArgTypes as ArgTypesType } from "@storybook/react";
-import { Title, Description, Primary, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
 import { Calendar, dateFormatYYYYMMDD } from "@sberbusiness/triplex-next";
 import {
     PlaygroundArgs,
@@ -34,7 +34,7 @@ export default {
                     <Heading>Props</Heading>
                     <ArgTypes of={Calendar} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

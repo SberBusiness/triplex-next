@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, ArgTypes, Heading, Primary, Controls, Stories } from "@storybook/addon-docs/blocks";
+import { Title, Description, ArgTypes, Heading, Canvas, Controls, Stories } from "@storybook/addon-docs/blocks";
 import { SmartSpot, ESmartSpotAnimation, ESmartSpotShape } from "@sberbusiness/triplex-next";
 import {
     PLAYGROUND_COLORS,
@@ -36,7 +36,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={SmartSpot} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>
@@ -50,7 +50,8 @@ export default meta;
 const PLAYGROUND_ARGS: PlaygroundArgs = {
     animation: ESmartSpotAnimation.DRIFT,
     blur: 60,
-    distance: 50,
+    breathingAmplitude: 0.1,
+    driftDistance: 50,
     duration: 6000,
     shape: ESmartSpotShape.CIRCLE,
     color: "ColorSuccess.50",
@@ -79,9 +80,20 @@ export const Playground: StoryObj<PlaygroundArgs> = {
                 defaultValue: { summary: "60" },
             },
         },
-        distance: {
+        breathingAmplitude: {
+            control: { type: "range", min: 0, max: 1, step: 0.01 },
+            if: { arg: "animation", eq: ESmartSpotAnimation.BREATHING },
+            description: "Изменение масштаба относительно стартового значения для Breathing, доли единицы. ",
+            table: {
+                category: "Props",
+                type: { summary: "number" },
+                defaultValue: { summary: "0.1" },
+            },
+        },
+        driftDistance: {
             control: { type: "range", min: 0, max: 150, step: 1 },
-            description: "Дистанция движения слоя пятен (радиус эллипса по горизонтали), px. Влияет только на Drift.",
+            if: { arg: "animation", eq: ESmartSpotAnimation.DRIFT },
+            description: "Горизонтальный радиус эллипса для Drift, px.",
             table: {
                 category: "Props",
                 type: { summary: "number" },

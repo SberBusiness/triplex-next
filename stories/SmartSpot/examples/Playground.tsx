@@ -8,7 +8,10 @@ export const PLAYGROUND_COLORS = {
     "ColorSystem.90": DesignTokensCore.ColorSystem[90].value,
 };
 
-export type PlaygroundArgs = Pick<ISmartSpotProps, "animation" | "blur" | "distance" | "duration" | "shape"> & {
+export type PlaygroundArgs = Pick<
+    ISmartSpotProps,
+    "animation" | "blur" | "breathingAmplitude" | "driftDistance" | "duration" | "shape"
+> & {
     color: keyof typeof PLAYGROUND_COLORS;
 };
 

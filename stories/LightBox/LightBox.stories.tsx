@@ -3,7 +3,7 @@ import { Meta, StoryObj } from "@storybook/react";
 import {
     Controls,
     Description,
-    Primary,
+    Canvas,
     Stories,
     Heading,
     Title as SBTitle,
@@ -88,7 +88,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={LightBox} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

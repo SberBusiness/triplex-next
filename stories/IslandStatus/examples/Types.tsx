@@ -14,20 +14,30 @@ import {
     type IIslandStatusProps,
 } from "@sberbusiness/triplex-next";
 
-const STATUS_ICONS = {
-    [EStatusType.DRAFT]: WaitStsIcon84,
-    [EStatusType.WAITING]: WaitStsIcon84,
-    [EStatusType.WARNING]: WarningStsIcon84,
-    [EStatusType.REJECTED]: ErrorStsIcon84,
-    [EStatusType.APPROVED]: SuccessStsIcon84,
+export const STATUS_TYPES = [
+    EStatusType.DRAFT,
+    EStatusType.REJECTED,
+    EStatusType.WAITING,
+    EStatusType.WARNING,
+    EStatusType.APPROVED,
+];
+
+const STATUS_CONTENT = {
+    [EStatusType.DRAFT]: { icon: WaitStsIcon84, label: "Черновик" },
+    [EStatusType.REJECTED]: { icon: ErrorStsIcon84, label: "Отклонён банком" },
+    [EStatusType.WAITING]: { icon: WaitStsIcon84, label: "В обработке" },
+    [EStatusType.WARNING]: { icon: WarningStsIcon84, label: "Требуется исправление" },
+    [EStatusType.APPROVED]: { icon: SuccessStsIcon84, label: "Исполнен" },
 };
 
 export const StatusExample = (props: IIslandStatusProps) => {
-    const Icon = STATUS_ICONS[props.type];
+    const { icon: Icon, label } = STATUS_CONTENT[props.type];
 
     return (
         <IslandStatus
             {...props}
+            role="group"
+            aria-label={label}
             style={{
                 boxSizing: "border-box",
                 width: "100%",
@@ -63,7 +73,7 @@ export const StatusExample = (props: IIslandStatusProps) => {
 
 export const Types = () => (
     <div style={{ display: "grid", gap: 24, maxWidth: 800, marginInline: "auto" }}>
-        {Object.values(EStatusType).map((type) => (
+        {STATUS_TYPES.map((type) => (
             <div key={type}>
                 <div style={{ marginBottom: "8px", fontSize: "16px", fontWeight: "700" }}>{type.toUpperCase()}</div>
                 <StatusExample type={type} />

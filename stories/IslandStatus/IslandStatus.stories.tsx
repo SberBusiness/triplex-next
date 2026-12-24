@@ -15,6 +15,7 @@ import {
     TypesRender,
     TypesSource,
 } from "./examples";
+import { STATUS_TYPES } from "./examples/Types";
 
 const meta = {
     title: "Components/IslandStatus",
@@ -50,7 +51,7 @@ export const Playground: StoryObj<typeof IslandStatus> = {
     tags: ["!autodocs"],
     args: { type: EStatusType.WAITING, size: EComponentSize.MD, loading: false, withoutPaddings: false },
     argTypes: {
-        type: { control: "select", options: Object.values(EStatusType) },
+        type: { control: "select", options: STATUS_TYPES },
         size: { control: "select", options: Object.values(EComponentSize) },
         loading: { control: "boolean" },
         withoutPaddings: { control: "boolean" },

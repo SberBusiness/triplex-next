@@ -42,6 +42,10 @@
             var(--triplex-next-IslandStatus-Rejected_Spot_Gradient_Center_Color),
             color-mix(in srgb, var(--triplex-next-IslandStatus-Rejected_Spot_Gradient_Edge_Color) 80%, transparent)
         );
+
+        &::before {
+            background-color: var(--triplex-next-IslandStatus-Rejected_Overlay_Background);
+        }
     }
 
     &.approved {

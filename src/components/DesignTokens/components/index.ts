@@ -17,6 +17,7 @@ export * from "./FormField";
 export * from "./HeaderPage";
 export * from "./Island";
 export * from "./IslandAccordion";
+export * from "./IslandStatus";
 export * from "./IslandWidget";
 export * from "./ImageGallery";
 export * from "./LightBox";

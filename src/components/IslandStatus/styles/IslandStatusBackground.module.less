@@ -1,0 +1,181 @@
+.background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.3;
+    }
+
+    &.draft {
+        --triplex-next-runtime-IslandStatus-Spot_Background: var(--triplex-next-IslandStatus-Draft_Spot_Color);
+
+        &::before {
+            background-color: var(--triplex-next-IslandStatus-Draft_Overlay_Background);
+        }
+    }
+
+    &.waiting {
+        --triplex-next-runtime-IslandStatus-Spot_Background: var(--triplex-next-IslandStatus-Waiting_Spot_Color);
+
+        &::before {
+            background-color: var(--triplex-next-IslandStatus-Waiting_Overlay_Background);
+        }
+    }
+
+    &.warning {
+        --triplex-next-runtime-IslandStatus-Spot_Background: var(--triplex-next-IslandStatus-Warning_Spot_Color);
+
+        &::before {
+            background-color: var(--triplex-next-IslandStatus-Warning_Overlay_Background);
+        }
+    }
+
+    &.rejected {
+        --triplex-next-runtime-IslandStatus-Spot_Background: radial-gradient(
+            var(--triplex-next-IslandStatus-Rejected_Spot_Gradient_Center_Color),
+            color-mix(in srgb, var(--triplex-next-IslandStatus-Rejected_Spot_Gradient_Edge_Color) 80%, transparent)
+        );
+    }
+
+    &.approved {
+        --triplex-next-runtime-IslandStatus-Spot_Background: var(--triplex-next-IslandStatus-Approved_Spot_Color);
+
+        &::before {
+            background-color: var(--triplex-next-IslandStatus-Approved_Overlay_Background);
+        }
+    }
+}
+
+.spots {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--triplex-next-runtime-IslandStatus-Spots_Width);
+    height: var(--triplex-next-runtime-IslandStatus-Spots_Height);
+    translate: -50%;
+    scale: var(--triplex-next-runtime-IslandStatus-Spots_Scale, 1);
+    transform-origin: center top;
+}
+
+.spotContainer {
+    position: absolute;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+.spot {
+    height: 100%;
+    scale: 0.9;
+    animation: breatheIslandStatusSpot 10s linear infinite;
+}
+
+.firstSpot {
+    left: 171.73px;
+    bottom: 108.33px;
+    width: 385px;
+    height: 338px;
+    animation-name: moveIslandStatusFirstSpot;
+    animation-duration: 15s;
+}
+
+.secondSpot {
+    left: 71.89px;
+    bottom: 263.35px;
+    width: 297px;
+    height: 138px;
+    rotate: 10deg;
+    animation-name: moveIslandStatusSecondSpot;
+    animation-duration: 20s;
+}
+
+.thirdSpot {
+    left: 256.02px;
+    bottom: 225.16px;
+    width: 522px;
+    height: 316px;
+    animation-name: moveIslandStatusThirdSpot;
+    animation-duration: 13s;
+}
+
+// Сдвиг задаётся относительно центра пятна в начальном кадре.
+@keyframes moveIslandStatusFirstSpot {
+    from,
+    to {
+        translate: 0 0;
+        scale: 1;
+    }
+
+    33.333333% {
+        translate: 219px -58px;
+        scale: 1;
+    }
+
+    66.666667% {
+        translate: 92.5px 22px;
+        scale: calc(334 / 385) calc(304 / 338);
+    }
+}
+
+@keyframes moveIslandStatusSecondSpot {
+    from,
+    to {
+        translate: 0 0;
+        scale: 1;
+        rotate: 10deg;
+    }
+
+    33.333333% {
+        translate: 93.5px 97px;
+        scale: calc(364 / 297) calc(204 / 138);
+        rotate: 10deg;
+    }
+
+    66.666667% {
+        translate: 127px -4px;
+        scale: calc(323 / 297) calc(234 / 138);
+        rotate: 54deg;
+    }
+}
+
+@keyframes moveIslandStatusThirdSpot {
+    from,
+    to {
+        translate: 0 0;
+        scale: 1;
+    }
+
+    33.333333% {
+        translate: -217px 75px;
+        scale: calc(562 / 522) calc(362 / 316);
+    }
+
+    66.666667% {
+        translate: -99.5px 28.5px;
+        scale: calc(643 / 522) calc(325 / 316);
+    }
+}
+
+@keyframes breatheIslandStatusSpot {
+    from,
+    to {
+        scale: 0.9;
+    }
+
+    50% {
+        scale: 1.1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spotContainer,
+    .spot {
+        animation: none;
+    }
+}

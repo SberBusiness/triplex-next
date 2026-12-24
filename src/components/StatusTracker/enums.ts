@@ -1,11 +1,5 @@
 /** Тип компонента статус-трекера. */
-export enum EStatusTrackerType {
-    DRAFT = "draft",
-    WAITING = "waiting",
-    WARNING = "warning",
-    REJECTED = "rejected",
-    APPROVED = "approved",
-}
+export { EStatusType as EStatusTrackerType } from "../../enums/EStatusType";
 
 /** Вертикальное выравнивание блоков статус-трекера. */
 export enum EStatusTrackerVerticalAlign {

@@ -15,3 +15,17 @@ it.each(SIZES.MasterTable)("сохраняет ссылки на неизмен�
     expect(all.rows.every((row) => row.selected)).toBe(true);
     expect(new Set([...initial.rows, ...next.rows].map((row) => row.rowKey)).size).toBe(2 * size);
 });
+
+it("отражает выбор строки в тяжёлых ячейках и сбрасывает его на следующей странице", () => {
+    const { edited, selected, reversed, all, next } = createTableData(2, (value) => value, true);
+    expect(edited.rows[0].rowData.name).toEqual({ name: "A1", checked: false });
+    expect(selected.rows[0].rowData.name).toEqual({ name: "A1", checked: true });
+    expect(selected.rows[0].rowData.status).toBe("Paid");
+    expect(selected.rows[1]).toBe(edited.rows[1]);
+    expect(reversed.rows[1]).toBe(selected.rows[0]);
+    expect(all.rows.map((row) => row.rowData.name)).toEqual([
+        { name: "A1", checked: true },
+        { name: "A2", checked: true },
+    ]);
+    expect(next.rows[0].rowData.name).toEqual({ name: "A3", checked: false });
+});

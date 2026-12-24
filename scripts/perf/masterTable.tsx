@@ -1,42 +1,74 @@
 import React, { useCallback, useState } from "react";
 import {
+    Amount,
     Checkbox,
     ColumnSettings,
+    ECellType,
+    EMarkerStatus,
     EOrderDirection,
     ISortOrder,
     ITableBasicColumn,
+    MarkerStatus,
     MasterTable,
 } from "@sberbusiness/triplex-next";
 
 // Prepare all page versions before measuring. Only the first row changes on edit and selection.
-export function createTableData(size: number, renderCell: (value: string) => string) {
+export function createTableData(size: number, renderCell: (value: string) => string, heavy = false) {
     const columns: ITableBasicColumn[] = [
         { fieldKey: "number", label: "No.", orderDirection: EOrderDirection.NONE, renderCell },
         { fieldKey: "name", label: "Name", renderCell },
         { fieldKey: "status", label: "Status", renderCell },
         { fieldKey: "sum", label: "Sum", renderCell },
     ];
+    if (heavy) {
+        columns[1] = {
+            fieldKey: "name",
+            label: "Name",
+            cellType: ECellType.CHECKBOX,
+            renderCell: ({ name, checked }: { name: string; checked: boolean }) => (
+                <Checkbox readOnly checked={checked}>
+                    {renderCell(name)}
+                </Checkbox>
+            ),
+        };
+        columns[2].cellType = ECellType.COMPONENTS;
+        columns[2].renderCell = (status: string) => (
+            <MarkerStatus status={status === "Paid" ? EMarkerStatus.SUCCESS : EMarkerStatus.WAITING}>
+                {renderCell(status)}
+            </MarkerStatus>
+        );
+        columns[3].renderCell = (sum: string) => <Amount value={renderCell(sum)} currency="RUB" />;
+    }
+    const customer = (number: string, checked: boolean) => {
+        const name = "A" + number;
+        return heavy ? { name, checked } : name;
+    };
     const page = (offset: number) =>
         Array.from({ length: size }, (_, i) => {
             const number = String(i + offset + 1);
             return {
                 rowKey: number,
-                rowData: { number, name: "A" + number, status: "New", sum: "1" },
+                rowData: { number, name: customer(number, false), status: "New", sum: "1" },
                 selected: false,
             };
         });
     const initial = page(0);
+    const selectRow = (row: (typeof initial)[number]) => ({
+        ...row,
+        selected: true,
+        rowData: heavy ? { ...row.rowData, name: customer(row.rowKey, true) } : row.rowData,
+    });
     const edited = initial.slice();
     edited[0] = { ...initial[0], rowData: { ...initial[0].rowData, status: "Paid" } };
     const selected = edited.slice();
-    selected[0] = { ...edited[0], selected: true };
+    selected[0] = selectRow(edited[0]);
     return {
         columns,
         initial: { rows: initial, count: 0 },
         edited: { rows: edited, count: 0 },
         selected: { rows: selected, count: 1 },
         reversed: { rows: selected.slice().reverse(), count: 1 },
-        all: { rows: selected.map((row) => ({ ...row, selected: true })), count: size },
+        all: { rows: selected.map(selectRow), count: size },
         next: { rows: page(size), count: 0 },
     };
 }

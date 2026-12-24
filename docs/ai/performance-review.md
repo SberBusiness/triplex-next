@@ -16,6 +16,7 @@ npm run build
 npm run perf -- Button
 npm run perf -- TreeView
 npm run perf -- MasterTable
+npm run perf -- MasterTable --heavy
 npm run perf -- --all
 ```
 
@@ -25,6 +26,10 @@ npm run perf -- --all
 Для ревью с агентом используй `$performance-review TreeView` или `/performance-review TreeView`
 в Claude Code. Сценарий для `DropdownList` входит в `SuggestField`.
 Каталог `Table` проверяется через `MasterTable` с `TableBasic`, панелями, подвалом и настройками колонок.
+В этом сценарии после монтажа идут два обновления родителя с теми же данными
+(`parent` и `parentAgain`). Сравнивай их раздельно. Флаг `--heavy` заменяет текст
+в трёх колонках на `Checkbox`, `MarkerStatus` и `Amount`. Он доступен только для
+`MasterTable`, совместим с `--smoke` и добавляет суффикс `-heavy` к файлам замеров.
 
 Результаты лежат в `.cache/perf/<время UTC>/`. Файлы именуются по режиму, семейству,
 ширине и размеру набора. В JSON есть все повторы (`samples`), агрегаты (`summary`),

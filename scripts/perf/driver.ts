@@ -8,7 +8,15 @@ async function metrics(cdp: CDPSession) {
     return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
 }
 
-export async function cycle(page: Page, cdp: CDPSession, mode: TMode, family: TFamily, mobile: boolean, size: number) {
+export async function cycle(
+    page: Page,
+    cdp: CDPSession,
+    mode: TMode,
+    family: TFamily,
+    mobile: boolean,
+    size: number,
+    heavy = false,
+) {
     const samples: Record<string, ISample> = {};
     async function step(name: string, action: () => Promise<unknown>) {
         const before = await metrics(cdp);
@@ -47,7 +55,8 @@ export async function cycle(page: Page, cdp: CDPSession, mode: TMode, family: TF
         }
         case "MasterTable":
             if (mode === "profiling") assert.ok(samples.mount.tableCellCalls, "Missing cell render counts");
-            await tableSteps(page, step, size, mode);
+            await step("parentAgain", () => page.evaluate(() => window.bench.update("parent")));
+            await tableSteps(page, step, size, mode, heavy);
             break;
         case "SuggestField": {
             const input = page.getByRole("combobox");
@@ -118,19 +127,27 @@ async function tableSteps(
     step: (name: string, action: () => Promise<unknown>) => Promise<void>,
     size: number,
     mode: TMode,
+    heavy: boolean,
 ) {
     const rows = page.locator("tbody tr");
     const first = rows.first().locator("td");
     const selected = page.locator("tbody tr.selected");
+    const checked = page.locator("tbody input:checked");
     const settings = page.locator("a[aria-haspopup=listbox]");
     const bodyClass = () => page.evaluate(() => document.body.className);
     const unlocked = await bodyClass();
     assert.equal(await rows.count(), size);
     assert.equal(await first.nth(2).textContent(), "New");
+    if (heavy) {
+        assert.equal(await page.locator("tbody input[type=checkbox]").count(), size);
+        assert.equal(await checked.count(), 0);
+        assert.match(await first.last().innerText(), /RUB/);
+    }
     await step("edit", () => page.locator("#edit").click());
     assert.equal(await first.nth(2).textContent(), "Paid");
     await step("select", () => first.first().click());
     assert.equal(await selected.locator("td:first-child").textContent(), "1");
+    if (heavy) assert.ok(await selected.getByRole("checkbox").isChecked());
     assert.match(await page.locator("#summary").innerText(), /Selected 1/);
 
     // Same row objects and reversal in both steps. Only sort also changes columns.
@@ -144,6 +161,7 @@ async function tableSteps(
 
     await step("selectAll", () => page.locator("#summary a").click());
     assert.equal(await selected.count(), size);
+    if (heavy) assert.equal(await checked.count(), size);
     assert.ok((await page.locator("#summary").innerText()).includes("Selected " + size));
     await page.evaluate(() => window.scrollTo(0, 0));
     await step("scroll", () => page.evaluate(() => window.scrollTo(0, 100)));
@@ -154,6 +172,7 @@ async function tableSteps(
     assert.equal(await first.first().textContent(), String(size + 1));
     assert.equal(await rows.count(), size);
     assert.equal(await selected.count(), 0);
+    if (heavy) assert.equal(await checked.count(), 0);
     assert.ok(await page.locator("#summary").getByText("Selected 0", { exact: true }).isVisible());
 
     await page.evaluate(() => window.scrollTo(0, 0));

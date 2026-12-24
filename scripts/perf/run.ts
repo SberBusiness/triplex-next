@@ -16,6 +16,8 @@ if (!selected.length) {
 }
 if (!existsSync("dist/package.json")) throw new Error("Сначала выполните npm run build");
 const smoke = process.argv.includes("--smoke");
+const heavy = process.argv.includes("--heavy");
+if (heavy && process.argv[2] !== "MasterTable") throw new Error("--heavy доступен только для MasterTable");
 const warmups = smoke ? 0 : 3;
 const runs = smoke ? 1 : 20;
 const folder = resolve(".cache/perf", new Date().toISOString().replaceAll(":", "-"));
@@ -33,6 +35,7 @@ const meta = {
     node: process.version,
     warmups,
     runs,
+    heavy,
 };
 
 async function measure(mode: TMode) {
@@ -57,7 +60,7 @@ async function measure(mode: TMode) {
             const adaptive = ["Tooltip", "SuggestField", "MasterTable"].includes(family);
             for (const width of adaptive ? [1280, 390] : [1280]) {
                 for (const size of SIZES[family]) {
-                    const id = [mode, family, width, size].join("-");
+                    const id = [mode, family, width, size].join("-") + (heavy ? "-heavy" : "");
                     console.log(id);
                     const viewport = { width, height: 800 };
                     const page = await browser.newPage({ viewport });
@@ -66,11 +69,11 @@ async function measure(mode: TMode) {
                     page.on("pageerror", (err) => errors.push(err));
                     await page.goto(url);
                     await page.evaluate(
-                        async ({ family, size }) => {
+                        async ({ family, size, heavy }) => {
                             await document.fonts.ready;
-                            window.bench.prepare(family, size);
+                            window.bench.prepare(family, size, heavy);
                         },
-                        { family, size },
+                        { family, size, heavy },
                     );
                     const cdp = await page.context().newCDPSession(page);
                     await cdp.send("Performance.enable");
@@ -79,10 +82,10 @@ async function measure(mode: TMode) {
                         return cdp.send("Memory.getDOMCounters");
                     };
                     const samples: Record<string, ISample[]> = {};
-                    for (let i = 0; i < warmups; i++) await cycle(page, cdp, mode, family, width === 390, size);
+                    for (let i = 0; i < warmups; i++) await cycle(page, cdp, mode, family, width === 390, size, heavy);
                     const before = await memory();
                     for (let i = 0; i < runs; i++) {
-                        const row = await cycle(page, cdp, mode, family, width === 390, size);
+                        const row = await cycle(page, cdp, mode, family, width === 390, size, heavy);
                         for (const [step, value] of Object.entries(row)) (samples[step] ??= []).push(value);
                         if (errors.length) throw errors[0];
                     }

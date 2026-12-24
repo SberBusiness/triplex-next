@@ -87,8 +87,8 @@ const eventOptions = { type: "event", durationThreshold: 16 };
 observer.observe(eventOptions);
 observer.observe({ type: "longtask" });
 
-function fixture(family: TFamily, size: number) {
-    const table = family === "MasterTable" ? createTableData(size, renderCell) : null;
+function fixture(family: TFamily, size: number, heavy: boolean) {
+    const table = family === "MasterTable" ? createTableData(size, renderCell, heavy) : null;
     const rows = Array.from({ length: size }, (_, i) => ({ id: "item-" + i, label: "Item " + i }));
     const nodes = rows.map(({ id, label }, i) => (
         <TreeView.Node id={id} key={id}>
@@ -143,8 +143,8 @@ let update: (action: TUpdate) => void;
 let start = 0;
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 const bench = {
-    prepare(family: TFamily, size: number) {
-        update = fixture(family, size);
+    prepare(family: TFamily, size: number, heavy = false) {
+        update = fixture(family, size, heavy);
     },
     begin() {
         treeRenderCalls = 0;

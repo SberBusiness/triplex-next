@@ -74,6 +74,29 @@ describe("LightBoxViewManager", () => {
         ).toBe(false);
     });
 
+    it("keeps the breakpoint in sync with the measured width before the resize notification", () => {
+        const measure = vi
+            .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+            .mockReturnValue(createRect({ width: 575 }));
+        const { container, rerender } = renderViewManager();
+        const narrow = LightBoxViewManagerConsts.breakPointsClassNames["less-or-equal-media-point-0"];
+        const wide = LightBoxViewManagerConsts.breakPointsClassNames["more-media-point-0"];
+
+        expect(mountNode).toHaveClass(narrow);
+
+        for (const [width, expected, previous] of [
+            [1200, wide, narrow],
+            [575, narrow, wide],
+        ] as const) {
+            measure.mockReturnValue(createRect({ width }));
+            rerender(<LightBoxViewManager lightBoxMountNode={mountNode} lightBoxViewManagerNode={viewManagerNode} />);
+
+            expect(container.querySelector("style")?.textContent).toContain(`--lightBox-screen-width: ${width}px`);
+            expect(mountNode).toHaveClass(expected);
+            expect(mountNode).not.toHaveClass(previous);
+        }
+    });
+
     it("removes scope and breakpoint class names from the mount node on unmount", () => {
         vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(createRect({ width: 500 }));
         const { unmount } = renderViewManager();

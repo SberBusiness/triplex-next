@@ -77,6 +77,15 @@ export class PhoneUtils {
             return cleanPhone.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, "+7 ($1) $2-$3-$4");
         }
 
-        return phone.replace(/^(.?\d)\s(\d.*)\s(\d.*)$/, "$1 ($2) $3");
+        // Ищем последний разделитель перед цифрой. Отдельная проверка остатка
+        // сохраняет линейное время разбора даже для некорректного номера.
+        const match = /^(.?\d)\s(\d.*)\s(?=\d)/.exec(phone);
+        if (!match) {
+            return phone;
+        }
+
+        const [prefix, countryCode, areaCode] = match;
+        const subscriberNumber = phone.slice(prefix.length);
+        return /^\d.*$/.test(subscriberNumber) ? `${countryCode} (${areaCode}) ${subscriberNumber}` : phone;
     }
 }

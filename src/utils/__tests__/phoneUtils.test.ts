@@ -48,6 +48,22 @@ describe("Тестирование функции PhoneUtils.formatCallCenterPho
         expect(PhoneUtils.formatCallCenterPhone("111")).toBe("111");
     });
 
+    it("Для нестандартного номера отделяет последнюю часть, начинающуюся с цифры", () => {
+        expect(PhoneUtils.formatCallCenterPhone("+7 12 34 56 доб.")).toBe("+7 (12 34) 56 доб.");
+        expect(PhoneUtils.formatCallCenterPhone("1\t23\u00a045")).toBe("1 (23) 45");
+        expect(PhoneUtils.formatCallCenterPhone("1 23 доб.")).toBe("1 23 доб.");
+    });
+
+    it("Допускает перенос строки как разделитель, но не внутри последней части номера", () => {
+        expect(PhoneUtils.formatCallCenterPhone("1 23\n45")).toBe("1 (23) 45");
+        expect(PhoneUtils.formatCallCenterPhone("1 23 45\nдоб.")).toBe("1 23 45\nдоб.");
+    });
+
+    it("Возвращает длинную строку с некорректным окончанием без изменений", () => {
+        const phone = "+7 " + "12 ".repeat(10_000) + "34\nдоб.";
+        expect(PhoneUtils.formatCallCenterPhone(phone)).toBe(phone);
+    });
+
     it("Неверные аргументы", () => {
         expect(PhoneUtils.formatCallCenterPhone(null)).toBe("");
         // @ts-expect-error проверяем вызов без обязательного аргумента

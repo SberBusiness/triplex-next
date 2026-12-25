@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Primary, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, ArgTypes, Heading } from "@storybook/addon-docs/blocks";
 import { Puller } from "@sberbusiness/triplex-next";
 import {
     DefaultRender,
@@ -34,7 +34,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={Puller} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>
@@ -57,7 +57,7 @@ const openPuller: TPlay = async ({ canvas, userEvent, viewMode }) => {
 };
 
 const PLAYGROUND_ARGS: IPlaygroundProps = {
-    // Закрыт: через <Primary /> Playground рендерится и на docs-странице (см. openPuller).
+    // Playground рендерится в Docs, поэтому Puller изначально закрыт.
     opened: false,
     title: "Title",
     listLoading: false,

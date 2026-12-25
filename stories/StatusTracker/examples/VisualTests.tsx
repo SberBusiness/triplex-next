@@ -13,7 +13,7 @@ import { SuccessStsIcon84, ErrorStsIcon84 } from "@sberbusiness/icons-next";
 export const VisualTests = () => (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 24 }}>
         {/* Широкий родитель: карточка растягивается, контент остаётся по центру. */}
-        <div style={{ width: 600, padding: 24, background: "#E9EDF1" }}>
+        <div className="status-tracker-example" style={{ width: 600, padding: 24 }}>
             <StatusTracker type={EStatusTrackerType.APPROVED}>
                 <StatusTracker.Media>
                     <SuccessStsIcon84 />
@@ -37,7 +37,7 @@ export const VisualTests = () => (
         </div>
 
         {/* Выравнивание BOTTOM: только футер с двумя кнопками и пояснением. */}
-        <div style={{ width: 320, height: 420, padding: 24, background: "#E9EDF1" }}>
+        <div className="status-tracker-example" style={{ width: 320, height: 420, padding: 24 }}>
             <StatusTracker type={EStatusTrackerType.DRAFT} verticalAlign={EStatusTrackerVerticalAlign.BOTTOM}>
                 <StatusTracker.Footer>
                     <StatusTracker.Footer.Button theme={EButtonTheme.GENERAL} size={EComponentSize.MD}>
@@ -54,7 +54,7 @@ export const VisualTests = () => (
         </div>
 
         {/* Закрываемый Alert с ошибкой и группа статусов без Header и Footer. */}
-        <div style={{ width: 320, padding: 24, background: "#E9EDF1" }}>
+        <div className="status-tracker-example" style={{ width: 320, padding: 24 }}>
             <StatusTracker type={EStatusTrackerType.REJECTED}>
                 <StatusTracker.Media>
                     <ErrorStsIcon84 />

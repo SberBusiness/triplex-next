@@ -1,4 +1,4 @@
-import { ArgTypes, Controls, Description, Heading, Primary, Stories, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Controls, Description, Heading, Canvas, Stories, Title } from "@storybook/addon-docs/blocks";
 import type { Meta, StoryObj } from "@storybook/react";
 import React from "react";
 import { CollapsibleTreeExtended } from "../../src/components/CollapsibleTreeExtended/CollapsibleTreeExtended";
@@ -29,7 +29,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={CollapsibleTreeExtended} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

@@ -1,4 +1,4 @@
-import { Controls, Description, Heading, Primary, Stories, Title } from "@storybook/addon-docs/blocks";
+import { Controls, Description, Heading, Canvas, Stories, Title } from "@storybook/addon-docs/blocks";
 import type { Meta, StoryObj } from "@storybook/react";
 import React from "react";
 import { TreeView } from "@sberbusiness/triplex-next";
@@ -32,7 +32,7 @@ const meta = {
                         и стандартных HTML-атрибутов (docs/ai/stories-guide.md, «Исключение для компонентов без props»).
                         Playground при этом оставлен — он показывает композицию и вложенность, чего статичные примеры не дают. */}
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

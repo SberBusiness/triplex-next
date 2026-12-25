@@ -39,6 +39,7 @@ export * from "./ImageGallery";
 export * from "./ImageGalleryExtended";
 export * from "./Island";
 export * from "./IslandAccordion";
+export * from "./IslandStatus";
 export * from "./IslandWidget";
 export * from "./KeyDownListener";
 export * from "./LightBox";

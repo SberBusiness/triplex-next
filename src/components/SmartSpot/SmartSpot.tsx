@@ -1,83 +1,70 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import clsx from "clsx";
-import { useLatestRef } from "../../utils/refs";
-import { DEFAULT_BLUR, ISmartSpotSpot, SPOTS_BY_TYPE } from "./consts";
-import { ESmartSpotAnimation, ESmartSpotShape, ESmartSpotType } from "./enums";
+import { DEFAULT_BLUR } from "./consts";
+import { ESmartSpotAnimation, ESmartSpotShape } from "./enums";
 import { getSmartSpotDuration, getSmartSpotFrame } from "./utils";
+import { useLatestRef } from "../../utils/refs";
 import styles from "./styles/SmartSpot.module.less";
 
 /** Свойства компонента SmartSpot. */
-export interface ISmartSpotProps extends React.HTMLAttributes<HTMLDivElement> {
-    /** Тип: задаёт цвета и набор пятен. */
-    type: ESmartSpotType;
-    /** Пресет анимации. По умолчанию ESmartSpotAnimation.DRIFT. */
+export interface ISmartSpotProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color" | "style"> {
+    /** Цвет или градиент заливки фигуры. */
+    color?: string;
+    /** Пресет анимации. */
     animation?: ESmartSpotAnimation;
-    /** Размытие слоя пятен, px. По умолчанию 60. */
+    /** Размытие фигуры, px. */
     blur?: number;
-    /** Дистанция движения слоя пятен (радиус эллипса по горизонтали), px. По умолчанию 50. Влияет только на Drift. @default 50 */
-    distance?: number;
-    /** Длительность одного цикла анимации, мс. По умолчанию 6000. Смена значения не перезапускает анимацию. @default 6000 */
+    /** Отклонение масштаба от базового значения для анимации Breathing, доли единицы. */
+    breathingAmplitude?: number;
+    /** Дистанция движения фигуры (радиус эллипса по горизонтали) для анимации Drift, px. */
+    driftDistance?: number;
+    /** Длительность одного цикла анимации, мс. Смена значения не перезапускает анимацию. */
     duration?: number;
-    /** Форма пятен. По умолчанию ESmartSpotShape.CIRCLE. */
+    /** Форма пятна. */
     shape?: ESmartSpotShape;
 }
 
-/** Inline-стиль корня: размытие слоя пятен. */
 interface ISmartSpotStyle extends React.CSSProperties {
-    "--triplex-next-runtime-SmartSpot-Blur_Sigma": string;
+    "--triplex-next-runtime-SmartSpot-Blur": string;
+    "--triplex-next-runtime-SmartSpot-Color"?: string;
 }
 
-/** Inline-стиль пятна: геометрия и прозрачность из SPOTS_BY_TYPE. */
-interface ISmartSpotSpotStyle extends React.CSSProperties {
-    "--triplex-next-runtime-SmartSpot-Spot_X": string;
-    "--triplex-next-runtime-SmartSpot-Spot_Y": string;
-    "--triplex-next-runtime-SmartSpot-Spot_Size": string;
-    "--triplex-next-runtime-SmartSpot-Spot_Opacity": number;
-}
-
-const getSpotStyle = ({ x, y, diameter, opacity }: ISmartSpotSpot): ISmartSpotSpotStyle => ({
-    "--triplex-next-runtime-SmartSpot-Spot_X": `${x}px`,
-    "--triplex-next-runtime-SmartSpot-Spot_Y": `${y}px`,
-    "--triplex-next-runtime-SmartSpot-Spot_Size": `${diameter}px`,
-    "--triplex-next-runtime-SmartSpot-Spot_Opacity": opacity,
-});
-
-/**
- * Подложка статуса на прозрачном фоне: четыре размытых пятна, которые анимируются по выбранному пресету.
- * Заполняет родителя; children отображаются поверх подложки.
- */
+/** Отдельная декоративная фигура с настраиваемым цветом, размытием и анимацией. */
 export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
     (
         {
-            type,
             animation = ESmartSpotAnimation.DRIFT,
             blur = DEFAULT_BLUR,
-            distance,
+            breathingAmplitude,
+            driftDistance,
             duration,
             shape = ESmartSpotShape.CIRCLE,
             className,
-            style,
-            children,
-            ...restProps
+            color,
+            ...rest
         },
         ref,
     ) => {
-        const moveRef = React.useRef<HTMLDivElement>(null);
-        // distance и duration читаются в каждом кадре, поэтому их смена не перезапускает анимацию.
-        const distanceRef = useLatestRef(distance);
+        // Элемент-родитель, отвечающий за смещение и масштаб пятна в соответствии с кадрами анимации
+        const moveRef = useRef<HTMLDivElement>(null);
+        const breathingAmplitudeRef = useLatestRef(breathingAmplitude);
+        const driftDistanceRef = useLatestRef(driftDistance);
         const durationRef = useLatestRef(duration);
 
-        React.useEffect(() => {
+        const classNames = clsx(styles.smartSpot, styles[shape], className);
+
+        useEffect(() => {
             const move = moveRef.current;
 
             if (!move) {
                 return undefined;
             }
 
-            // Кадр пишется напрямую в style слоя, чтобы не вызывать ререндер на каждом кадре.
             const applyFrame = (t: number) => {
+                // Кадр анимации в момент времени t, мс: сдвиг по осям и масштаб фигуры
                 const frame = getSmartSpotFrame(animation, t, {
-                    distance: distanceRef.current,
+                    breathingAmplitude: breathingAmplitudeRef.current,
+                    driftDistance: driftDistanceRef.current,
                     duration: durationRef.current,
                 });
 
@@ -92,45 +79,37 @@ export const SmartSpot = React.forwardRef<HTMLDivElement, ISmartSpotProps>(
                 return undefined;
             }
 
-            // Прогресс цикла (0..1) накапливается по кадрам, поэтому при смене duration движение продолжается
-            // с текущей точки, а не перескакивает.
+            // Цикл анимации
             let progress = 0;
             let lastTime = performance.now();
             let rafId = requestAnimationFrame(function tick(now) {
                 const period = getSmartSpotDuration(animation, durationRef.current);
 
                 if (period > 0) {
-                    // Метка первого кадра может оказаться раньше performance.now() на момент запуска.
+                    // Какая доля цикла пройдена в момент времени now, [0; 1]
                     progress = (progress + Math.max(0, now - lastTime) / period) % 1;
                 }
+
                 lastTime = now;
+                // Текущий кадр анимации, мс: доля цикла * длительность цикла
                 applyFrame(progress * period);
+                // Планирует следующий кадр анимации, если цикл не закончился
                 rafId = requestAnimationFrame(tick);
             });
 
             return () => cancelAnimationFrame(rafId);
-        }, [animation, distanceRef, durationRef]);
+        }, [animation, breathingAmplitudeRef, driftDistanceRef, durationRef]);
 
-        const rootStyle: ISmartSpotStyle = {
-            ...style,
-            "--triplex-next-runtime-SmartSpot-Blur_Sigma": `${blur}px`,
+        const spotStyle: ISmartSpotStyle = {
+            "--triplex-next-runtime-SmartSpot-Blur": `${blur}px`,
+            "--triplex-next-runtime-SmartSpot-Color": color,
         };
 
         return (
-            <div
-                {...restProps}
-                className={clsx(styles.smartSpot, styles[type], styles[shape], className)}
-                style={rootStyle}
-                ref={ref}
-            >
-                <div className={styles.blur} aria-hidden="true">
-                    <div className={styles.move} ref={moveRef}>
-                        {SPOTS_BY_TYPE[type].map((spot, index) => (
-                            <span key={index} className={styles.spot} style={getSpotStyle(spot)} />
-                        ))}
-                    </div>
+            <div className={classNames} {...rest} style={spotStyle} ref={ref} aria-hidden="true">
+                <div className={styles.move} ref={moveRef}>
+                    <span className={styles.spot} />
                 </div>
-                {children && <div className={styles.content}>{children}</div>}
             </div>
         );
     },

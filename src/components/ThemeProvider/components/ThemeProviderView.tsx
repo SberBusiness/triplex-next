@@ -1,14 +1,9 @@
 import React, { useEffect, useMemo } from "react";
-import { defaultsDeep } from "lodash-es";
-import { TDesignTokens, TDesignTokensPartial } from "../../DesignTokens/types/DesignTokensTypes";
+import { TDesignTokensPartial } from "../../DesignTokens/types/DesignTokensTypes";
+import { mergeThemeTokens } from "../../DesignTokens/mergeThemeTokens";
 import { ThemeProviderContext } from "../ThemeProviderContext";
+import { getTemporaryThemeClassAttrName } from "../themeScopeClasses";
 import { ETriplexNextTheme } from "../ETriplexNextTheme";
-import {
-    DesignTokensCore,
-    DesignTokensCoreThemeDark,
-    DesignTokensComponents,
-    DesignTokensComponentsThemeDark,
-} from "../../DesignTokens";
 
 interface IThemeProviderViewProps {
     /** Дизайн-тема Triplex Next. */
@@ -37,25 +32,21 @@ export const ThemeProviderView: React.FC<IThemeProviderViewProps> = ({
     useEffect(() => {
         const scopeElement = scopeRef.current;
 
-        if (!scopeClassName) {
+        if (!scopeElement || !scopeClassName) {
             return;
         }
 
-        scopeElement?.classList.add(scopeClassName);
+        scopeElement.classList.add(scopeClassName);
+        // Атрибут удаляется, чтобы Tooltip сохранил класс темы при закрытии.
+        scopeElement.removeAttribute(getTemporaryThemeClassAttrName(scopeClassName));
 
         return () => {
-            scopeElement?.classList.remove(scopeClassName);
+            scopeElement.classList.remove(scopeClassName);
         };
     }, [scopeClassName, scopeRef]);
 
     const value = useMemo(() => {
-        // Не менять порядок, иначе токены темы будут переопределять пользовательские значения.
-        const tokens: TDesignTokens = defaultsDeep(
-            {},
-            tokensProps,
-            theme === ETriplexNextTheme.LIGHT ? DesignTokensCore : DesignTokensCoreThemeDark,
-            theme === ETriplexNextTheme.LIGHT ? DesignTokensComponents : DesignTokensComponentsThemeDark,
-        );
+        const tokens = mergeThemeTokens(theme, tokensProps);
 
         return { scopeClassName, theme, tokens };
     }, [scopeClassName, theme, tokensProps]);

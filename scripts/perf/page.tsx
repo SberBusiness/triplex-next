@@ -14,6 +14,7 @@ import {
 } from "@sberbusiness/triplex-next";
 import "@sberbusiness/triplex-next/styles/triplex-next.css";
 import "@sberbusiness/icons-next/styles/icons.css";
+import { createTableData, Documents } from "./masterTable";
 import type { TFamily, TUpdate } from "./scenarios";
 
 const Tip = ({ open }: { open: boolean }) => {
@@ -66,9 +67,14 @@ const Themed = ({ action }: { action: TUpdate }) => {
     );
 };
 
-// Only count calls to the root nodes’ render props in profiling builds.
-const PROFILE_TREE = import.meta.env.VITE_PROFILE_TREE === "true";
+// Count render props only in profiling builds.
+const PROFILING = import.meta.env.VITE_PROFILING === "true";
 let treeRenderCalls = 0;
+let tableCellCalls = 0;
+const renderCell = (value: string) => {
+    if (PROFILING) tableCellCalls++;
+    return value;
+};
 let commits: number[] = [];
 const onRender: React.ProfilerOnRenderCallback = (_id, _phase, duration) => commits.push(duration);
 let events: PerformanceEntry[] = [];
@@ -77,14 +83,15 @@ const eventOptions = { type: "event", durationThreshold: 16 };
 observer.observe(eventOptions);
 observer.observe({ type: "longtask" });
 
-function fixture(family: TFamily, size: number) {
+function fixture(family: TFamily, size: number, heavy: boolean) {
     const main = document.querySelector("main");
     if (!main) throw new Error("Missing benchmark root");
+    const table = family === "MasterTable" ? createTableData(size, renderCell, heavy) : null;
     const rows = Array.from({ length: size }, (_, i) => ({ id: "item-" + i, label: "Item " + i }));
     const nodes = rows.map(({ id, label }, i) => (
         <TreeView.Node id={id} key={id}>
             {({ activeNode, openedNode, setOpenedNode }) => {
-                if (PROFILE_TREE) treeRenderCalls++;
+                if (PROFILING) treeRenderCalls++;
                 return (
                     <>
                         <span data-active={activeNode} onClick={() => setOpenedNode(!openedNode)}>
@@ -110,6 +117,8 @@ function fixture(family: TFamily, size: number) {
                 ));
             case "TreeView":
                 return <TreeView>{nodes}</TreeView>;
+            case "MasterTable":
+                return table && <Documents data={table} />;
             case "SuggestField":
                 return <Search options={rows} />;
             case "Tooltip":
@@ -136,11 +145,12 @@ let update: (action: TUpdate) => void;
 let start = 0;
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 const bench = {
-    prepare(family: TFamily, size: number) {
-        update = fixture(family, size);
+    prepare(family: TFamily, size: number, heavy = false) {
+        update = fixture(family, size, heavy);
     },
     begin() {
         treeRenderCalls = 0;
+        tableCellCalls = 0;
         commits = [];
         events = [];
         start = performance.now();
@@ -156,7 +166,8 @@ const bench = {
         const entries = events.concat(observer.takeRecords()).filter((e) => e.startTime >= start);
         const durations = entries.filter((e) => e.entryType === "event").map((e) => e.duration);
         return {
-            treeRenderCalls: PROFILE_TREE ? treeRenderCalls : null,
+            treeRenderCalls: PROFILING ? treeRenderCalls : null,
+            tableCellCalls: PROFILING ? tableCellCalls : null,
             commits: commits.length,
             reactMs: commits.reduce((a, b) => a + b, 0),
             dom: document.body.querySelectorAll("*").length,

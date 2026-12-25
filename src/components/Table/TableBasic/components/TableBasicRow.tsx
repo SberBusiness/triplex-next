@@ -9,19 +9,34 @@ import {
     mapHorizontalAlignToClassName,
     mapVerticalAlignToClassName,
 } from "@sberbusiness/triplex-next/components/Table/utils";
-import {
-    ITableBasicColumn,
-    ITableBasicRow,
-    ITableRowCellSpanProps,
-} from "@sberbusiness/triplex-next/components/Table/TableBasic/types";
+import { ITableBasicColumn, ITableBasicRow } from "@sberbusiness/triplex-next/components/Table/TableBasic/types";
 import { ECellType, EVerticalAlign } from "@sberbusiness/triplex-next/components/Table/TableBasic/enums";
 import { ETextSize } from "@sberbusiness/triplex-next/components/Typography/enums";
 import { Text } from "@sberbusiness/triplex-next/components/Typography/Text";
+
+/** Общие для всех строк параметры ячейки в текущем рендере таблицы. */
+export const getCellPresentation = (column: ITableBasicColumn) => {
+    const { width } = column;
+    const cellType = column.cellType ?? ECellType.TEXT;
+    // Текст выравнивается по базовой линии, произвольная разметка — по верхнему краю ячейки.
+    const verticalAlign =
+        column.verticalAlign ?? (cellType === ECellType.TEXT ? EVerticalAlign.BASELINE : EVerticalAlign.TOP);
+    const classNames = clsx(
+        mapCellTypeToClassName(cellType),
+        mapHorizontalAlignToClassName(column.horizontalAlign),
+        mapVerticalAlignToClassName(verticalAlign),
+    );
+    return { cellType, classNames, style: width ? { width } : undefined };
+};
+
+type TCellPresentation = ReturnType<typeof getCellPresentation>;
 
 /** Свойства компонента TableBasicRow. */
 interface ITableBasicRowProps {
     /** Структура заголовков таблицы. */
     columns: ITableBasicColumn[];
+    /** Параметры ячеек в том же порядке, что и columns. */
+    presentations?: TCellPresentation[];
     /** Значение для вывода в строке. */
     data: ITableBasicRow;
     /** Функция обработки клика по строке таблицы. */
@@ -50,36 +65,34 @@ const renderCellContent = (cellNode: React.ReactNode, cellType: ECellType) => {
 };
 
 /** Компонент строки в теле таблицы. */
-export const TableBasicRow = ({ columns, data, onClickRow }: ITableBasicRowProps) => {
+export const TableBasicRow = ({
+    columns,
+    presentations = columns.map(getCellPresentation),
+    data,
+    onClickRow,
+}: ITableBasicRowProps) => {
     const { rowKey, rowData, rowLayout, ariaAttributes, dataAttributes, selected = false } = data;
 
     const classNameTr = clsx({ [styles.selected]: selected, selected });
     const dataTestId = dataAttributes?.["test-id"];
 
-    const renderTd = (column: ITableBasicColumn, value: React.ReactNode, spanProps?: ITableRowCellSpanProps) => {
-        // Столбец скрыт.
-        if (column.hidden) {
+    const renderTd = (column: ITableBasicColumn, index: number) => {
+        const { fieldKey } = column;
+        // Как и Object.keys, учитываем только собственные перечисляемые поля строки.
+        if (column.hidden || !Object.prototype.propertyIsEnumerable.call(rowData, fieldKey)) {
             return null;
         }
 
+        const value: React.ReactNode = rowData[fieldKey];
         const cellNode: React.ReactNode = column.renderCell ? column.renderCell(value) : value;
-        const cellType = column.cellType ?? ECellType.TEXT;
-        // Текст выравнивается по базовой линии, произвольная разметка — по верхнему краю ячейки.
-        const verticalAlign =
-            column.verticalAlign ?? (cellType === ECellType.TEXT ? EVerticalAlign.BASELINE : EVerticalAlign.TOP);
-        const classNames = clsx(
-            mapCellTypeToClassName(cellType),
-            mapHorizontalAlignToClassName(column.horizontalAlign),
-            mapVerticalAlignToClassName(verticalAlign),
-        );
-
+        const { cellType, classNames, style } = presentations[index];
         return (
             <td
-                key={column.fieldKey}
+                key={fieldKey}
                 className={classNames}
-                {...spanProps}
-                data-test-id={dataTestId && `${dataTestId}__${column.fieldKey}${DataTestId.Table.TableBasic.td}`}
-                style={column.width ? { width: column.width } : undefined}
+                {...rowLayout?.[fieldKey]}
+                data-test-id={dataTestId && `${dataTestId}__${fieldKey}${DataTestId.Table.TableBasic.td}`}
+                style={style}
             >
                 {renderCellContent(cellNode, cellType)}
             </td>
@@ -93,12 +106,7 @@ export const TableBasicRow = ({ columns, data, onClickRow }: ITableBasicRowProps
             {...(ariaAttributes && getAriaHTMLAttributes(ariaAttributes))}
             {...(dataAttributes && getDataHTMLAttributes(dataAttributes))}
         >
-            {columns.map((column) =>
-                // Ячейка рендерится, только если в данных строки есть соответствующий ключ.
-                Object.keys(rowData).includes(column.fieldKey)
-                    ? renderTd(column, rowData[column.fieldKey], rowLayout?.[column.fieldKey])
-                    : null,
-            )}
+            {columns.map(renderTd)}
         </tr>
     );
 };

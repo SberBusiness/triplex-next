@@ -26,10 +26,8 @@ const rectComparedKeys = ["top", "left", "width", "height"];
  */
 const viewManagerCountByMountNode = new WeakMap<HTMLDivElement, number>();
 
-/** Удаляет с mount-ноды класс области видимости CSS-переменных и breakpoint-классы. */
-const removeClassNamesFromMountNode = (mountNode: HTMLDivElement) => {
-    mountNode.classList.remove(lightBoxMountNodeClassName);
-
+/** Удаляет с mount-ноды классы предыдущей раскладки. */
+const removeBreakpointClasses = (mountNode: HTMLDivElement) => {
     Array.from(mountNode.classList).forEach((className) => {
         if (className.includes("LB-")) {
             mountNode.classList.remove(className);
@@ -55,13 +53,13 @@ export const LightBoxViewManager: React.FC<ILightBoxViewManagerProps> = ({
 }) => {
     // Координаты DOM ноды, в границах которой рендерится LightBox.
     const [rectViewNode, setRectViewNode] = useState<DOMRect>();
-    // Класснеймы, рассчитанные на основе ширины области LightBox.
-    const [breakPointsClassNames, setBreakPointsClassNames] = useState<string>("");
+    // Класс и CSS-переменные должны опираться на один и тот же замер.
+    const breakPointsClassNames = rectViewNode && getBreakPointsClassNames(rectViewNode);
     // DOM нода, в границах которой рендерится LightBox.
     const viewNodeRef = useRef<HTMLDivElement | null>(null);
 
     /** Обновление координат viewNode, если они изменились. */
-    const updateRect = () => {
+    const updateRect = useCallback(() => {
         if (viewNodeRef.current) {
             const nextRect = viewNodeRef.current.getBoundingClientRect();
 
@@ -69,36 +67,9 @@ export const LightBoxViewManager: React.FC<ILightBoxViewManagerProps> = ({
                 isEqual(pick(prevRect, rectComparedKeys), pick(nextRect, rectComparedKeys)) ? prevRect : nextRect,
             );
         }
-    };
-
-    /** Обновление координат viewNode и breakpoint-класснеймов. */
-    const updateRectAndClassNames = useCallback(() => {
-        if (viewNodeRef.current) {
-            const nextRect = viewNodeRef.current.getBoundingClientRect();
-            setRectViewNode(nextRect);
-            setBreakPointsClassNames(getBreakPointsClassNames(nextRect));
-        }
     }, []);
 
-    /** Подстановка breakpoint-класснеймов в lightBoxMountNode. */
-    const addClassNameToMountNode = useCallback(() => {
-        if (!breakPointsClassNames) {
-            return;
-        }
-
-        // Удаление предыдущих классов.
-        Array.from(lightBoxMountNode.classList).forEach((c) => {
-            if (c.includes("LB-")) {
-                lightBoxMountNode.classList.remove(c);
-            }
-        });
-
-        breakPointsClassNames.split(" ").forEach((c) => lightBoxMountNode.classList.add(c));
-    }, [breakPointsClassNames, lightBoxMountNode]);
-
     useLayoutEffect(() => {
-        updateRectAndClassNames();
-
         viewManagerCountByMountNode.set(
             lightBoxMountNode,
             (viewManagerCountByMountNode.get(lightBoxMountNode) ?? 0) + 1,
@@ -110,22 +81,26 @@ export const LightBoxViewManager: React.FC<ILightBoxViewManagerProps> = ({
             viewManagerCountByMountNode.set(lightBoxMountNode, nextCount);
 
             if (nextCount === 0) {
-                removeClassNamesFromMountNode(lightBoxMountNode);
+                lightBoxMountNode.classList.remove(lightBoxMountNodeClassName);
+                removeBreakpointClasses(lightBoxMountNode);
             }
         };
-    }, [lightBoxMountNode, updateRectAndClassNames]);
+    }, [lightBoxMountNode]);
 
     useLayoutEffect(() => {
-        addClassNameToMountNode();
-    }, [breakPointsClassNames, addClassNameToMountNode]);
+        if (!breakPointsClassNames) {
+            return;
+        }
 
-    useLayoutEffect(() => {
-        updateRect();
-    });
+        removeBreakpointClasses(lightBoxMountNode);
+        lightBoxMountNode.classList.add(...breakPointsClassNames.split(" "));
+    }, [breakPointsClassNames, lightBoxMountNode]);
+
+    useLayoutEffect(updateRect);
 
     const { ref: resizeRef } = useResizeDetector({
         handleWidth: true,
-        onResize: updateRectAndClassNames,
+        onResize: updateRect,
         refreshMode: "throttle",
         refreshRate: 150,
     });

@@ -22,6 +22,7 @@ import {
     HeaderPage_Tokens,
     Island_Tokens,
     IslandAccordion_Tokens,
+    IslandStatus_Tokens,
     IslandWidget_Tokens,
     ImageGallery_Tokens,
     LightBox_Tokens,
@@ -80,6 +81,7 @@ import {
     TDesignTokensComponentsHeaderPageValue,
     TDesignTokensComponentsIslandValue,
     TDesignTokensComponentsIslandAccordionValue,
+    TDesignTokensComponentsIslandStatusValue,
     TDesignTokensComponentsIslandWidgetValue,
     TDesignTokensComponentsImageGalleryValue,
     TDesignTokensComponentsLightBoxValue,
@@ -161,6 +163,10 @@ export const DesignTokensComponentsThemeDark: TDesignTokensComponents = {
     IslandAccordion: GetTokensValueByTheme<TDesignTokensComponentsIslandAccordionValue>(
         ETriplexNextTheme.DARK,
         IslandAccordion_Tokens,
+    ),
+    IslandStatus: GetTokensValueByTheme<TDesignTokensComponentsIslandStatusValue>(
+        ETriplexNextTheme.DARK,
+        IslandStatus_Tokens,
     ),
     IslandWidget: GetTokensValueByTheme<TDesignTokensComponentsIslandWidgetValue>(
         ETriplexNextTheme.DARK,

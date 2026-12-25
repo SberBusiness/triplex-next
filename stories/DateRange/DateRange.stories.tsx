@@ -1,7 +1,7 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
 import { DateRange, EDateRangeShiftUnit } from "@sberbusiness/triplex-next";
-import { Title, Description, Primary, Controls, Stories, Heading, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Title, Description, Canvas, Controls, Stories, Heading, ArgTypes } from "@storybook/addon-docs/blocks";
 import {
     PlaygroundExample,
     DefaultExample,
@@ -32,7 +32,7 @@ const meta = {
                     <Heading>Props</Heading>
                     <ArgTypes of={DateRange} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

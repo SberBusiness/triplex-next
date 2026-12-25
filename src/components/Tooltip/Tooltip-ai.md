@@ -114,7 +114,7 @@ Tooltip.Link_Mobile_Shadow_Focus
 - Разбор `children` по типу элемента (`child.type === TooltipTarget`) означает, что обёртка субкомпонента в собственный компонент-прокси **не сработает** — узел просто не попадёт ни в один слот. Это осознанное ограничение, на нём построен весь состав.
 - Десктопная версия отслеживает положение целевого элемента опросом с интервалом 200мс (`REFRESH_INTERVAL_MS`) плюс слушатели `scroll` / `resize`. Отписка в `componentWillUnmount` и при закрытии обязательна.
 - Анимации появления/исчезновения длятся 500мс (`ENTER_EXIT_TRANSITION_DURATION_MS`). На это же время завязано снятие класса темы в `useTooltipTheme` — значения нужно менять синхронно.
-- `useTooltipTheme` считает открытые подсказки в `data-tooltip-theme-{scopeClassName}-counter`. Хук снимает класс только с меткой `data-triplex-next-theme-{scopeClassName}-temporary`. `ThemeProvider` убирает эту метку при установке класса на элемент из `scopeRef`.
+- `useTooltipTheme` считает открытые подсказки в `data-tooltip-theme-{key}-counter`. Хук снимает класс только с меткой `data-triplex-next-theme-{key}-temporary`. `ThemeProvider` убирает эту метку при установке класса на элемент из `scopeRef`. Ключ для обоих атрибутов кодирует `scopeClassName` с сохранением регистра.
 - `TooltipDesktop` и `TooltipDesktopBase` — классовые компоненты. Это исключение из правила «только функциональные компоненты» в `docs/ai/codestyle.md`: перевод на хуки затрагивает всю логику позиционирования и анимаций и требует отдельной задачи с визуальной регрессией.
 - Внутренние утилиты (`utils/Positioning.ts`, `utils/useTooltipTheme.ts`) через barrel не экспортируются.
 
@@ -202,3 +202,4 @@ Tooltip.Link_Mobile_Shadow_Focus
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны имена без строки в `docs/ai/ROADMAP.md` (`DropdownMobile`) и потребитель `SMSField` — `SMSField.Tooltip` рендерит `Tooltip`, ссылка стоит с его стороны. Пояснения к убранным именам сохранены прозой в «Связанные компоненты»; публичный API и поведение не затронуты. |
 | 2026-10-21 | **Breaking** (TRIPLEX-961): мобильная версия построена на `Puller` (бывший `DropdownMobile*`). `IDropdownMobileHeaderProps` перенесён из `types.ts` в `Puller/PullerHeader.tsx` как `IPullerHeaderProps` и больше не реэкспортируется из barrel `Tooltip`. |
 | 2026-12-21 | `Tooltip` сохраняет класс темы, который уже был на контейнере или который назначает `ThemeProvider` через `scopeRef`, в том числе при рендере в `document.body`. |
+| 2026-12-25 | `Tooltip` независимо учитывает и снимает классы тем, различающиеся только регистром, на общем контейнере. |

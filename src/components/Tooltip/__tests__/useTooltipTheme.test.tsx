@@ -3,9 +3,10 @@ import { render } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useTooltipTheme } from "../utils/useTooltipTheme";
 import { ThemeProvider } from "../../ThemeProvider/ThemeProvider";
+import { getTooltipThemeUsageCounterAttrName } from "../../ThemeProvider/themeScopeClasses";
 import { TEST_SCOPE_CLASS_NAME, ThemeContextWrapper } from "../../../../test-utils/theme";
 
-const COUNTER_ATTR = `data-tooltip-theme-${TEST_SCOPE_CLASS_NAME}-counter`;
+const COUNTER_ATTR = getTooltipThemeUsageCounterAttrName(TEST_SCOPE_CLASS_NAME);
 
 /** Компонент-обёртка, вызывающая тестируемый хук. */
 const ThemeConsumer: React.FC<{ open: boolean; container: Element }> = ({ open, container }) => {
@@ -128,6 +129,42 @@ describe("useTooltipTheme", () => {
 
         expect(container).toHaveClass(outerScopeClassName);
         expect(container).not.toHaveClass(TEST_SCOPE_CLASS_NAME);
+    });
+
+    it("should remove a temporary class when the provider class differs only in case", () => {
+        const scopeRef = { current: container };
+        const renderNestedTheme = (open: boolean) => (
+            <ThemeProvider scopeRef={scopeRef} scopeClassName="foo">
+                {renderTree(open, container, "Foo")}
+            </ThemeProvider>
+        );
+        const { rerender } = render(renderNestedTheme(true));
+
+        expect(container).toHaveClass("Foo", "foo");
+
+        rerender(renderNestedTheme(false));
+        vi.advanceTimersByTime(500);
+
+        expect(container).toHaveClass("foo");
+        expect(container).not.toHaveClass("Foo");
+    });
+
+    it("should clean up tooltip classes that differ only in case independently", () => {
+        const upper = renderHookComponent(true, container, "Foo");
+        const lower = renderHookComponent(true, container, "foo");
+
+        expect(container).toHaveClass("Foo", "foo");
+
+        upper.rerender(renderTree(false, container, "Foo"));
+        vi.advanceTimersByTime(500);
+
+        expect(container).not.toHaveClass("Foo");
+        expect(container).toHaveClass("foo");
+
+        lower.rerender(renderTree(false, container, "foo"));
+        vi.advanceTimersByTime(500);
+
+        expect(container).not.toHaveClass("foo");
     });
 
     it("should remove the theme class after the closing animation delay", () => {

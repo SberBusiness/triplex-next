@@ -19,6 +19,7 @@ import {
 } from "@sberbusiness/triplex-next/components/StatusTracker/enums";
 import { EMarkerStatus } from "@sberbusiness/triplex-next/components/Marker/enums";
 import { EComponentSize } from "@sberbusiness/triplex-next/enums/EComponentSize";
+import { EStatusType } from "@sberbusiness/triplex-next/enums/EStatusType";
 import { EAlertType } from "@sberbusiness/triplex-next/components/Alert/EAlertType";
 import { EButtonTheme } from "@sberbusiness/triplex-next/components/Button/enums";
 import { IButtonGeneralProps } from "@sberbusiness/triplex-next/components/Button/Button";
@@ -51,6 +52,11 @@ const expectSpotColor = (type: EStatusTrackerType, color: string) => {
 };
 
 describe("StatusTracker", () => {
+    it("Preserves the public status values and their order", () => {
+        expect(Object.values(EStatusTrackerType)).toEqual(["draft", "waiting", "warning", "rejected", "approved"]);
+        expect(EStatusType).toBe(EStatusTrackerType);
+    });
+
     it("Should render with default props", () => {
         render(
             <StatusTracker type={EStatusTrackerType.WAITING} data-testid="status-tracker">

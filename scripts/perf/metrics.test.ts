@@ -21,6 +21,7 @@ describe("performance review", () => {
             reactMs: 0,
             commits: 0,
             treeRenderCalls: null,
+            tableCellCalls: null,
         };
         expect(summarize([sample]).eventMs).toBeNull();
         const result = summarize([sample, { ...sample, eventMs: 24 }]);
@@ -30,7 +31,7 @@ describe("performance review", () => {
     it("различает семейство, все сценарии и неизвестный запрос", () => {
         expect(families("Button")).toEqual(["Button"]);
         expect(families("--all")).toEqual(
-            expect.arrayContaining(["Button", "ThemeProvider", "SuggestField", "Tooltip", "TreeView"]),
+            expect.arrayContaining(["Button", "ThemeProvider", "SuggestField", "Tooltip", "TreeView", "MasterTable"]),
         );
         expect(families("Missing")).toEqual([]);
     });

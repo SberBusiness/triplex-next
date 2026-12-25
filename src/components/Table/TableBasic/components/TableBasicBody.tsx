@@ -1,6 +1,6 @@
 import React from "react";
 import { ITableBasicColumn, ITableBasicRow } from "@sberbusiness/triplex-next/components/Table/TableBasic/types";
-import { TableBasicRow } from "@sberbusiness/triplex-next/components/Table/TableBasic/components/TableBasicRow";
+import { getCellPresentation, TableBasicRow } from "./TableBasicRow";
 import { clsx } from "clsx";
 import styles from "../styles/TableBasic.module.less";
 
@@ -22,6 +22,7 @@ export const TableBasicBody = ({ columns, data, highlightRowOnHover, onClickRow 
         return null;
     }
 
+    const presentations = columns.map(getCellPresentation);
     const clickEnabled = Boolean(onClickRow);
     // Кликабельные строки подсвечиваются при наведении всегда, без отдельного highlightRowOnHover.
     const hoverable = clickEnabled || Boolean(highlightRowOnHover);
@@ -33,7 +34,13 @@ export const TableBasicBody = ({ columns, data, highlightRowOnHover, onClickRow 
     return (
         <tbody className={className}>
             {data.map((rowData) => (
-                <TableBasicRow columns={columns} data={rowData} onClickRow={onClickRow} key={rowData.rowKey} />
+                <TableBasicRow
+                    presentations={presentations}
+                    columns={columns}
+                    data={rowData}
+                    onClickRow={onClickRow}
+                    key={rowData.rowKey}
+                />
             ))}
         </tbody>
     );

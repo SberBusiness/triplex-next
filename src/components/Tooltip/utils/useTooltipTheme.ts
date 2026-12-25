@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useToken } from "@sberbusiness/triplex-next/components/ThemeProvider";
+import {
+    getTemporaryThemeClassAttrName,
+    getTooltipThemeUsageCounterAttrName,
+} from "../../ThemeProvider/themeScopeClasses";
 
 /**
  * Задержка снятия класса темы после закрытия подсказки, мс.
@@ -7,12 +11,6 @@ import { useToken } from "@sberbusiness/triplex-next/components/ThemeProvider";
  * См. ENTER_EXIT_TRANSITION_DURATION_MS в TooltipDesktopBase.
  */
 const THEME_CLEANUP_DELAY_MS = 500;
-
-/**
- * Имя data-атрибута со счётчиком подсказок, которые сейчас используют класс темы на контейнере.
- * @param scopeClassName Класс темы.
- */
-const getUsageCounterAttrName = (scopeClassName: string) => `data-tooltip-theme-${scopeClassName}-counter`;
 
 /**
  * Хук для установки css-класса текущей темы на контейнер tooltip-а.
@@ -37,8 +35,12 @@ export function useTooltipTheme(open: boolean, renderContainer: Element) {
                     cleanupTimeoutRef.current = undefined;
                 }
 
+                // Атрибут показывает, что класс темы на контейнере назначен Tooltip.
+                const temporaryClassAttrName = getTemporaryThemeClassAttrName(scopeClassName);
+
                 if (!cl.contains(scopeClassName)) {
                     cl.add(scopeClassName);
+                    renderContainer.setAttribute(temporaryClassAttrName, "");
                 }
 
                 if (!hasUsageRef.current) {
@@ -55,7 +57,7 @@ export function useTooltipTheme(open: boolean, renderContainer: Element) {
 
                         // За время задержки контейнер могла занять эта же или другая подсказка — класс ещё нужен.
                         if (getTooltipThemeUsage(renderContainer, scopeClassName) <= 0) {
-                            cl.remove(scopeClassName);
+                            removeTemporaryThemeClass(renderContainer, scopeClassName);
                         }
                     }, THEME_CLEANUP_DELAY_MS);
                 }
@@ -79,21 +81,33 @@ export function useTooltipTheme(open: boolean, renderContainer: Element) {
                 return;
             }
 
-            const cl = renderContainer.classList;
-
             if (hasUsageRef.current) {
                 hasUsageRef.current = false;
 
                 const usage = decTooltipThemeUsage(renderContainer, scopeClassName);
                 if (usage <= 0) {
-                    cl.remove(scopeClassName);
+                    removeTemporaryThemeClass(renderContainer, scopeClassName);
                 }
             } else if (hasPendingCleanup && getTooltipThemeUsage(renderContainer, scopeClassName) <= 0) {
                 // Снятие класса было отложено, но ждать больше нечему — снимаем сразу.
-                cl.remove(scopeClassName);
+                removeTemporaryThemeClass(renderContainer, scopeClassName);
             }
         };
     }, [renderContainer, scopeClassName]);
+}
+
+/**
+ * Снимает класс темы, пока у контейнера есть атрибут temporaryClassAttrName.
+ * @param node Контейнер рендера подсказки.
+ * @param scopeClassName Класс темы.
+ */
+function removeTemporaryThemeClass(node: Element, scopeClassName: string) {
+    const temporaryClassAttrName = getTemporaryThemeClassAttrName(scopeClassName);
+
+    if (node.hasAttribute(temporaryClassAttrName)) {
+        node.classList.remove(scopeClassName);
+        node.removeAttribute(temporaryClassAttrName);
+    }
 }
 
 /**
@@ -102,7 +116,7 @@ export function useTooltipTheme(open: boolean, renderContainer: Element) {
  * @param scopeClassName Класс темы.
  */
 function getTooltipThemeUsage(node: Element, scopeClassName: string): number {
-    const counterAttr = node.getAttribute(getUsageCounterAttrName(scopeClassName));
+    const counterAttr = node.getAttribute(getTooltipThemeUsageCounterAttrName(scopeClassName));
 
     return counterAttr ? parseInt(counterAttr, 10) : 0;
 }
@@ -114,7 +128,7 @@ function getTooltipThemeUsage(node: Element, scopeClassName: string): number {
  * @returns Новое значение счётчика.
  */
 function incTooltipThemeUsage(node: Element, scopeClassName: string): number {
-    const counterAttrName = getUsageCounterAttrName(scopeClassName);
+    const counterAttrName = getTooltipThemeUsageCounterAttrName(scopeClassName);
     const counterAttr = node.getAttribute(counterAttrName);
     const counter = counterAttr ? parseInt(counterAttr, 10) + 1 : 1;
     node.setAttribute(counterAttrName, counter.toString());
@@ -130,7 +144,7 @@ function incTooltipThemeUsage(node: Element, scopeClassName: string): number {
  * @returns Новое значение счётчика.
  */
 function decTooltipThemeUsage(node: Element, scopeClassName: string): number {
-    const counterAttrName = getUsageCounterAttrName(scopeClassName);
+    const counterAttrName = getTooltipThemeUsageCounterAttrName(scopeClassName);
     const counterAttr = node.getAttribute(counterAttrName);
     const counter = counterAttr ? parseInt(counterAttr, 10) - 1 : 0;
 

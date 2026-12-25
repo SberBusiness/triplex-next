@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Meta, StoryObj } from "@storybook/react";
 import { Description, Stories, Title as SBTitle } from "@storybook/addon-docs/blocks";
+import { expect, waitFor, within } from "storybook/test";
 import { LightBox } from "../../src/components/LightBox/LightBox";
 import { Page } from "../../src/components/Page/Page";
 import { Button } from "../../src/components/Button/Button";
@@ -217,6 +218,18 @@ export const Default: Story = {
     render: () => <LightBoxInitialOpenedStory />,
     parameters: {
         controls: { disable: true },
+    },
+    beforeEach: async () => {
+        // LightBox открыт сразу и измеряет контейнер при монтировании. Дожидаемся раскладки после смены viewport.
+        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    },
+    play: async ({ canvasElement }) => {
+        const { body, documentElement } = canvasElement.ownerDocument;
+        const dialog = await within(body).findByRole("dialog");
+        await waitFor(() => {
+            expect(dialog).toBeVisible();
+            expect(dialog.getBoundingClientRect().width).toBe(documentElement.clientWidth);
+        });
     },
 };
 

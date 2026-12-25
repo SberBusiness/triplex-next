@@ -1,5 +1,4 @@
 import { tokenizer, TokenType } from "@csstools/css-tokenizer";
-import { defaultsDeep } from "lodash-es";
 import {
     TDesignTokens,
     TDesignTokensComponentsWithIndex,
@@ -7,10 +6,8 @@ import {
     TDesignTokensPartial,
 } from "./types/DesignTokensTypes";
 import { ETriplexNextTheme } from "../ThemeProvider/ETriplexNextTheme";
-import { DesignTokensCore } from "./DesignTokensCore";
-import { DesignTokensCoreThemeDark } from "./DesignTokensCoreThemeDark";
 import { DesignTokensComponents } from "./DesignTokensComponents";
-import { DesignTokensComponentsThemeDark } from "./DesignTokensComponentsThemeDark";
+import { mergeThemeTokens } from "./mergeThemeTokens";
 import { TDesignTokenValue } from "./types/DesignTokenTypes";
 
 export interface IDesignTokenUtils {
@@ -172,25 +169,13 @@ export const DesignTokenUtils: IDesignTokenUtils = {
         return { components: componentsTokens, core: coreTokens };
     },
     getStyle: (theme = ETriplexNextTheme.LIGHT, tokens) => {
-        let style = "";
         switch (theme) {
-            case ETriplexNextTheme.LIGHT: {
-                const nextTokens = defaultsDeep({}, tokens, DesignTokensCore, DesignTokensComponents) as TDesignTokens;
-                style = DesignTokenUtils.getStyleByTokens(nextTokens);
-                break;
-            }
-            case ETriplexNextTheme.DARK: {
-                const nextTokens = defaultsDeep(
-                    {},
-                    tokens,
-                    DesignTokensCoreThemeDark,
-                    DesignTokensComponentsThemeDark,
-                ) as TDesignTokens;
-                style = DesignTokenUtils.getStyleByTokens(nextTokens);
-                break;
-            }
+            case ETriplexNextTheme.LIGHT:
+            case ETriplexNextTheme.DARK:
+                return DesignTokenUtils.getStyleByTokens(mergeThemeTokens(theme, tokens));
+            default:
+                return "";
         }
-        return style;
     },
     getStyleByTokens: (tokens) => {
         // Convert to css variables

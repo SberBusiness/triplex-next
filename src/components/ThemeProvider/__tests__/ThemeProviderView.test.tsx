@@ -166,5 +166,29 @@ describe("ThemeProviderView", () => {
             // Незаданные токены остаются из темы.
             expect(tokens.ColorBrand[0]).toEqual(DesignTokensCore.ColorBrand[0]);
         });
+
+        it("заменяет токены целиком при переопределении через ref или value", () => {
+            const { ContextReader, getLastValue } = createContextReader();
+
+            renderView({
+                scopeClassName: "scope-a",
+                scopeRef: createScopeRef(),
+                theme: ETriplexNextTheme.LIGHT,
+                tokens: {
+                    StatusTracker: {
+                        Background: { ref: "ColorBrand.50" },
+                        Approved_Background: { value: "blue" },
+                        Draft_Background: {},
+                    },
+                },
+                children: <ContextReader />,
+            });
+
+            const { tokens } = getLastValue();
+
+            expect(tokens).toHaveProperty("StatusTracker.Background", { ref: "ColorBrand.50" });
+            expect(tokens).toHaveProperty("StatusTracker.Approved_Background", { value: "blue" });
+            expect(tokens).toHaveProperty("StatusTracker.Draft_Background", { ref: "ColorSystem.95" });
+        });
     });
 });

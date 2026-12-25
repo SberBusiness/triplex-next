@@ -9,25 +9,17 @@ import { StatusTrackerMedia } from "@sberbusiness/triplex-next/components/Status
 import { StatusTrackerHeader } from "@sberbusiness/triplex-next/components/StatusTracker/components/StatusTrackerHeader";
 import { StatusTrackerBody } from "@sberbusiness/triplex-next/components/StatusTracker/components/StatusTrackerBody";
 import { StatusTrackerFooter } from "@sberbusiness/triplex-next/components/StatusTracker/components/StatusTrackerFooter";
+import { StatusTrackerBackground } from "./components/StatusTrackerBackground";
 
 /** Свойства компонента StatusTracker. */
 export interface IStatusTrackerProps extends React.HTMLAttributes<HTMLDivElement> {
-    /** Тип статуса документа. Задаёт цвет декоративного градиента на фоне. */
+    /** Тип статуса документа. Определяет цвета анимированных пятен и токен фона. */
     type: EStatusTrackerType;
     /** Вертикальное выравнивание контента внутри карточки. По умолчанию EStatusTrackerVerticalAlign.TOP. */
     verticalAlign?: EStatusTrackerVerticalAlign;
     /** Содержимое карточки: StatusTracker.Media, .Header, .Body, .Footer в любом сочетании. */
     children?: React.ReactNode;
 }
-
-/** Мапа для получения CSS класса по типу статус-трекера. */
-const TYPE_TO_CLASS_NAME_MAP: Record<EStatusTrackerType, string> = {
-    [EStatusTrackerType.DRAFT]: styles.draft,
-    [EStatusTrackerType.REJECTED]: styles.rejected,
-    [EStatusTrackerType.WAITING]: styles.waiting,
-    [EStatusTrackerType.WARNING]: styles.warning,
-    [EStatusTrackerType.APPROVED]: styles.approved,
-};
 
 /**
  * Мапа для получения CSS класса для выравнивания блоков.
@@ -39,7 +31,7 @@ const VERTICAL_ALIGN_TO_CLASS_NAME_MAP: Partial<Record<EStatusTrackerVerticalAli
 };
 
 /**
- * Карточка статуса документа: декоративный градиент по типу статуса плюс композиция
+ * Карточка статуса документа: анимированный фон по типу статуса и композиция
  * из блоков Media, Header, Body и Footer.
  */
 export const StatusTracker = Object.assign(
@@ -54,9 +46,7 @@ export const StatusTracker = Object.assign(
                 ref={ref}
                 data-tx={process.env.npm_package_version}
             >
-                <div className={clsx(styles.statusTrackerBackground, TYPE_TO_CLASS_NAME_MAP[type])} key={type}>
-                    <div className={clsx(styles.statusTrackerColor, TYPE_TO_CLASS_NAME_MAP[type])} />
-                </div>
+                <StatusTrackerBackground key={type} type={type} />
                 <div className={clsx(styles.statusTracker, VERTICAL_ALIGN_TO_CLASS_NAME_MAP[verticalAlign])}>
                     {children}
                 </div>

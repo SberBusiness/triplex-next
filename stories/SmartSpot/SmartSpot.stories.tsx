@@ -13,6 +13,7 @@ import {
     AnimationsSource,
     ExampleRender,
     ExampleSource,
+    VisualTestsRender,
     type PlaygroundArgs,
 } from "./examples";
 
@@ -103,7 +104,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         color: {
             control: "select",
             options: Object.keys(PLAYGROUND_COLORS),
-            description: "Цвет заливки фигуры. По умолчанию используется токен SmartSpot.Background.",
+            description: "Цвет или градиент заливки фигуры.",
             table: { category: "Settings" },
         },
         duration: {
@@ -191,4 +192,17 @@ export const Example: StoryObj<typeof SmartSpot> = {
         },
     },
     render: ExampleRender,
+};
+
+export const VisualTests: StoryObj<typeof SmartSpot> = {
+    tags: ["!autodocs", "visual-test"],
+    parameters: {
+        testRunner: { skip: false },
+        controls: { disable: true },
+        docs: {
+            canvas: { sourceState: "none" },
+            codePanel: false,
+        },
+    },
+    render: VisualTestsRender,
 };

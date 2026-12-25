@@ -17,16 +17,18 @@ import {
     ExampleSource,
     VisualTests as VisualTestsRender,
 } from "./examples";
+import "./StatusTracker.less";
 
 const meta = {
     title: "Components/StatusTracker",
     component: StatusTracker,
     tags: ["autodocs"],
     parameters: {
+        testRunner: { disableAnimations: true },
         docs: {
             description: {
                 component:
-                    "StatusTracker — карточка статуса документа: декоративный градиент на фоне кодирует `type`, " +
+                    "StatusTracker — карточка статуса документа: `type` задаёт цвета анимированных пятен и выбирает токен фона, " +
                     "а содержимое собирается из блоков `StatusTracker.Media`, `.Header`, `.Body` и `.Footer`. " +
                     "Все блоки необязательны и рендерятся в том порядке, в каком переданы. " +
                     "Компонент занимает всю ширину и высоту родителя, поэтому размеры задаёт контейнер.",
@@ -60,7 +62,7 @@ export const Playground: StoryObj<IPlaygroundArgs> = {
     args: PLAYGROUND_ARGS,
     argTypes: {
         type: {
-            description: "Тип статуса документа. Задаёт цвет декоративного градиента.",
+            description: "Тип статуса документа. Определяет цвета анимированных пятен и токен фона.",
             control: "select",
             options: Object.values(EStatusTrackerType),
             table: {
@@ -109,7 +111,7 @@ export const Types: Story = {
         controls: { disable: true },
         docs: {
             description: {
-                story: "`type` влияет только на цвет декоративного градиента: иконку и текст статуса задаёт потребитель.",
+                story: "`type` определяет палитру фона. Иконку и текст статуса задаёт потребитель.",
             },
             source: { code: TypesSource, language: "tsx" },
         },

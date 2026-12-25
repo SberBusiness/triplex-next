@@ -1,6 +1,7 @@
 export const SIZES = {
     Button: [1, 100, 500],
     TreeView: [10, 100, 1000],
+    MasterTable: [10, 100, 1000],
     SuggestField: [10, 100, 1000],
     Tooltip: [100],
     ThemeProvider: [1],

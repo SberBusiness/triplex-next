@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from "react";
 import { TDesignTokensPartial } from "../../DesignTokens/types/DesignTokensTypes";
 import { mergeThemeTokens } from "../../DesignTokens/mergeThemeTokens";
 import { ThemeProviderContext } from "../ThemeProviderContext";
+import { getTemporaryThemeClassAttrName } from "../themeScopeClasses";
 import { ETriplexNextTheme } from "../ETriplexNextTheme";
 
 interface IThemeProviderViewProps {
@@ -31,14 +32,16 @@ export const ThemeProviderView: React.FC<IThemeProviderViewProps> = ({
     useEffect(() => {
         const scopeElement = scopeRef.current;
 
-        if (!scopeClassName) {
+        if (!scopeElement || !scopeClassName) {
             return;
         }
 
-        scopeElement?.classList.add(scopeClassName);
+        scopeElement.classList.add(scopeClassName);
+        // Атрибут удаляется, чтобы Tooltip сохранил класс темы при закрытии.
+        scopeElement.removeAttribute(getTemporaryThemeClassAttrName(scopeClassName));
 
         return () => {
-            scopeElement?.classList.remove(scopeClassName);
+            scopeElement.classList.remove(scopeClassName);
         };
     }, [scopeClassName, scopeRef]);
 

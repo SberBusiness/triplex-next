@@ -88,6 +88,15 @@ updates:
         versions: [">=10"]
       - dependency-name: "@eslint/js"
         versions: [">=10"]
+      # @vitejs/plugin-react 6 требует Vite 8. На Vite 6 в обеих ветках
+      # npm ci падает с ERESOLVE (#898). Снять при переходе на Vite 8.
+      - dependency-name: "@vitejs/plugin-react"
+        versions: ["^6.0.0"]
+      # focus-trap-react 12 требует React 18 или 19 и ломает сборку
+      # FocusTrapExtended в main (#901). В release-0 для React 17 остаётся
+      # версия 10.3.0. Пересмотреть при адаптации FocusTrapExtended.
+      - dependency-name: "focus-trap-react"
+        versions: ["^12.0.0"]
     # Конвенция TRI-XXX на бота не распространяется, см. docs/ai/commits.md.
     commit-message:
       prefix: deps

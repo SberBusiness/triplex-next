@@ -3,163 +3,78 @@ component: SmartSpot
 category: SmartSpot
 related: []
 tokens:
-  - SmartSpot.Success_Spot1_Color
-  - SmartSpot.Success_Spot2_Color
-  - SmartSpot.Success_Spot3_Color
-  - SmartSpot.Success_Spot4_Color
-  - SmartSpot.Warning_Spot1_Color
-  - SmartSpot.Warning_Spot2_Color
-  - SmartSpot.Warning_Spot3_Color
-  - SmartSpot.Warning_Spot4_Color
-  - SmartSpot.Error_Spot1_Color
-  - SmartSpot.Error_Spot2_Color
-  - SmartSpot.Error_Spot3_Color
-  - SmartSpot.Error_Spot4_Color
-  - SmartSpot.Waiting_Spot1_Color
-  - SmartSpot.Waiting_Spot2_Color
-  - SmartSpot.Waiting_Spot3_Color
-  - SmartSpot.Waiting_Spot4_Color
+  - SmartSpot.Background
 stories: stories/SmartSpot/SmartSpot.stories.tsx
-version: "1.0"
+version: "1.3"
 ---
 
 # SmartSpot
 
 ## Назначение
 
-Декоративная анимированная подложка статуса. Рисует на прозрачном фоне четыре пятна в цветах статуса; сплошной заливки у компонента нет — фон под пятнами задаёт родитель. Слой пятен размыт гауссом (`filter: blur()`) и медленно двигается по выбранному пресету. Компонент заполняет родителя (`width/height: 100%`, `overflow: hidden`), а `children` выводит поверх подложки.
+Декоративная фигура на прозрачном фоне с настраиваемым цветом, размытием и анимацией. Подходит для фона экрана или карточки с результатом операции, например итогового экрана платежа. Несколько экземпляров можно расположить на одном слое и собрать из них подложку.
 
-Используй когда: нужен выразительный фон для экрана или карточки с результатом операции — успех, предупреждение, ошибка, ожидание. Например, итоговый экран платежа или промо-блок со статусом.
-
-Не используй когда:
-
-- Нужен компактный индикатор статуса — возьми `Marker`, `MarkerStatus` или `Badge`.
-- Нужно сообщение, которое читает пользователь, — используй `AlertProcess` или `AlertContext`. SmartSpot ничего не сообщает сам: это только фон.
-- Нужна обычная статичная заливка — задай `background` контейнеру. SmartSpot тратит ресурсы на `filter: blur()` большого радиуса и rAF-анимацию.
-
----
+Не используй, когда нужен компактный индикатор статуса, сообщение пользователю или сплошная статичная заливка. Для индикации статуса подойдут `Marker`, `MarkerStatus` и `Badge`, для сообщения — `AlertProcess` или `AlertContext`, для заливки — CSS-свойство `background`.
 
 ## Варианты и props
 
-### Обязательные props
+| Prop | По умолчанию | Описание |
+| --- | --- | --- |
+| `color` | `SmartSpot.Background` | Цвет или CSS-градиент заливки фигуры. Поддерживает `var(...)`. |
+| `shape` | `CIRCLE` | Форма из `ESmartSpotShape`. Доступны круг, овал, квадрат и треугольник. |
+| `blur` | `60` | Радиус размытия в CSS px. При `blur={0}` края остаются чёткими. |
+| `animation` | `DRIFT` | Пресет из `ESmartSpotAnimation`. `DRIFT` двигает фигуру по эллипсу, `BREATHING` меняет масштаб, `NONE` оставляет фигуру неподвижной. |
+| `breathingAmplitude` | `0.1` | Амплитуда масштабирования для `BREATHING` в долях от базового масштаба. Например, `0.06` означает ±6% и задаёт диапазон `0.94–1.06`. Значение `0` сохраняет масштаб `1`. Значения ограничиваются диапазоном `[0, 1]`. |
+| `driftDistance` | `50` | Горизонтальный радиус траектории `DRIFT` в CSS px. Вертикальный радиус вдвое меньше. |
+| `duration` | `6000` | Длительность цикла в мс для `DRIFT` и `BREATHING`. |
 
-| Prop   | Тип              | Описание                                |
-| ------ | ---------------- | --------------------------------------- |
-| `type` | `ESmartSpotType` | Тип: задаёт цвета пятен и их геометрию. |
+### Размер, позиция и композиция
 
-### Опциональные props
-
-| Prop        | Тип                   | По умолчанию | Описание                                                                                                              |
-| ----------- | --------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `animation` | `ESmartSpotAnimation` | `DRIFT`      | Пресет анимации.                                                                                                      |
-| `blur`      | `number`              | `60`         | Радиус размытия слоя пятен в CSS px, передаётся в `filter: blur()` как есть.                                          |
-| `distance`  | `number`              | `50`         | Радиус эллипса движения по горизонтали, px. Вертикальный радиус — половина горизонтального. Влияет только на `DRIFT`. |
-| `duration`  | `number`              | `6000`       | Длительность одного цикла, мс. Для `NONE` игнорируется.                                                               |
-| `shape`     | `ESmartSpotShape`     | `CIRCLE`     | Форма пятен.                                                                                                          |
-
-Компонент расширяет `React.HTMLAttributes<HTMLDivElement>`: `className`, `style`, `aria-*`, `data-*` и остальные атрибуты уходят на корневой `<div>`. Переданный `style` сливается с inline-переменной размытия.
-
-### Значения enum'ов
-
-- `ESmartSpotType`: `SUCCESS` (`"success"`), `WARNING` (`"warning"`), `ERROR` (`"error"`), `WAITING` (`"waiting"`, системный статус ожидания).
-- `ESmartSpotAnimation`:
-    - `DRIFT` (`"drift"`) — весь слой пятен движется по эллипсу против часовой стрелки;
-    - `BREATHING` (`"breathing"`) — каждое пятно пульсирует масштабом 0.9 → 1.1 → 0.9 за цикл, слой стоит на месте;
-    - `NONE` (`"none"`) — один статичный кадр без `requestAnimationFrame`.
-- `ESmartSpotShape`: `CIRCLE` (`"circle"`), `OVAL` (`"oval"`, высота 60% от диаметра), `SQUARE` (`"square"`), `TRIANGLE` (`"triangle"`, через `clip-path`).
-
-### Ограничения
-
-- **Собственного размера нет.** Размер и скругление задаёт обёртка. Без высоты у родителя подложка схлопнется.
-- **Геометрия пятен фиксирована** в абсолютных px от центра верхней грани (приватный `SPOTS_BY_TYPE` в `consts.ts`). На контейнерах сильно меньше или больше макета (~240px) видимая картинка меняется. Пятна не масштабируются под размер контейнера.
-- **Смена `distance` и `duration` не перезапускает анимацию.** Значения читаются в каждом кадре через `useLatestRef`. Прогресс цикла накапливается, поэтому при смене `duration` движение продолжается с текущей точки. Смена `animation` перезапускает rAF с начала цикла.
-- Кадр пишется напрямую в `style` слоя `.move` (runtime-переменные `--triplex-next-runtime-SmartSpot-Move_X`, `Move_Y`, `Spot_Scale`), ререндеров на каждом кадре нет.
-- `children` оборачиваются в `div.content` (`position: relative`, 100% × 100%) только если значение truthy. Числовой `0` попадёт прямо в корень без обёртки.
-
----
+- По умолчанию SmartSpot занимает всю ширину родителя (`width: 100%`). При автоматической высоте `aspect-ratio: 1` делает высоту равной ширине. Например, родитель шириной 300 px задаёт SmartSpot область 300 × 300 px. При изменении ширины родителя обе стороны меняются вместе.
+- Размер и положение фигуры можно задать внешним контейнером или через `className`. Явно заданный `height` заменяет высоту, рассчитанную по пропорции 1:1. У овала заливка центрируется по вертикали и занимает 60% высоты области.
+- Чтобы размыть композицию целиком, передай `blur={0}` каждой фигуре и примени CSS `filter: blur(...)` к общему слою. Если нужно обрезать размытие по границам композиции, задай `overflow: hidden` внешнему контейнеру.
+- При смене `duration` сохраняется прогресс цикла. Новые значения `driftDistance` и `breathingAmplitude` применяются со следующего кадра. Смена `animation` начинает новый цикл.
 
 ## Дизайн-токены
 
-Переопределяются через `ThemeProvider` (prop `tokens`) — см. `ThemeProvider-ai.md` → «Как переопределять токены». Значения по умолчанию — `src/components/DesignTokens/components/SmartSpot.ts`.
+Токен заливки `SmartSpot.Background` ссылается на `ColorSuccess.50` в обеих темах. Его можно переопределить через prop `tokens` у [ThemeProvider](../ThemeProvider/ThemeProvider-ai.md).
 
-Группа `SmartSpot`: по токену на каждое пятно каждого типа (`{Type}_Spot{N}_Color`, N = 1…4). Значения ссылаются на core-палитру; в тёмной теме сейчас те же ссылки, что и в светлой — тёмные значения согласуются с дизайнером.
-
-```text
-SmartSpot.Success_Spot1_Color   — ColorSuccess.80
-SmartSpot.Success_Spot2_Color   — ColorSuccess.50
-SmartSpot.Success_Spot3_Color   — ColorBrand.60
-SmartSpot.Success_Spot4_Color   — ColorSuccess.80
-SmartSpot.Warning_Spot1_Color   — ColorWarning.30
-SmartSpot.Warning_Spot2_Color   — ColorWarning.70
-SmartSpot.Warning_Spot3_Color   — ColorWarning.50
-SmartSpot.Warning_Spot4_Color   — ColorWarning.80
-SmartSpot.Error_Spot1_Color     — ColorWarning.30
-SmartSpot.Error_Spot2_Color     — ColorWarning.30
-SmartSpot.Error_Spot3_Color     — ColorWarning.50
-SmartSpot.Error_Spot4_Color     — ColorError.70
-SmartSpot.Waiting_Spot1_Color   — ColorSystem.100
-SmartSpot.Waiting_Spot2_Color   — ColorSystem.60
-SmartSpot.Waiting_Spot3_Color   — ColorSystem.90
-SmartSpot.Waiting_Spot4_Color   — ColorSystem.90
-```
-
-Цвет пятна привязан к его порядковому номеру: `.spot:nth-child(N)` соответствует N-му элементу `SPOTS_BY_TYPE[type]` и токену `{Type}_Spot{N}_Color`.
-
-Runtime-переменные (не токены, выставляются компонентом):
-
-- `--triplex-next-runtime-SmartSpot-Blur_Sigma` — на корне;
-- `Spot_X`, `Spot_Y`, `Spot_Size`, `Spot_Opacity` — на каждом пятне;
-- `Move_X`, `Move_Y`, `Spot_Scale` — на слое `.move`.
-
----
+Для отдельной фигуры передай `color={DesignTokensCore.ColorBrand[60].value}`. Этот цвет переопределяет заливку из темы и применяется к фигуре под размытием.
 
 ## Инварианты
 
-- **`forwardRef`** обязателен. `ref` указывает на корневой `<div>`.
-- **Имена публичного API**: `SmartSpot`, `ISmartSpotProps`, props (`type`, `animation`, `blur`, `distance`, `duration`, `shape`), enum'ы `ESmartSpotType`, `ESmartSpotAnimation`, `ESmartSpotShape` и их строковые значения. Значения enum'ов используются как имена CSS-классов (`styles[type]`, `styles[shape]`), поэтому переименование значения ломает стили.
-- **Barrel** `src/components/SmartSpot/index.ts` экспортирует `./SmartSpot` и `./enums`. `consts.ts` и `utils.ts` приватные. Компонент подключён в `src/components/index.ts`.
-- **Дефолты**: `animation = DRIFT`, `blur = 60`, `shape = CIRCLE`. Смена дефолта меняет вид у всех потребителей.
-- **Ровно четыре пятна на тип.** Число пятен и их порядок в `SPOTS_BY_TYPE` связаны с `nth-child`-правилами в LESS. Добавление пятна требует правок в обоих местах и новых токенов в `SmartSpot.ts`.
-- **Фон прозрачный**: корень не задаёт `background`, под пятнами виден родитель.
-- **Слой пятен `aria-hidden="true"`** — проверяется тестом.
-- **`displayName = "SmartSpot"`**.
-- **Visual regression не покрыт.** Анимированные stories исключены из test-runner'а (`testRunner: { skip: true }`): test-runner ждёт стабилизации DOM, а rAF пишет в `style` каждый кадр.
-
----
+- Один экземпляр отрисовывает одну фигуру. Фон корня прозрачен. Размытие и движение фигуры могут выходить за его границы.
+- `forwardRef` направляет `ref` на корневой `div`. Корень принимает `className` и HTML-атрибуты из `ISmartSpotProps`. Пропсы `style` и `children` исключены из интерфейса.
+- `NONE` отрисовывает один кадр. Анимированные пресеты обновляют стили напрямую через `requestAnimationFrame`, а при размонтировании запланированный кадр отменяется.
+- `SmartSpot`, `ISmartSpotProps`, `ESmartSpotAnimation` и `ESmartSpotShape` экспортируются из корня пакета.
 
 ## Accessibility
 
-Компонент не интерактивный и декоративный. Слой пятен скрыт от скринридеров через `aria-hidden="true"`. Корень и `children` остаются в дереве доступности. Смысл статуса потребитель передаёт текстом в `children` (заголовок, описание): цвет подложки сам по себе не должен быть единственным носителем информации.
-
-Ограничение: анимация не учитывает `prefers-reduced-motion`. Если это важно, передай `animation={ESmartSpotAnimation.NONE}` по медиа-запросу на стороне потребителя.
-
----
+Фигура декоративная. Корневой элемент имеет `aria-hidden="true"` и пропускает события указателя. Для передачи статуса используй текст рядом с фигурой. Чтобы учитывать настройку пользователя `prefers-reduced-motion`, передай `animation={ESmartSpotAnimation.NONE}` по медиа-запросу на стороне потребителя.
 
 ## Связанные компоненты
 
-Семейства, альтернатив и контрактов по рендеру или типам нет, поэтому `related` пуст. Для компактной индикации статуса используй `Marker`, `MarkerStatus`, `Badge` (см. «Не используй когда»).
-
----
+Для компактной индикации статуса подходят `Marker`, `MarkerStatus` и `Badge`.
 
 ## Stories
 
-Основные истории: `stories/SmartSpot/SmartSpot.stories.tsx`
-Файлы примеров: `stories/SmartSpot/examples/`
+Основной файл — `stories/SmartSpot/SmartSpot.stories.tsx`. Примеры лежат в `stories/SmartSpot/examples/`.
 
-| Story        | Example file     | Что демонстрирует                                     |
-| ------------ | ---------------- | ----------------------------------------------------- |
-| `Playground` | `Playground.tsx` | Интерактивный контроль всех props                     |
-| `Default`    | `Default.tsx`    | Подложка с типом `SUCCESS` и настройками по умолчанию |
-| `Types`      | `Types.tsx`      | Все четыре типа                                       |
-| `Shapes`     | `Shapes.tsx`     | Все четыре формы пятен                                |
-| `Animations` | `Animations.tsx` | Пресеты `DRIFT`, `BREATHING`, `NONE`                  |
-
----
+| Story | Example file | Что демонстрирует |
+| --- | --- | --- |
+| `Playground` | `Playground.tsx` | Настройка пропсов и выбор из четырёх цветов |
+| `Default` | `Default.tsx` | Одна фигура с настройками по умолчанию |
+| `Shapes` | `Shapes.tsx` | Четыре формы |
+| `Animations` | `Animations.tsx` | Пресеты `DRIFT`, `BREATHING` и `NONE` |
+| `Example` | `Example.tsx` | Композиция из трёх пятен с общим размытием |
 
 ## История изменений
 
-| Дата       | Изменение                                                                                                                                                                                                                                                                                                            |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Дата | Изменение |
+| --- | --- |
 | 2026-10-23 | Геометрия пятен (`SPOTS_BY_TYPE`) уменьшена вдвое под контейнеры вроде StatusTracker, `blur` по умолчанию снижен с 200 до 60 px, длительность цикла пресетов Drift и Breathing — с 8000 до 6000 мс. Prop `status` переименован в `type`, enum `ESmartSpotStatus` — в `ESmartSpotType`, story `Statuses` — в `Types`. |
-| 2026-10-22 | Цвета пятен вынесены в компонентную группу токенов `SmartSpot` (`{Type}_Spot{N}_Color`), `background` пятна берётся из токена напрямую.                                                                                                                                                                              |
-| 2026-10-22 | Создан документ. Новый компонент (v1.52.0): AI-рефакторинг (`useLatestRef` вместо записи в ref во время рендера, `ref={ref}` вместо callback-ref, защита от отрицательного шага rAF), unit-тесты на компонент и утилиты, stories по modern pattern.                                                                  |
+| 2026-10-22 | Цвета пятен вынесены в компонентную группу токенов `SmartSpot` (`{Type}_Spot{N}_Color`), `background` пятна берётся из токена напрямую. |
+| 2026-10-22 | Создан документ. Новый компонент (v1.52.0): AI-рефакторинг (`useLatestRef` вместо записи в ref во время рендера, `ref={ref}` вместо callback-ref, защита от отрицательного шага rAF), unit-тесты на компонент и утилиты, stories по modern pattern. |
+| 2026-12-16 | `SmartSpot` теперь рисует одну декоративную фигуру с пропорцией 1:1 по умолчанию, а её заливку задаёт новый prop `color` или токен `SmartSpot.Background`. Удалены пропсы `type`, `style` и `children`, enum `ESmartSpotType` и статусные токены заливки. |
+| 2026-12-21 | Prop `distance` переименован в `driftDistance`. Добавлен prop `breathingAmplitude` для настройки амплитуды `BREATHING`. |
+| 2026-12-22 | Проп `color` принимает CSS-градиенты. |

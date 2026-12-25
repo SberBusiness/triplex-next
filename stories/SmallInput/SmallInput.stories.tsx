@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
-import { Title, Description, Heading, Primary, Controls, Stories } from "@storybook/addon-docs/blocks";
+import { Title, Description, Heading, Canvas, Controls, Stories } from "@storybook/addon-docs/blocks";
 import { SmallInput } from "@sberbusiness/triplex-next";
 import {
     Playground as PlaygroundRender,
@@ -39,7 +39,7 @@ export default {
                         Playground при этом оставлен: placeholder, maxLength, disabled и readOnly дают
                         видимый эффект и объявлены в argTypes вручную. */}
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

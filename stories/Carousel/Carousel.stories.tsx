@@ -1,7 +1,7 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
 import { expect } from "storybook/test";
-import { Title, Description, ArgTypes, Heading, Primary, Controls, Stories } from "@storybook/addon-docs/blocks";
+import { Title, Description, ArgTypes, Heading, Canvas, Controls, Stories } from "@storybook/addon-docs/blocks";
 import { Carousel, EOrientation, ECarouselScrollMode } from "@sberbusiness/triplex-next";
 import {
     type PlaygroundArgs,
@@ -33,7 +33,7 @@ export default {
                     <Heading>Props</Heading>
                     <ArgTypes of={Carousel} />
                     <Heading>Playground</Heading>
-                    <Primary />
+                    <Canvas of={Playground} withToolbar />
                     <Controls of={Playground} />
                     <Stories />
                 </>

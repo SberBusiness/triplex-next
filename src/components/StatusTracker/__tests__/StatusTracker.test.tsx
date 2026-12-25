@@ -19,13 +19,44 @@ import {
 } from "@sberbusiness/triplex-next/components/StatusTracker/enums";
 import { EMarkerStatus } from "@sberbusiness/triplex-next/components/Marker/enums";
 import { EComponentSize } from "@sberbusiness/triplex-next/enums/EComponentSize";
+import { EStatusType } from "@sberbusiness/triplex-next/enums/EStatusType";
 import { EAlertType } from "@sberbusiness/triplex-next/components/Alert/EAlertType";
 import { EButtonTheme } from "@sberbusiness/triplex-next/components/Button/enums";
 import { IButtonGeneralProps } from "@sberbusiness/triplex-next/components/Button/Button";
+import { DesignTokensCore } from "../../DesignTokens";
+import { ETriplexNextTheme, IThemeProviderProps, ThemeProvider, ThemeProviderContext } from "../../ThemeProvider";
 
 const getStatusTracker = () => screen.getByTestId("status-tracker");
 
+const renderThemedTrackers = (tokens: IThemeProviderProps["tokens"], theme?: ETriplexNextTheme) => {
+    const scopeRef = React.createRef<HTMLDivElement>();
+
+    render(
+        <ThemeProvider scopeRef={scopeRef} theme={theme} tokens={tokens}>
+            <div ref={scopeRef}>
+                {Object.values(EStatusTrackerType).map((type) => (
+                    <StatusTracker key={type} type={type} data-testid={type} />
+                ))}
+            </div>
+        </ThemeProvider>,
+    );
+
+    return scopeRef;
+};
+
+const expectSpotColor = (type: EStatusTrackerType, color: string) => {
+    const colors = Array.from(screen.getByTestId(type).querySelectorAll<HTMLDivElement>(".smartSpot"), (spot) =>
+        spot.style.getPropertyValue("--triplex-next-runtime-SmartSpot-Color"),
+    );
+    expect(colors).toEqual([color, color, color]);
+};
+
 describe("StatusTracker", () => {
+    it("Preserves the public status values and their order", () => {
+        expect(Object.values(EStatusTrackerType)).toEqual(["draft", "waiting", "warning", "rejected", "approved"]);
+        expect(EStatusType).toBe(EStatusTrackerType);
+    });
+
     it("Should render with default props", () => {
         render(
             <StatusTracker type={EStatusTrackerType.WAITING} data-testid="status-tracker">
@@ -82,6 +113,111 @@ describe("StatusTracker", () => {
         tracker = getStatusTracker();
         background = tracker.querySelector('[class*="statusTrackerBackground"]');
         expect(background).toHaveClass("approved");
+    });
+
+    it("Should render three decorative spots and restart them when the type changes", () => {
+        const { rerender } = render(<StatusTracker type={EStatusTrackerType.WAITING} data-testid="status-tracker" />);
+        const background = getStatusTracker().querySelector(".statusTrackerBackground");
+
+        expect(background).toHaveAttribute("aria-hidden", "true");
+        expect(background?.querySelectorAll(".smartSpot")).toHaveLength(3);
+
+        rerender(<StatusTracker type={EStatusTrackerType.WARNING} data-testid="status-tracker" />);
+
+        expect(background).not.toBeInTheDocument();
+        const updatedBackground = getStatusTracker().querySelector(".statusTrackerBackground");
+        expect(updatedBackground).toHaveClass("warning");
+        expect(updatedBackground?.querySelectorAll(".smartSpot")).toHaveLength(3);
+    });
+
+    it.each([
+        { theme: ETriplexNextTheme.LIGHT, neutral: "gray", warning: "yellow", success: "blue", error: "red" },
+        { theme: ETriplexNextTheme.DARK, neutral: "silver", warning: "gold", success: "navy", error: "maroon" },
+    ])("Should use custom palette colors in the $theme theme", ({ theme, neutral, warning, success, error }) => {
+        renderThemedTrackers(
+            {
+                ColorSystem: { 70: { value: "gray" } },
+                ColorNeutralAlpha: { 60: { value: "silver" } },
+                ColorWarning: { 40: { value: "gold" }, 50: { value: "orange" }, 60: { value: "yellow" } },
+                ColorError: { 30: { value: "maroon" }, 70: { value: "red" } },
+                ColorSuccess: { 50: { value: "navy" }, 60: { value: "blue" } },
+            },
+            theme,
+        );
+
+        expectSpotColor(EStatusTrackerType.DRAFT, neutral);
+        expectSpotColor(EStatusTrackerType.WAITING, neutral);
+        expectSpotColor(EStatusTrackerType.WARNING, warning);
+        expectSpotColor(EStatusTrackerType.APPROVED, success);
+        expectSpotColor(
+            EStatusTrackerType.REJECTED,
+            `radial-gradient(orange, color-mix(in srgb, ${error} 80%, transparent))`,
+        );
+    });
+
+    it("Should prefer component color overrides over the palette", () => {
+        renderThemedTrackers({
+            StatusTracker: {
+                Background: { value: "white" },
+                Draft_Color: { value: "gray" },
+                Waiting_Color: { value: "silver" },
+                Warning_Color: { value: "gold" },
+                Rejected_Color: { value: "purple" },
+                Approved_Color: { value: "red" },
+            },
+            ColorSuccess: { 60: { value: "blue" } },
+            ColorWarning: { 60: { value: "yellow" } },
+            ColorError: { 70: { value: "pink" } },
+        });
+
+        expectSpotColor(EStatusTrackerType.DRAFT, "gray");
+        expectSpotColor(EStatusTrackerType.WAITING, "silver");
+        expectSpotColor(EStatusTrackerType.WARNING, "gold");
+        expectSpotColor(EStatusTrackerType.APPROVED, "red");
+        expectSpotColor(EStatusTrackerType.REJECTED, "purple");
+    });
+
+    it.each([
+        [ETriplexNextTheme.LIGHT, "Background"],
+        [ETriplexNextTheme.DARK, "Background"],
+        [ETriplexNextTheme.DARK, "Approved_Background"],
+    ] as const)("Should resolve a background reference in the %s theme (%s)", (theme, token) => {
+        const scopeRef = renderThemedTrackers({ StatusTracker: { [token]: { ref: "ColorBrand.50" } } }, theme);
+        const version = (process.env.npm_package_version || "0.0.0").replace(/\./g, "-");
+        const property = `--triplex-next-StatusTracker-${token}-${version}`;
+        const scope = scopeRef.current;
+
+        expect(scope && getComputedStyle(scope).getPropertyValue(property)).toBe("#21A19A");
+    });
+
+    it("Should use a Rejected_Color reference for the whole spot", () => {
+        renderThemedTrackers({
+            StatusTracker: { Rejected_Color: { ref: "ColorWarning.50" } },
+            ColorWarning: { 50: { value: "orange" } },
+        });
+
+        expectSpotColor(EStatusTrackerType.REJECTED, "orange");
+    });
+
+    it("Should use the theme fallback for a missing token in a directly provided context", () => {
+        const tokens = {
+            ...DesignTokensCore,
+            ColorWarning: { ...DesignTokensCore.ColorWarning, 40: { value: "gold" } },
+            SmartSpot: { Background: { value: "gray" } },
+            StatusTracker: { Approved_Color: { value: "red" }, Rejected_Color: { value: "purple" } },
+        };
+
+        render(
+            <ThemeProviderContext.Provider value={{ theme: ETriplexNextTheme.DARK, scopeClassName: "", tokens }}>
+                <StatusTracker type={EStatusTrackerType.WARNING} data-testid={EStatusTrackerType.WARNING} />
+                <StatusTracker type={EStatusTrackerType.APPROVED} data-testid={EStatusTrackerType.APPROVED} />
+                <StatusTracker type={EStatusTrackerType.REJECTED} data-testid={EStatusTrackerType.REJECTED} />
+            </ThemeProviderContext.Provider>,
+        );
+
+        expectSpotColor(EStatusTrackerType.WARNING, "gold");
+        expectSpotColor(EStatusTrackerType.APPROVED, "red");
+        expectSpotColor(EStatusTrackerType.REJECTED, "purple");
     });
 
     it("Should apply verticalAlign classes correctly", () => {
@@ -156,7 +292,7 @@ describe("StatusTracker", () => {
                 Content
             </StatusTracker>,
         );
-        // Контент — последний ребёнок обёртки: перед ним идут два декоративных слоя.
+        // Контент — последний ребёнок обёртки, после декоративного фона.
         const content = getStatusTracker().lastElementChild;
         expect(content).not.toHaveClass("verticalAlignMiddle");
         expect(content).not.toHaveClass("verticalAlignBottom");

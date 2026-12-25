@@ -137,17 +137,17 @@
 | SuggestField | SuggestField, SuggestField.Input, SuggestFieldDesktop, SuggestFieldDesktopDropdown, SuggestFieldMobile, SuggestFieldMobileDropdown | Проверен | [SuggestField](performance/pilot.md#suggestfield) |
 | SuggestField | SuggestFieldMobileDropdownHint | Не проверен | — |
 | SwipeableArea | SwipeableArea | Не проверен | — |
-| Table | ChipPanel, ChipPanel.Links, ColumnSettings, ColumnSettings.SortableList, ColumnSettings.SortableList.Item, ColumnSettings.StaticList, ColumnSettings.StaticList.Item | Не проверен | — |
-| Table | ColumnSettingsSortableListItem, FilterPanel, MasterTable, MasterTable.ChipPanel, MasterTable.ChipPanel.Links, MasterTable.FilterPanel, MasterTable.NoColumns | Не проверен | — |
-| Table | MasterTable.PaginationPanel, MasterTable.TableBasic, MasterTable.TableBasicSettings, MasterTable.TableBasicSettings.Body, MasterTable.TableBasicSettings.ColumnSettings | Не проверен | — |
-| Table | MasterTable.TableBasicSettings.ColumnSettings.SortableList, MasterTable.TableBasicSettings.ColumnSettings.SortableList.Item | Не проверен | — |
-| Table | MasterTable.TableBasicSettings.ColumnSettings.StaticList, MasterTable.TableBasicSettings.ColumnSettings.StaticList.Item, MasterTable.TableBasicSettings.Footer | Не проверен | — |
-| Table | MasterTable.TableBasicSettings.Header, MasterTable.TableFooter, MasterTable.TableFooter.Controls, MasterTable.TableFooter.Summary, MasterTable.TableFooter.Summary.Amount | Не проверен | — |
-| Table | MasterTable.TableFooter.Summary.SelectAllButton, MasterTable.TableFooter.Summary.SelectedCount, NoColumns, PaginationPanel, TableBasic, TableBasicSettings | Не проверен | — |
-| Table | TableBasicSettings.Body, TableBasicSettings.ColumnSettings, TableBasicSettings.ColumnSettings.SortableList, TableBasicSettings.ColumnSettings.SortableList.Item | Не проверен | — |
-| Table | TableBasicSettings.ColumnSettings.StaticList, TableBasicSettings.ColumnSettings.StaticList.Item, TableBasicSettings.Footer, TableBasicSettings.Header, TableFooter | Не проверен | — |
-| Table | TableFooter.Controls, TableFooter.Summary, TableFooter.Summary.Amount, TableFooter.Summary.SelectAllButton, TableFooter.Summary.SelectedCount, TableFooterSummaryAmount | Не проверен | — |
-| Table | TableFooterSummarySelectAllButton, TableFooterSummarySelectedCount | Не проверен | — |
+| Table | ChipPanel, ChipPanel.Links, ColumnSettings, ColumnSettings.SortableList, ColumnSettings.SortableList.Item, ColumnSettings.StaticList, ColumnSettings.StaticList.Item | Проверен | [MasterTable](performance/table.md) |
+| Table | ColumnSettingsSortableListItem, FilterPanel, MasterTable, MasterTable.ChipPanel, MasterTable.ChipPanel.Links, MasterTable.FilterPanel, MasterTable.NoColumns | Проверен | [MasterTable](performance/table.md) |
+| Table | MasterTable.PaginationPanel, MasterTable.TableBasic, MasterTable.TableBasicSettings, MasterTable.TableBasicSettings.Body, MasterTable.TableBasicSettings.ColumnSettings | Проверен | [MasterTable](performance/table.md) |
+| Table | MasterTable.TableBasicSettings.ColumnSettings.SortableList, MasterTable.TableBasicSettings.ColumnSettings.SortableList.Item | Проверен | [MasterTable](performance/table.md) |
+| Table | MasterTable.TableBasicSettings.ColumnSettings.StaticList, MasterTable.TableBasicSettings.ColumnSettings.StaticList.Item, MasterTable.TableBasicSettings.Footer | Проверен | [MasterTable](performance/table.md) |
+| Table | MasterTable.TableBasicSettings.Header, MasterTable.TableFooter, MasterTable.TableFooter.Controls, MasterTable.TableFooter.Summary, MasterTable.TableFooter.Summary.Amount | Проверен | [MasterTable](performance/table.md) |
+| Table | MasterTable.TableFooter.Summary.SelectAllButton, MasterTable.TableFooter.Summary.SelectedCount, NoColumns, PaginationPanel, TableBasic, TableBasicSettings | Проверен | [MasterTable](performance/table.md) |
+| Table | TableBasicSettings.Body, TableBasicSettings.ColumnSettings, TableBasicSettings.ColumnSettings.SortableList, TableBasicSettings.ColumnSettings.SortableList.Item | Проверен | [MasterTable](performance/table.md) |
+| Table | TableBasicSettings.ColumnSettings.StaticList, TableBasicSettings.ColumnSettings.StaticList.Item, TableBasicSettings.Footer, TableBasicSettings.Header, TableFooter | Проверен | [MasterTable](performance/table.md) |
+| Table | TableFooter.Controls, TableFooter.Summary, TableFooter.Summary.Amount, TableFooter.Summary.SelectAllButton, TableFooter.Summary.SelectedCount, TableFooterSummaryAmount | Проверен | [MasterTable](performance/table.md) |
+| Table | TableFooterSummarySelectAllButton, TableFooterSummarySelectedCount | Проверен | [MasterTable](performance/table.md) |
 | Tabs | Tabs | Не проверен | — |
 | TabsExtended | TabsExtended, TabsExtended.Content, TabsExtended.Content.DropdownWrapper, TabsExtended.Content.Tab, TabsExtended.Content.TabButton, TabsExtended.Content.TabsWrapper | Не проверен | — |
 | TabsExtended | TabsExtendedContent, TabsExtendedContent.DropdownWrapper, TabsExtendedContent.Tab, TabsExtendedContent.TabButton, TabsExtendedContent.TabsWrapper, TabsExtendedDropdownWrapper | Не проверен | — |
@@ -162,7 +162,7 @@
 | Tooltip | Tooltip, Tooltip.Body, Tooltip.Target | Проверен | [Tooltip](performance/pilot.md#tooltip) |
 | Tooltip | Tooltip.Link, Tooltip.MobileHeader, Tooltip.XButton | Не проверен | — |
 | TopOverlay | TopOverlay | Не проверен | — |
-| TreeView | TreeView, TreeView.Group, TreeView.Node, TreeViewGroup, TreeViewNode, TreeViewNodeWithContext | Проверен | [TreeView](performance/pilot.md#treeview) |
+| TreeView | TreeView, TreeView.Group, TreeView.Node, TreeViewGroup, TreeViewNode, TreeViewNodeWithContext | Проверен | [Пилот](performance/pilot.md#treeview) · [До и после](performance/treeview.md) |
 | Triggers | TriggerClickOnKeyDownEvent | Не проверен | — |
 | Typography | Caption, CodeText, Text, Title | Не проверен | — |
 | UnorderedList | UnorderedList | Не проверен | — |

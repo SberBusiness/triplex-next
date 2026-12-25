@@ -9,7 +9,7 @@ export const VerticalAlign = () => (
             <div key={verticalAlign} style={{ width: 320 }}>
                 <div style={{ marginBottom: 8, fontSize: 16, fontWeight: 700 }}>{verticalAlign.toUpperCase()}</div>
                 {/* Контейнер выше содержимого карточки — только так видно разницу выравниваний. */}
-                <div style={{ height: 420, padding: 24, background: "#E9EDF1" }}>
+                <div className="status-tracker-example" style={{ height: 420, padding: 24 }}>
                     <StatusTracker type={EStatusTrackerType.DRAFT} verticalAlign={verticalAlign}>
                         <StatusTracker.Header>
                             <StatusTracker.Header.Title>Черновик документа</StatusTracker.Header.Title>

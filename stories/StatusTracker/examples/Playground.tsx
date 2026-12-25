@@ -21,7 +21,7 @@ export interface IPlaygroundArgs {
 
 export const Playground = ({ type, verticalAlign }: IPlaygroundArgs) => (
     // Контейнер выше карточки — чтобы был виден эффект verticalAlign.
-    <div style={{ maxWidth: 372, height: 744, padding: 24, background: "#E9EDF1" }}>
+    <div className="status-tracker-example" style={{ maxWidth: 372, height: 744, padding: 24 }}>
         <StatusTracker type={type} verticalAlign={verticalAlign}>
             <StatusTracker.Media>
                 <WaitStsIcon84 />

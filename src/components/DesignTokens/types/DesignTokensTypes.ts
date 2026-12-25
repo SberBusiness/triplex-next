@@ -19,6 +19,7 @@ import {
     TDesignTokensComponentsHeaderPage,
     TDesignTokensComponentsIsland,
     TDesignTokensComponentsIslandAccordion,
+    TDesignTokensComponentsIslandStatus,
     TDesignTokensComponentsIslandWidget,
     TDesignTokensComponentsImageGallery,
     TDesignTokensComponentsLightBox,
@@ -541,6 +542,7 @@ export type TDesignTokensComponents =
     | TDesignTokensComponentsHeaderPage
     | TDesignTokensComponentsIsland
     | TDesignTokensComponentsIslandAccordion
+    | TDesignTokensComponentsIslandStatus
     | TDesignTokensComponentsIslandWidget
     | TDesignTokensComponentsImageGallery
     | TDesignTokensComponentsLightBox

@@ -26,6 +26,30 @@ describe("TableBasicBody", () => {
         expect(container.querySelector("tbody")).toBeNull();
     });
 
+    it("reads a column width once for all rows in each render", () => {
+        const width = vi.fn(() => 120);
+        const fields = [
+            {
+                fieldKey: "name",
+                get width() {
+                    return width();
+                },
+            },
+        ];
+        const { getAllByRole, rerender } = renderBody({ columns: fields });
+        expect(width).toHaveBeenCalledTimes(1);
+        for (const cell of getAllByRole("cell")) expect(cell).toHaveStyle({ width: "120px" });
+
+        width.mockReturnValue(160);
+        rerender(
+            <table>
+                <TableBasicBody data={data} columns={fields} />
+            </table>,
+        );
+        expect(width).toHaveBeenCalledTimes(2);
+        for (const cell of getAllByRole("cell")) expect(cell).toHaveStyle({ width: "160px" });
+    });
+
     it("Should render rows and pass onClickRow", () => {
         const onClickRow = vi.fn();
         const { container } = renderBody({ onClickRow });

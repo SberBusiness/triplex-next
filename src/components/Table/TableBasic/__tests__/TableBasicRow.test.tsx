@@ -34,6 +34,15 @@ describe("TableBasicRow", () => {
         expect(tds[1].textContent).toContain("Test");
     });
 
+    it("ignores inherited and non-enumerable fields even if a row shadows propertyIsEnumerable", () => {
+        const rowData = Object.defineProperty({ id: 1, propertyIsEnumerable: "A" }, "name", { value: "Hidden" });
+        const { container } = renderRow([...columns, { fieldKey: "toString" }, { fieldKey: "propertyIsEnumerable" }], {
+            rowKey: "1",
+            rowData,
+        });
+        expect(Array.from(container.querySelectorAll("td"), (cell) => cell.textContent)).toEqual(["1", "A"]);
+    });
+
     it("Should not render hidden columns", () => {
         const { container } = renderRow(
             [

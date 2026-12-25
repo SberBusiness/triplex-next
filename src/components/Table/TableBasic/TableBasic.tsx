@@ -8,14 +8,32 @@ import { ITableBasicProps } from "@sberbusiness/triplex-next/components/Table/Ta
 import { LoaderMiddle } from "@sberbusiness/triplex-next/components/Loader/LoaderMiddle/LoaderMiddle";
 import { LoaderScreen } from "@sberbusiness/triplex-next/components/LoaderScreen/LoaderScreen";
 
-/**
- * Компонент обычной таблицы.
- * Состояние загрузки и общий для таблицы набор колонок берутся из контекста MasterTable.
- * Ref пробрасывается на элемент table — туда же, куда попадают остальные HTML-атрибуты.
- * Если все колонки скрыты и задан renderNoColumns, вместо таблицы рендерится заглушка,
- * и ref остаётся пустым — элемента table в этот момент нет.
- */
-export const TableBasic = React.forwardRef<HTMLTableElement, ITableBasicProps>(
+const TableLoadingContext = React.createContext(false);
+
+interface ITableBasicFrameProps extends Pick<ITableBasicProps, "columns"> {
+    children: React.ReactNode;
+}
+
+/** При публикации колонок children остаются прежними. Изменение loading должно обновить и строки, и подвал. */
+const TableBasicFrame = React.forwardRef<HTMLDivElement, ITableBasicFrameProps>(({ columns, children }, ref) => {
+    const { columns: contextColumns, loading, setColumns } = useContext(MasterTableContext);
+
+    useEffect(() => {
+        if (!isEqual(columns, contextColumns)) {
+            setColumns(columns);
+        }
+    }, [columns, contextColumns, setColumns]);
+
+    return (
+        <div className={styles.tableBasic} ref={ref}>
+            <TableLoadingContext.Provider value={loading}>{children}</TableLoadingContext.Provider>
+        </div>
+    );
+});
+
+TableBasicFrame.displayName = "TableBasicFrame";
+
+const TableBasicContent = React.forwardRef<HTMLTableElement, ITableBasicProps>(
     (
         {
             columns,
@@ -30,14 +48,8 @@ export const TableBasic = React.forwardRef<HTMLTableElement, ITableBasicProps>(
         },
         ref,
     ) => {
-        const { columns: contextColumns, loading, setColumns } = useContext(MasterTableContext);
+        const loading = useContext(TableLoadingContext);
         const isEmptyData = data.length === 0;
-
-        useEffect(() => {
-            if (!isEqual(columns, contextColumns)) {
-                setColumns(columns);
-            }
-        }, [columns, contextColumns, setColumns]);
 
         /** Рендер таблицы или заглушки, если пользователь скрыл все колонки. */
         const renderTable = () => {
@@ -85,12 +97,27 @@ export const TableBasic = React.forwardRef<HTMLTableElement, ITableBasicProps>(
         };
 
         return (
-            <div className={styles.tableBasic}>
+            <>
                 {renderTable()}
                 {renderFooter()}
-            </div>
+            </>
         );
     },
 );
+
+TableBasicContent.displayName = "TableBasicContent";
+
+/**
+ * Компонент обычной таблицы.
+ * Состояние загрузки и общий для таблицы набор колонок берутся из контекста MasterTable.
+ * Ref пробрасывается на элемент table — туда же, куда попадают остальные HTML-атрибуты.
+ * Если все колонки скрыты и задан renderNoColumns, вместо таблицы рендерится заглушка,
+ * и ref остаётся пустым — элемента table в этот момент нет.
+ */
+export const TableBasic = React.forwardRef<HTMLTableElement, ITableBasicProps>((props, ref) => (
+    <TableBasicFrame columns={props.columns}>
+        <TableBasicContent {...props} ref={ref} />
+    </TableBasicFrame>
+));
 
 TableBasic.displayName = "TableBasic";

@@ -9,6 +9,7 @@ export interface ISample {
     reactMs: number;
     commits: number;
     treeRenderCalls: number | null;
+    tableCellCalls: number | null;
 }
 
 export function stats(values: number[]) {

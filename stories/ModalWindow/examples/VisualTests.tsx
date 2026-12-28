@@ -24,6 +24,7 @@ interface IVisualTestsModalProps {
     size?: EComponentSize;
     isLoading?: boolean;
     longContent?: boolean;
+    showFooter?: boolean;
     title: string;
 }
 
@@ -33,6 +34,7 @@ const VisualTestsModal = ({
     size = EComponentSize.MD,
     isLoading = false,
     longContent = false,
+    showFooter = true,
     title,
 }: IVisualTestsModalProps) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -92,18 +94,24 @@ const VisualTestsModal = ({
                         )}
                     </ModalWindowBody>
 
-                    <ModalWindowFooter>
-                        <ModalWindowFooter.Description>
-                            <ModalWindowFooter.Description.Controls>
-                                <Button theme={EButtonTheme.SECONDARY} size={EComponentSize.MD} onClick={handleClose}>
-                                    Button text
-                                </Button>
-                                <Button theme={EButtonTheme.GENERAL} size={EComponentSize.MD} onClick={handleClose}>
-                                    Button text
-                                </Button>
-                            </ModalWindowFooter.Description.Controls>
-                        </ModalWindowFooter.Description>
-                    </ModalWindowFooter>
+                    {showFooter && (
+                        <ModalWindowFooter>
+                            <ModalWindowFooter.Description>
+                                <ModalWindowFooter.Description.Controls>
+                                    <Button
+                                        theme={EButtonTheme.SECONDARY}
+                                        size={EComponentSize.MD}
+                                        onClick={handleClose}
+                                    >
+                                        Button text
+                                    </Button>
+                                    <Button theme={EButtonTheme.GENERAL} size={EComponentSize.MD} onClick={handleClose}>
+                                        Button text
+                                    </Button>
+                                </ModalWindowFooter.Description.Controls>
+                            </ModalWindowFooter.Description>
+                        </ModalWindowFooter>
+                    )}
                 </ModalWindowContent>
             </ModalWindow>
         </div>
@@ -115,6 +123,14 @@ export const VisualTestsDefault = () => <VisualTestsModal title="Заголов�
 export const VisualTestsSizeSm = () => <VisualTestsModal size={EComponentSize.SM} title="Размер SM" />;
 
 export const VisualTestsSizeLg = () => <VisualTestsModal size={EComponentSize.LG} title="Размер LG" />;
+
+export const VisualTestsSizeSmWithoutFooter = () => (
+    <VisualTestsModal size={EComponentSize.SM} showFooter={false} title="Размер SM" />
+);
+
+export const VisualTestsSizeLgWithoutFooter = () => (
+    <VisualTestsModal size={EComponentSize.LG} showFooter={false} title="Размер LG" />
+);
 
 export const VisualTestsLongContent = () => <VisualTestsModal longContent title="Длинный контент" />;
 

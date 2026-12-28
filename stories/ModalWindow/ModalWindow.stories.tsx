@@ -25,7 +25,9 @@ import {
     VisualTestsLoading,
     VisualTestsLongContent,
     VisualTestsSizeLg,
+    VisualTestsSizeLgWithoutFooter,
     VisualTestsSizeSm,
+    VisualTestsSizeSmWithoutFooter,
     WithoutFooter as WithoutFooterRender,
     WithoutFooterSource,
     WithLongContent as WithLongContentRender,
@@ -183,12 +185,8 @@ export const LoadingState: StoryObj<typeof ModalWindow> = {
 export const WithoutFooter: StoryObj<typeof ModalWindow> = {
     name: "Example: without footer",
     render: WithoutFooterRender,
-    args: { size: EComponentSize.MD },
-    argTypes: {
-        size: { control: "radio", options: [EComponentSize.SM, EComponentSize.MD, EComponentSize.LG] },
-    },
     parameters: {
-        controls: { include: ["size"] },
+        controls: { disable: true },
         docs: {
             description: {
                 story: "Пример модального окна без футера с выбором размера.",
@@ -247,6 +245,22 @@ export const VisualTestsLg: StoryObj<typeof ModalWindow> = {
     tags: ["!autodocs", "visual-test"],
     parameters: visualTestsStoryParameters,
     render: VisualTestsSizeLg,
+    play: openModalPlay,
+};
+
+export const VisualTestsSmWithoutFooter: StoryObj<typeof ModalWindow> = {
+    name: "Visual tests: Size SM without footer",
+    tags: ["!autodocs", "visual-test"],
+    parameters: visualTestsStoryParameters,
+    render: VisualTestsSizeSmWithoutFooter,
+    play: openModalPlay,
+};
+
+export const VisualTestsLgWithoutFooter: StoryObj<typeof ModalWindow> = {
+    name: "Visual tests: Size LG without footer",
+    tags: ["!autodocs", "visual-test"],
+    parameters: visualTestsStoryParameters,
+    render: VisualTestsSizeLgWithoutFooter,
     play: openModalPlay,
 };
 

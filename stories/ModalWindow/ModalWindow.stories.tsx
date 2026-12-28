@@ -37,7 +37,7 @@ const STORY_META_DESCRIPTION = `
 
 ## Возможности
 
-- **Размеры**: SM, MD, LG
+- Минимальная высота карточки — 400 px для SM, 450 px для MD и 600 px для LG в вариантах с футером и без него.
 - **Состояние загрузки**: отображение лоадера поверх контента
 - **Фокус-ловушка**: фокус остаётся внутри модального окна
 - **Закрытие по Escape**: автоматическое закрытие при нажатии Escape
@@ -183,9 +183,16 @@ export const LoadingState: StoryObj<typeof ModalWindow> = {
 export const WithoutFooter: StoryObj<typeof ModalWindow> = {
     name: "Example: without footer",
     render: WithoutFooterRender,
+    args: { size: EComponentSize.MD },
+    argTypes: {
+        size: { control: "radio", options: [EComponentSize.SM, EComponentSize.MD, EComponentSize.LG] },
+    },
     parameters: {
-        controls: { disable: true },
+        controls: { include: ["size"] },
         docs: {
+            description: {
+                story: "Пример модального окна без футера с выбором размера.",
+            },
             source: {
                 code: WithoutFooterSource,
                 language: "tsx",

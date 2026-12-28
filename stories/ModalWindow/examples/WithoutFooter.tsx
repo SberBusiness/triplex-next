@@ -15,7 +15,7 @@ import {
     Title,
 } from "@sberbusiness/triplex-next";
 
-export const WithoutFooter = () => {
+export const WithoutFooter = ({ size = EComponentSize.MD }: { size?: EComponentSize }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     const handleOpen = () => setIsOpen(true);
@@ -29,7 +29,7 @@ export const WithoutFooter = () => {
 
             <ModalWindow
                 isOpen={isOpen}
-                size={EComponentSize.MD}
+                size={size}
                 closeButton={<ModalWindowClose onClick={handleClose} title="Закрыть" />}
                 onExited={() => {}}
             >

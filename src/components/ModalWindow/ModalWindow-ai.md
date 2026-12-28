@@ -35,7 +35,7 @@ version: "1.0"
 
 | Prop | Тип | По умолчанию | Описание |
 |---|---|---|---|
-| `size` | `EComponentSize` | `EComponentSize.MD` | Размер окна: `SM` / `MD` / `LG`. Определяет `max-width` контента и `min-height` body. |
+| `size` | `EComponentSize` | `EComponentSize.MD` | Размер окна: `SM` / `MD` / `LG`. Определяет максимальную ширину контента и минимальную высоту карточки. |
 | `topPosition` | `number` | `100` | Отступ от верхней границы экрана, px. Прокидывается в CSS-переменную `--modal-window-top`. |
 | `containerClassName` | `string` | — | Кастомный класс на контейнер (внешний `div` с `position: fixed`, который содержит backdrop и dialog). |
 | `className` | `string` | — | Кастомный класс на корневой `role="dialog"` элемент. |
@@ -44,6 +44,7 @@ version: "1.0"
 
 ### Ограничения использования
 
+- Минимальная высота карточки составляет 400 px для `SM`, 450 px для `MD` и 600 px для `LG` в вариантах с футером и без него. Тело занимает свободное место внутри карточки. При длинном содержимом высота карточки увеличивается.
 - **Controlled-only.** Состояние открытия полностью контролируется потребителем через `isOpen`. Компонент сам не закрывается на клик по backdrop'у — обработчик `Escape` живёт в `ModalWindowClose`, не в `ModalWindow`.
 - **`children` — единый `React.ReactElement`.** Это требование `CSSTransition` для анимирования одного дочернего узла. Не передавай массив или фрагмент — оборачивай контент в `ModalWindowContent`.
 - **Rendering lifecycle.** При первом рендере синхронно создаётся локальный `mountNode` под `#ufs-modal-window-wrapper` (через `useState` lazy initializer) — это нужно, чтобы `FocusTrap` нашёл tabbable-узлы при активации. Сама модалка показывается/скрывается через `CSSTransition` (`mountOnEnter` / `unmountOnExit`); body-классы `modal-open` + `no-hash-overflow-hidden` ставятся в `onEnter` и снимаются в `onExited` (≈300ms на анимацию). При unmount-е компонента `mountNode` отвязывается от DOM.
@@ -123,6 +124,7 @@ ModalWindow.Background
 | `Playground` | — | Интерактивный контроль `isLoading` и `size`; кнопки эмитят `action()` |
 | `Default` | `Default.tsx` | Минимальный пример: открытие/закрытие, заголовок, body, футер |
 | `Sizes` | `Sizes.tsx` | Размеры `SM` / `MD` / `LG`, для каждого — отдельный триггер |
+| `WithoutFooter` | `WithoutFooter.tsx` | Окно без футера с выбором размера |
 | `WithLongContent` | `WithLongContent.tsx` | Длинный контент с прилипающими header/footer |
 | `LoadingState` | `LoadingState.tsx` | Состояние загрузки (`isLoading=true` + `loaderScreenProps`) |
 
@@ -142,3 +144,4 @@ ModalWindow.Background
 | 2026-08-11 | Prop загрузки в `Island` переименован `isLoading` → `loading`, вслед за ним `Omit` в `IModalWindowBodyProps` — теперь `Omit<IIslandProps, "loading" \| "loaderScreenProps">`. Публичный API `ModalWindow` не изменён: у `ModalWindowContent` prop по-прежнему `isLoading`. |
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны имена без строки в `docs/ai/ROADMAP.md` (`ModalWindowContent`, `ModalWindowHeader`, `ModalWindowBody`, `ModalWindowFooter`, `ModalWindowClose`, `ModalWindowViewManager`, `FocusTrap`); добавлены обратные ссылки (`LightBox`). Пояснения к убранным `ModalWindow*` сохранены прозой в «Связанные компоненты», а `FocusTrap` там заменён на фактически рендерящийся `FocusTrapExtended`; публичный API и поведение не затронуты. |
 | 2026-11-20 | Вертикальная полоса прокрутки внешнего контейнера появляется только при переполнении (`overflow-y: auto` вместо `scroll`). |
+| 2026-12-28 | Минимальная высота применяется к карточке целиком и составляет 400 px (`SM`), 450 px (`MD`) и 600 px (`LG`) с футером и без него. Высота тела определяется содержимым и свободным местом в карточке. |

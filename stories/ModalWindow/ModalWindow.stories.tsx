@@ -25,7 +25,9 @@ import {
     VisualTestsLoading,
     VisualTestsLongContent,
     VisualTestsSizeLg,
+    VisualTestsSizeLgWithoutFooter,
     VisualTestsSizeSm,
+    VisualTestsSizeSmWithoutFooter,
     WithoutFooter as WithoutFooterRender,
     WithoutFooterSource,
     WithLongContent as WithLongContentRender,
@@ -37,7 +39,7 @@ const STORY_META_DESCRIPTION = `
 
 ## Возможности
 
-- **Размеры**: SM, MD, LG
+- Минимальная высота карточки — 400 px для SM, 450 px для MD и 600 px для LG в вариантах с футером и без него.
 - **Состояние загрузки**: отображение лоадера поверх контента
 - **Фокус-ловушка**: фокус остаётся внутри модального окна
 - **Закрытие по Escape**: автоматическое закрытие при нажатии Escape
@@ -186,6 +188,9 @@ export const WithoutFooter: StoryObj<typeof ModalWindow> = {
     parameters: {
         controls: { disable: true },
         docs: {
+            description: {
+                story: "Пример модального окна без футера с выбором размера.",
+            },
             source: {
                 code: WithoutFooterSource,
                 language: "tsx",
@@ -240,6 +245,22 @@ export const VisualTestsLg: StoryObj<typeof ModalWindow> = {
     tags: ["!autodocs", "visual-test"],
     parameters: visualTestsStoryParameters,
     render: VisualTestsSizeLg,
+    play: openModalPlay,
+};
+
+export const VisualTestsSmWithoutFooter: StoryObj<typeof ModalWindow> = {
+    name: "Visual tests: Size SM without footer",
+    tags: ["!autodocs", "visual-test"],
+    parameters: visualTestsStoryParameters,
+    render: VisualTestsSizeSmWithoutFooter,
+    play: openModalPlay,
+};
+
+export const VisualTestsLgWithoutFooter: StoryObj<typeof ModalWindow> = {
+    name: "Visual tests: Size LG without footer",
+    tags: ["!autodocs", "visual-test"],
+    parameters: visualTestsStoryParameters,
+    render: VisualTestsSizeLgWithoutFooter,
     play: openModalPlay,
 };
 

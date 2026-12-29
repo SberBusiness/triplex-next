@@ -15,23 +15,38 @@ import {
     Title,
 } from "@sberbusiness/triplex-next";
 
+const SIZES = [EComponentSize.SM, EComponentSize.MD, EComponentSize.LG];
+
 export const WithoutFooter = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const [size, setSize] = useState(EComponentSize.MD);
 
-    const handleOpen = () => setIsOpen(true);
+    const handleOpen = (nextSize: EComponentSize) => {
+        setSize(nextSize);
+        setIsOpen(true);
+    };
+
     const handleClose = () => setIsOpen(false);
 
     return (
         <div>
-            <Button theme={EButtonTheme.SECONDARY} size={EComponentSize.MD} onClick={handleOpen}>
-                Открыть без ModalWindowFooter
-            </Button>
+            <div style={{ display: "flex", flexWrap: "wrap", rowGap: 8 }}>
+                {SIZES.map((windowSize) => (
+                    <Button
+                        key={windowSize}
+                        theme={EButtonTheme.SECONDARY}
+                        size={EComponentSize.MD}
+                        onClick={() => handleOpen(windowSize)}
+                    >
+                        Открыть {windowSize.toUpperCase()}
+                    </Button>
+                ))}
+            </div>
 
             <ModalWindow
                 isOpen={isOpen}
-                size={EComponentSize.MD}
+                size={size}
                 closeButton={<ModalWindowClose onClick={handleClose} title="Закрыть" />}
-                onExited={() => {}}
             >
                 <ModalWindowContent>
                     <ModalWindowHeader>

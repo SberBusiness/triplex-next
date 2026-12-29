@@ -11,7 +11,6 @@ import typographyStyles from "./styles/Typography.module.less";
 const SIZE_TO_CLASS_NAME_MAP: Record<ECaptionSize, string> = {
     [ECaptionSize.C1]: styles.c1,
     [ECaptionSize.C2]: styles.c2,
-    [ECaptionSize.D1]: styles.d1,
 };
 
 /** Соответствие веса шрифта имени класса. */

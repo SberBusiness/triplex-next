@@ -6,6 +6,15 @@ import { Meta, Title, Heading } from "@storybook/addon-docs/blocks";
 
 <Heading>Изменения</Heading>
 
+**FormField**
+
+- Внутренний рефакторинг без изменений для потребителя.
+
+**FormFieldMaskedInput / MaskedField**
+
+- Если `placeholder` не задан, подсказка маски в пустом поле отображается не только при фокусе, но и когда поле активно (`active`). Раньше пустое поле размера `SM` или `MD`, активное без фокуса, оставалось и без лейбла, и без подсказки.
+- То же относится к `DateField`, если передать `active` через `targetProps`.
+
 **IslandAccordion**
 
 - Изменены отступы между `IslandAccordion.Item`.

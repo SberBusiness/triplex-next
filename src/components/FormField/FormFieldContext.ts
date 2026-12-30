@@ -18,8 +18,6 @@ export interface IFormFieldContext {
     postfixWidth: number;
     /** Поле заполнено. */
     filled: boolean;
-    /** Поле в фокусе. */
-    focused: boolean;
     /** Поле активно. */
     active: boolean;
     /** Установка значения targetId. */
@@ -32,7 +30,7 @@ export interface IFormFieldContext {
     setPrefixWidth: React.Dispatch<React.SetStateAction<number>>;
     /** Установка значения filled. */
     setFilled: React.Dispatch<React.SetStateAction<boolean>>;
-    /** Установка значения focused. */
+    /** Установка признака фокуса элемента ввода; в контексте он учтён в active. */
     setFocused: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
@@ -49,7 +47,6 @@ export const initialFormFieldContext: IFormFieldContext = {
     prefixWidth: 0,
     // Временный фикс для PullerHeader
     filled: true,
-    focused: false,
     active: false,
     setTargetId: () => {},
     setLabelId: () => {},

@@ -32,7 +32,7 @@ const SIZE_TO_CLASS_NAME_MAP = createSizeToClassNameMap(styles);
 /**
  * Элемент, отображающий input/select/textarea + label.
  *
- * Является провайдером FormFieldContext: размер, статус и состояния поля (фокус, заполненность,
+ * Является провайдером FormFieldContext: размер, статус и состояния поля (активность, заполненность,
  * идентификаторы элемента ввода и лейбла, ширины префикса и постфикса) распространяются
  * на вложенные FormFieldLabel / FormFieldInput / FormFieldTarget и другие субкомпоненты.
  */
@@ -44,7 +44,7 @@ export const FormField = React.forwardRef<HTMLDivElement, IFormFieldProps>(
             style,
             size = EComponentSize.LG,
             status = EFormFieldStatus.DEFAULT,
-            active = false,
+            active: activeProp = false,
             ...htmlDivAttributes
         },
         ref,
@@ -63,7 +63,7 @@ export const FormField = React.forwardRef<HTMLDivElement, IFormFieldProps>(
         }, [status]);
 
         // Поле активно, если активность задана снаружи или вложенный элемент ввода в фокусе.
-        const isActive = active || focused;
+        const active = activeProp || focused;
 
         const contextValue = useMemo<IFormFieldContext>(
             () => ({
@@ -74,8 +74,7 @@ export const FormField = React.forwardRef<HTMLDivElement, IFormFieldProps>(
                 postfixWidth,
                 prefixWidth,
                 filled,
-                focused,
-                active: isActive,
+                active,
                 setTargetId,
                 setLabelId,
                 setPostfixWidth,
@@ -83,7 +82,7 @@ export const FormField = React.forwardRef<HTMLDivElement, IFormFieldProps>(
                 setFilled,
                 setFocused,
             }),
-            [size, status, targetId, labelId, postfixWidth, prefixWidth, filled, focused, isActive],
+            [size, status, targetId, labelId, postfixWidth, prefixWidth, filled, active],
         );
 
         return (
@@ -95,7 +94,7 @@ export const FormField = React.forwardRef<HTMLDivElement, IFormFieldProps>(
                         STATUS_TO_CLASS_NAME_MAP[status],
                         {
                             [styles.filled]: filled,
-                            [styles.active]: isActive,
+                            [styles.active]: active,
                         },
                         className,
                     )}

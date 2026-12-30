@@ -31,7 +31,7 @@ version: "1.0"
 
 ## Назначение
 
-Низкоуровневый контейнер поля ввода: рисует фон, скругление, обводку и состояния (default / error / warning / disabled, активное и заполненное), а также раздаёт вложенным субкомпонентам общий контекст (`FormFieldContext`) — размер, статус, фокус, заполненность, идентификаторы элемента ввода и лейбла, ширины префикса и постфикса.
+Низкоуровневый контейнер поля ввода: рисует фон, скругление, обводку и состояния (default / error / warning / disabled, активное и заполненное), а также раздаёт вложенным субкомпонентам общий контекст (`FormFieldContext`) — размер, статус, активность, заполненность, идентификаторы элемента ввода и лейбла, ширины префикса и постфикса.
 
 Используй когда: собираешь поле из частей вручную — `FormFieldLabel` + один из элементов ввода (`FormFieldInput` / `FormFieldTextarea` / `FormFieldMaskedInput` / `FormFieldTarget`) + опционально `FormFieldPrefix` / `FormFieldPostfix` / `FormFieldDescription` / `FormFieldCounter`, либо строишь на его основе собственный field-компонент.
 
@@ -41,7 +41,7 @@ version: "1.0"
 
 ## Варианты и props
 
-`FormField` — контейнер и провайдер контекста. Собственного «значения» у него нет: состояния `filled` и `focused` вычисляются вложенными элементами ввода и поднимаются в контекст через сеттеры.
+`FormField` — контейнер и провайдер контекста. Собственного «значения» у него нет: состояния `filled` и `focused` вычисляются вложенными элементами ввода и поднимаются в `FormField` через сеттеры контекста.
 
 ### Обязательные props
 
@@ -53,7 +53,7 @@ version: "1.0"
 |---|---|---|---|
 | `size` | `EComponentSize` | `EComponentSize.LG` | Размер поля: `SM` / `MD` / `LG`. Влияет на скругление корневого элемента и через контекст — на размеры лейбла, элемента ввода и плейсхолдера маски. |
 | `status` | `EFormFieldStatus` | `EFormFieldStatus.DEFAULT` | Визуальное состояние: `DEFAULT` / `ERROR` / `WARNING` / `DISABLED`. `DISABLED` дополнительно проставляет `disabled` вложенным `input`/`textarea` и `aria-disabled` + `tabIndex={-1}` у `FormFieldTarget`. |
-| `active` | `boolean` | `false` | Принудительно активное состояние (например, когда фокус визуально принадлежит связанному dropdown). Итоговая активность = `active \|\| focused`. |
+| `active` | `boolean` | `false` | Принудительно активное состояние (например, когда фокус визуально принадлежит связанному dropdown). Итоговая активность = `active \|\| focused`. В активном поле даже без фокуса видны `placeholder` элементов ввода, а у `FormFieldMaskedInput` без `placeholder` — подсказка маски. |
 
 Остальные props — стандартные атрибуты `div` и `data-*`, они пробрасываются на корневой элемент.
 
@@ -178,3 +178,4 @@ FormField.Target_PlaceholderColor_Default
 | 2026-09-29 | Аудит симметрии `related` (TRI-156): из `related` убраны имена без строки в `docs/ai/ROADMAP.md` (`FormFieldLabel`, `FormFieldInput`, `FormFieldTextarea`, `FormFieldTarget`, `FormFieldMaskedInput`, `FormFieldPrefix`, `FormFieldPostfix`, `FormFieldClear`, `FormFieldDescription`, `FormFieldCounter`). Пояснения к убранным именам сохранены прозой в «Связанные компоненты»; публичный API и поведение не затронуты. |
 | 2026-11-10 | Добавлена ссылка на контракт `FormFieldClear` (TRI-196). |
 | 2026-11-10 | Добавлены ссылки на контракты `FormFieldCounter` и `FormFieldDescription` (TRI-194, TRI-195). |
+| 2026-12-30 | TRIPLEX-1088: `FormFieldMaskedInput` показывает подсказку маски в активном поле (`active`), а не только при фокусе. |

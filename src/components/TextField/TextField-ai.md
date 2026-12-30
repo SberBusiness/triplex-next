@@ -35,7 +35,7 @@ version: "1.0"
 |---|---|---|---|
 | `size` | `EComponentSize` | `LG` | Размер поля: SM / MD / LG. |
 | `status` | `EFormFieldStatus` | `DEFAULT` | Статус: default / error / warning / disabled. `DISABLED` автоматически ставит `disabled` на input. |
-| `active` | `boolean` | `false` | Принудительно активное (focused) визуальное состояние рамки. |
+| `active` | `boolean` | `false` | Принудительно активное визуальное состояние, как при фокусе: рамка фокуса, а у пустого поля — `placeholder`, если он задан. |
 | `label` | `ReactNode` | — | Плавающий лейбл; связывается с input через `htmlFor`. |
 | `prefix` | `ReactNode` | — | Контент слева от input (иконка и т.п.), рендерится в `FormFieldPrefix`. |
 | `postfix` | `ReactNode` | — | Контент справа от input (иконка, `FormFieldClear`, `HelpBox`), рендерится в `FormFieldPostfix`. |

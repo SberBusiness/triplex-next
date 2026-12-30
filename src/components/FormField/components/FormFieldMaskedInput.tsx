@@ -23,7 +23,10 @@ export interface IFormFieldMaskedInputProps
      * Подробнее можно ознакомиться https://github.com/text-mask/text-mask/blob/master/componentDocumentation.md#mask.
      */
     mask: TFormFieldMaskedInputMask;
-    /** Плейсхолдер, отображаемый при вводе. Например: дд.мм.гггг, при вводе будет отображаться как 22.1м.гггг. */
+    /**
+     * Подсказка маски в активном или заполненном поле. Например: дд.мм.гггг, при вводе будет отображаться как 22.1м.гггг.
+     * Если задан placeholder, в пустом поле показывается он, а не подсказка маски.
+     */
     placeholderMask?: string;
 }
 
@@ -69,7 +72,7 @@ const FormFieldMaskedInputBase = React.forwardRef<HTMLDivElement, IFormFieldMask
         ref,
     ) => {
         const pasted = useRef(false);
-        const { filled, focused, size, status } = useContext(FormFieldContext);
+        const { filled, active, size, status } = useContext(FormFieldContext);
 
         /*
          * Для маски телефона значение приводится к виду с префиксом "+7 (" — см. normalizePhoneText,
@@ -164,7 +167,8 @@ const FormFieldMaskedInputBase = React.forwardRef<HTMLDivElement, IFormFieldMask
             [inputValue, onChange],
         );
 
-        const showMask = (filled || focused) && (Boolean(value) || !placeholder) && Boolean(placeholderValue);
+        // Маска видна в заполненном или активном (даже без фокуса) поле. В пустом поле заданный placeholder важнее маски.
+        const showMask = (filled || active) && (Boolean(value) || !placeholder) && Boolean(placeholderValue);
         const filledLength = normalizedValue ? maskedValue.length : 0;
 
         return (
@@ -185,7 +189,7 @@ const FormFieldMaskedInputBase = React.forwardRef<HTMLDivElement, IFormFieldMask
                 {/* Input, отображающий введенное значение. */}
                 <MaskedInputTextMask
                     disabled={status === EFormFieldStatus.DISABLED}
-                    /* Input отображает только введенное значение без маски, маска рисуется в inputPlaceholder. */
+                    /* Input отображает только введенное значение без маски, маска рисуется отдельным слоем (maskLayout). */
                     guide={false}
                     render={(ref, props) => (
                         <FormFieldInput

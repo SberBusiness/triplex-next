@@ -5,18 +5,24 @@ import { FormField, FormFieldMaskedInput } from "@sberbusiness/triplex-next/comp
 
 const { masks } = FormFieldMaskedInput.presets;
 
-const renderMaskedInput = (props: Partial<React.ComponentProps<typeof FormFieldMaskedInput>> = {}) =>
+const renderMaskedInput = (
+    props: Partial<React.ComponentProps<typeof FormFieldMaskedInput>> = {},
+    formFieldProps: React.ComponentProps<typeof FormField> = {},
+) =>
     render(
-        <FormField>
+        <FormField {...formFieldProps}>
             <FormFieldMaskedInput mask={masks.date} value="12122024" {...props} />
         </FormField>,
     );
 
 const getInput = () => screen.getByRole("textbox") as HTMLInputElement;
 
+/** Слой с подсказкой маски; `null`, если подсказка не показана. */
+const queryMaskLayer = (container: HTMLElement) => container.querySelector('[aria-hidden="true"]');
+
 /** Слой с подсказкой маски: зеркало введённого значения и оставшаяся часть маски. */
 const getMaskLayer = (container: HTMLElement) => {
-    const layer = container.querySelector('[aria-hidden="true"]');
+    const layer = queryMaskLayer(container);
 
     return { mirror: layer?.children[0]?.textContent, rest: layer?.children[1]?.textContent };
 };
@@ -114,23 +120,6 @@ describe("FormFieldMaskedInput", () => {
         expect(getInput()).toHaveValue("10:1");
     });
 
-    it("prefers the input placeholder over the mask hint in an empty focused field", async () => {
-        const user = userEvent.setup();
-        const { container, rerender } = renderMaskedInput({ value: "", placeholderMask: "дд.мм.гггг" });
-        await user.click(getInput());
-        expect(getMaskLayer(container)).toEqual({ mirror: "", rest: "дд.мм.гггг" });
-
-        rerender(
-            <FormField>
-                <FormFieldMaskedInput mask={masks.date} value="" placeholderMask="дд.мм.гггг" placeholder="Дата" />
-            </FormField>,
-        );
-
-        expect(getInput()).toHaveFocus();
-        expect(getInput()).toHaveAttribute("placeholder", "Дата");
-        expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument();
-    });
-
     it("does not accept defaultValue and ignores it at runtime", () => {
         const consoleError = spyOnConsoleError();
         const props: React.ComponentProps<typeof FormFieldMaskedInput> = {
@@ -220,5 +209,39 @@ describe("FormFieldMaskedInput", () => {
         );
 
         expect(getInput()).toHaveValue("+7 (900) 123-45-67");
+    });
+
+    describe("mask hint", () => {
+        const placeholderMask = "дд.мм.гггг";
+        const emptyProps = { value: "", placeholderMask };
+
+        it("is hidden in an empty inactive field", () => {
+            const { container } = renderMaskedInput(emptyProps);
+
+            expect(queryMaskLayer(container)).not.toBeInTheDocument();
+        });
+
+        it("is shown in an empty field that is active without focus", () => {
+            const { container } = renderMaskedInput(emptyProps, { active: true });
+
+            expect(getInput()).not.toHaveFocus();
+            expect(getMaskLayer(container)).toEqual({ mirror: "", rest: placeholderMask });
+        });
+
+        it("is shown in an empty focused field", async () => {
+            const user = userEvent.setup();
+            const { container } = renderMaskedInput(emptyProps);
+            await user.click(getInput());
+
+            expect(getInput()).toHaveFocus();
+            expect(getMaskLayer(container)).toEqual({ mirror: "", rest: placeholderMask });
+        });
+
+        it("gives way to the input placeholder in an empty active field", () => {
+            const { container } = renderMaskedInput({ ...emptyProps, placeholder: "Дата" }, { active: true });
+
+            expect(getInput()).toHaveAttribute("placeholder", "Дата");
+            expect(queryMaskLayer(container)).not.toBeInTheDocument();
+        });
     });
 });

@@ -29,15 +29,19 @@ React-код по этому дереву пишет AI-агент.
 
 ## Быстрый старт: Remote MCP
 
-Понадобятся Node.js 20 или новее, npm с командой `npx`, AI-клиент с поддержкой MCP
-и доступ к макету в Pixso.
+Понадобятся Node.js 22.18.0 или новее, npm с командой `npx`, AI-клиент с поддержкой MCP
+и доступ к макету в Pixso. Режим `token` и инструмент `diagnose_pixso` доступны
+с версии 0.7.0 пакета `@sberbusiness/pixso-to-triplex-next-mcp-server`.
 
 1. Получите токен в профиле Pixso и задайте переменную окружения `PIXSO_MCP_TOKEN`
    до запуска AI-клиента.
 2. Откройте макет в Pixso, выделите нужный фрейм и скопируйте ссылку на него.
-3. Добавьте оба сервера в конфигурацию клиента: `.mcp.json` для Claude Code
-   или `.cursor/mcp.json` для Cursor. Если `mcpServers` уже существует, дополните его.
+3. Добавьте оба сервера в `.mcp.json` для Claude Code или `.cursor/mcp.json` для Cursor.
+   В [GigaCode CLI](https://gitverse.ru/docs/ai/ai-assistant-gigacode/gigacode-cli/mcp)
+   для подключения во всех проектах используйте `~/.gigacode/settings.json`.
+   Если раздел `mcpServers` уже существует, дополните его.
 4. Перезапустите MCP-серверы или клиент и проверьте, что оба сервера подключены.
+   В GigaCode CLI откройте `/mcp` и найдите `triplex` и `pixso-to-triplex`.
 
 Клиент должен получить `PIXSO_MCP_TOKEN` в своём окружении. Записи в `~/.zshrc` недостаточно
 для Cursor, запущенного из графической среды. Полностью закройте Cursor и запустите его
@@ -58,23 +62,33 @@ React-код по этому дереву пишет AI-агент.
             "command": "npx",
             "args": ["-y", "@sberbusiness/pixso-to-triplex-next-mcp-server"],
             "env": {
-                "PIXSO_MCP_URL": "https://<хост инсталляции>/api/mcp/mcp",
+                "PIXSO_MCP_URL": "https://<хост инсталляции>/<путь Remote MCP>",
                 "PIXSO_MCP_TOKEN": "${PIXSO_MCP_TOKEN}",
-                "PIXSO_AUTH_STYLE": "dual"
+                "PIXSO_AUTH_STYLE": "token"
             }
         }
     }
 }
 ```
 
-`npx` скачает пакеты при первом запуске. Токен не записывается в конфигурацию: клиент
-подставит его из переменной окружения. В [Cursor](https://cursor.com/docs/mcp#config-interpolation)
-вместо `${PIXSO_MCP_TOKEN}` укажите
-`${env:PIXSO_MCP_TOKEN}`.
+`npx` скачает пакеты при первом запуске. В Claude Code и GigaCode CLI оставьте
+`${PIXSO_MCP_TOKEN}` как в примере. В [Cursor](https://cursor.com/docs/mcp#config-interpolation)
+замените эту запись на `${env:PIXSO_MCP_TOKEN}`. Клиент подставит значение из окружения.
 
-В примере явно задан `dual` — формат авторизации для шлюза, который ожидает токен в двух
-заголовках. При ответе `401` проверьте актуальность токена и соответствие `PIXSO_AUTH_STYLE`
-требованиям своей инсталляции.
+Для [персонального токена Pixso](https://pixso.net/developer/en/mcp/remote-mcp.html)
+в примере явно задан `token`. Сервер передаёт токен только в заголовке `token`.
+Оставьте `dual`, если ваш шлюз требует одновременно `token` и `Authorization`.
+Без `PIXSO_AUTH_STYLE` пакет использует `bearer`.
+
+### Проверка подключения
+
+1. Попросите агента вызвать `diagnose_pixso` сервера `pixso-to-triplex` без аргументов.
+   Поля `ok: true` и `stage: "tools/list"` подтверждают, что сервер получил список
+   инструментов Pixso. Их имена доступны в поле `tools`.
+2. Вызовите `diagnose_pixso` ещё раз, передав ссылку на фрейм в параметре `url`.
+   Поля `ok: true` и `stage: "convert"` подтверждают чтение фрейма и конвертацию.
+3. Диагностика проверяет один узел без дозапросов. Чтобы оценить полноту выгрузки
+   и увидеть пропущенные узлы, вызовите `get_conversion_report` по той же ссылке.
 
 ### Ссылка на фрейм
 
@@ -112,7 +126,7 @@ https://<хост>/app/design/<fileKey>?item-id=<guid>
     <tbody>
         <tr><td><code>PIXSO_MCP_URL</code></td><td>Адрес Pixso MCP. По умолчанию — <code>http://127.0.0.1:3667/mcp</code>.</td></tr>
         <tr><td><code>PIXSO_MCP_TOKEN</code></td><td>Токен для Remote MCP. Локальному клиенту не нужен.</td></tr>
-        <tr><td><code>PIXSO_AUTH_STYLE</code></td><td>Формат авторизации: <code>bearer</code> по умолчанию, <code>raw</code> или <code>dual</code> в зависимости от инсталляции.</td></tr>
+        <tr><td><code>PIXSO_AUTH_STYLE</code></td><td><code>token</code> передаёт токен только в заголовке <code>token</code>. В режиме <code>bearer</code> по умолчанию используется <code>Authorization</code> с префиксом Bearer. В режиме <code>raw</code> префикса нет. <code>dual</code> добавляет к <code>raw</code> заголовок <code>token</code>.</td></tr>
         <tr><td><code>PIXSO_MCP_HEADERS</code></td><td>Дополнительные заголовки шлюза в формате <code>Имя: значение; Имя2: значение2</code>.</td></tr>
         <tr><td><code>TDIR_REGISTRY_PATH</code></td><td>Путь к локальному дополнению реестра сопоставлений для своей библиотеки компонентов.</td></tr>
     </tbody>
@@ -252,6 +266,7 @@ description: >-
         <tr><th>Инструмент</th><th>Что возвращает</th></tr>
     </thead>
     <tbody>
+        <tr><td><code>diagnose_pixso(url?)</code></td><td>Статус подключения и список инструментов Pixso. Со ссылкой также проверяет чтение фрейма и конвертацию без дозапросов. Скрывает адрес сервера, токен и содержимое макета.</td></tr>
         <tr><td><code>get_design_tdir(url)</code></td><td>Сводку извлечения и JSON дерева TDIR для генерации кода.</td></tr>
         <tr><td><code>get_conversion_report(url)</code></td><td>Отчёт о покрытии, дозапросах, несопоставленных узлах, компонентах и ассетах.</td></tr>
         <tr><td><code>get_design_dsl_slice(url, nodeId)</code></td><td>Срез исходных данных Pixso для уточнения конкретного узла.</td></tr>
@@ -351,7 +366,9 @@ description: >-
     </thead>
     <tbody>
         <tr><td>Нет соединения с локальным Pixso</td><td>Local MCP включён, макет открыт и активен, адрес в <code>PIXSO_MCP_URL</code> совпадает с адресом клиента.</td></tr>
-        <tr><td>Remote MCP отвечает <code>401</code></td><td>Актуальность токена и соответствие <code>PIXSO_AUTH_STYLE</code> требованиям инсталляции; в примере Remote MCP используется <code>dual</code>.</td></tr>
+        <tr><td>Нет <code>diagnose_pixso</code> или сервер не запускается с <code>token</code></td><td>Проверьте версию запущенного пакета. Нужна версия 0.7.0 или новее. После обновления перезапустите MCP-сервер.</td></tr>
+        <tr><td>Токен не подставляется</td><td>Проверьте <code>connection.tokenState</code> в отчёте <code>diagnose_pixso</code>. При <code>missing</code> проверьте окружение AI-клиента, при <code>unresolved</code> — синтаксис ссылки на переменную. Значение <code>present</code> подтверждает только наличие токена.</td></tr>
+        <tr><td>Remote MCP отвечает <code>401</code></td><td>Проверьте адрес, срок действия токена и <code>connection.authStyle</code> в отчёте <code>diagnose_pixso</code>. Если Pixso ожидает один заголовок <code>token</code>, замените <code>dual</code> на <code>token</code> в <code>PIXSO_AUTH_STYLE</code> и перезапустите MCP-сервер.</td></tr>
         <tr><td>Вызов не успевает завершиться</td><td>Увеличьте таймаут MCP-вызова в клиенте до 120 секунд или больше.</td></tr>
         <tr><td>Макет разобран частично</td><td>Запросите <code>get_conversion_report</code>, проверьте <code>truncated</code>, несопоставленные узлы и требования к макету.</td></tr>
         <tr><td>Агент использует неверные props или иконки</td><td>Убедитесь, что подключён <code>triplex</code> и агент вызывает <code>get_component</code> и <code>list_icons</code>, а компоненты с <code>component.confidence</code> меньше 1 сверяет с документацией.</td></tr>

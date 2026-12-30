@@ -33,13 +33,14 @@ version: "1.0"
 
 ## Назначение
 
-Подпись (типографика). Рендерит инлайновый `<span>` (тег настраивается через `tag`) для крайних значений типографической шкалы: очень мелкие подписи `C1` (10px) и `C2` (8px) либо крупный акцентный показатель `D1` (32px, шрифт SBSansDisplay).
+Подпись (типографика). Рендерит инлайновый `<span>` (тег настраивается через `tag`) для очень мелких подписей `C1` (10px) и `C2` (8px).
 
-Используй когда: нужна сверхмелкая техническая подпись (сноска, копирайт, метка) или крупная цифра/показатель, не являющаяся заголовком (сумма на дашборде, KPI).
+Используй для сверхмелких технических подписей, например сносок, копирайта и меток.
 
 Не используй когда:
 - Нужен обычный текст 12–18px — используй `Text` (B1–B4).
 - Крупный текст является заголовком секции — используй `Title` (семантические `h1`–`h3`).
+- Нужна акцентная сумма или показатель — используй `Display` (`D0`, `D05`, `D1`).
 
 ---
 
@@ -49,13 +50,13 @@ version: "1.0"
 
 | Prop | Тип | Описание |
 |---|---|---|
-| `size` | `ECaptionSize` | Размер: `C1` (10/12px), `C2` (8/10px), `D1` (32/40px). В скобках — font-size/line-height. |
+| `size` | `ECaptionSize` | `C1` (10/12px), `C2` (8/10px). В скобках — font-size/line-height. |
 
 ### Опциональные props
 
 | Prop | Тип | По умолчанию | Описание |
 |---|---|---|---|
-| `weight` | `EFontWeightCaption` | `REGULAR` | Начертание: `REGULAR` или `SEMIBOLD` (600). Для `C1`/`C2` — семейство SBSansText*, для `D1` — SBSansDisplay*. |
+| `weight` | `EFontWeightCaption` | `REGULAR` | Начертание SBSansText: `REGULAR` или `SEMIBOLD` (600). |
 | `type` | `EFontType` | `PRIMARY` | Цвет текста из общей палитры типографики (11 базовых + 11 `*_INVERT`). |
 | `underline` | `boolean` | — | Подчёркивание. Совместим со `strikethrough` (оба сразу — `underline line-through`). |
 | `strikethrough` | `boolean` | — | Зачёркивание. |
@@ -88,7 +89,6 @@ version: "1.0"
 - **Значения enum** `ECaptionSize`, `EFontWeightCaption`, `EFontType` — публичный API из barrel. Изменение — breaking change.
 - **`TCaptionProps`**, **`ITypographyProps`** — публичные типы.
 - **`displayName = "Caption"`** — не убирать.
-- `D1` переключает семейство шрифта на SBSansDisplay* — контракт стилей: крупный показатель визуально согласован с заголовками.
 - Классы собираются только через `clsx`.
 
 ---
@@ -119,7 +119,7 @@ version: "1.0"
 |---|---|---|
 | `Playground` | `Playground.tsx` | Интерактивный контроль props `size`, `weight`, `type`, `tag`, `underline`, `strikethrough` |
 | `Default` | `Default.tsx` | Минимальное использование |
-| `Sizes` | `Sizes.tsx` | Размеры C1 / C2 / D1 |
+| `Sizes` | `Sizes.tsx` | Размеры C1 / C2 |
 | `Weights` | `Weights.tsx` | Начертания REGULAR / SEMIBOLD |
 | `Types` | `Types.tsx` | Все значения `EFontType`: базовые + инвертированные на тёмной подложке |
 | `Decorations` | `Decorations.tsx` | `underline`, `strikethrough` и их комбинация |
@@ -131,3 +131,4 @@ version: "1.0"
 | Дата | Изменение |
 |---|---|
 | 2026-07-20 | Создан документ. AI-рефакторинг: decoration-логика вынесена во внутренний хелпер `getTextDecorationClassName` (`utils.ts`), комментарии переведены в JSDoc, unit-тесты расширены (все значения `ECaptionSize`/`EFontWeightCaption`, дефолты). Stories переведены на modern pattern (`examples/Caption/`). |
+| 2026-12-29 | Размер `D1` удалён из `Caption`. Для акцентных сумм и показателей используйте `Display` с `EDisplaySize.D1`. |

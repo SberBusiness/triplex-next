@@ -132,7 +132,6 @@ describe("Caption", () => {
     it.each([
         [ECaptionSize.C1, "c1"],
         [ECaptionSize.C2, "c2"],
-        [ECaptionSize.D1, "d1"],
     ])("applies correct class for size %s", (size, expectedClass) => {
         render(<Caption size={size}>Size Caption</Caption>);
 
@@ -161,7 +160,7 @@ describe("Caption", () => {
     it("applies correct CSS classes for different combinations", () => {
         render(
             <Caption
-                size={ECaptionSize.D1}
+                size={ECaptionSize.C2}
                 weight={EFontWeightCaption.SEMIBOLD}
                 type={EFontType.BRAND}
                 className="custom-class"

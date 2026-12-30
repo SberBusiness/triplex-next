@@ -21,9 +21,7 @@ describe("Typography Enums", () => {
 
     describe("ECaptionSize", () => {
         it("has correct values", () => {
-            expect(ECaptionSize.C1).toBe("C1");
-            expect(ECaptionSize.C2).toBe("C2");
-            expect(ECaptionSize.D1).toBe("D1");
+            expect(ECaptionSize).toEqual({ C1: "C1", C2: "C2" });
         });
     });
 
